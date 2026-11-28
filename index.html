@@ -1297,11 +1297,32 @@
       }
 
       function signInWithGoogle() {
+        const btn = document.querySelector('button[onclick="signInWithGoogle()"]');
+        if (btn) {
+           btn.disabled = true;
+           btn.innerHTML = '<i class="fa-brands fa-google"></i> Opening...';
+        }
+
         auth.signInWithPopup(provider)
           .then((result) => {
             console.log("Logged in successfully!", result.user.displayName);
+            if (btn) {
+               btn.disabled = false;
+               btn.innerHTML = '<i class="fa-brands fa-google"></i> Sign in with Google';
+            }
           })
           .catch((error) => {
+            if (btn) {
+               btn.disabled = false;
+               btn.innerHTML = '<i class="fa-brands fa-google"></i> Sign in with Google';
+            }
+            
+            // Ignore popup closed by user or cancelled popup requests (usually from double clicking)
+            if (error.code === 'auth/cancelled-popup-request' || error.code === 'auth/popup-closed-by-user') {
+               console.warn("Popup closed or cancelled:", error.message);
+               return; 
+            }
+
             // Check if it's a dummy config error or real error
             if (error.code === 'auth/invalid-api-key' || error.message.includes('API key not valid')) {
                alert("Firebase configuration is missing or invalid. Please update the firebaseConfig object in the code with real keys to enable login.");
