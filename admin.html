@@ -93,6 +93,64 @@
         <!-- SIDEBAR CONTROLS (COL 1) -->
         <div class="md:col-span-1 space-y-6">
             
+            <!-- BUSINESS OUTREACH CONTENT & VIDEO MANAGER -->
+            <div class="bg-[#1f150d] p-5 rounded-lg border border-yellow-500/30 shadow-lg">
+               <div class="flex justify-between items-center mb-2">
+                  <h3 class="text-base font-bold flex items-center gap-2 text-yellow-500">
+                     <i class="fa-solid fa-briefcase"></i> Outreach Task Content
+                  </h3>
+                  <span class="text-[10px] bg-yellow-900/40 text-yellow-300 border border-yellow-500/30 px-2 py-0.5 rounded font-mono">Live Sync</span>
+               </div>
+               <p class="text-xs text-gray-400 mb-3">Update video briefing, PDFs, and submission form directly on user portal.</p>
+
+               <!-- YouTube Video URL Section -->
+               <div class="mb-3 p-3 bg-[#2b1b10] rounded border border-yellow-500/20 space-y-2">
+                  <div class="flex justify-between items-center">
+                     <label class="text-[11px] font-bold text-yellow-400 flex items-center gap-1.5">
+                        <i class="fa-brands fa-youtube text-red-500 text-sm"></i> YouTube Video Link
+                     </label>
+                     <button type="button" onclick="toggleAdminVideoPreview()" class="text-[10px] text-yellow-400 hover:underline">
+                        <span id="video-preview-btn-text">Test Player</span>
+                     </button>
+                  </div>
+                  <input type="text" id="outreach-cfg-video" oninput="onAdminVideoUrlChange()" placeholder="e.g. https://youtu.be/... or watch URL" class="w-full p-2 bg-[#1f150d] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
+                  <p class="text-[9px] text-gray-400">Users can click play and watch directly on the site without leaving.</p>
+                  
+                  <div id="admin-video-preview-container" class="hidden mt-2 border border-yellow-500/30 rounded overflow-hidden aspect-video bg-black">
+                     <iframe id="admin-video-preview-frame" class="w-full h-full" src="" title="Video Preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                  </div>
+               </div>
+
+               <!-- Strategic Proposal PDF -->
+               <div class="mb-2.5">
+                  <label class="text-[11px] text-gray-300 block mb-1 flex items-center gap-1.5 font-medium">
+                     <i class="fa-solid fa-file-pdf text-red-400"></i> Strategic Proposal PDF
+                  </label>
+                  <input type="text" id="outreach-cfg-strategy" placeholder="Google Drive view link or PDF URL" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
+               </div>
+
+               <!-- Employee Handbook PDF -->
+               <div class="mb-2.5">
+                  <label class="text-[11px] text-gray-300 block mb-1 flex items-center gap-1.5 font-medium">
+                     <i class="fa-solid fa-book text-amber-400"></i> Employee Handbook PDF
+                  </label>
+                  <input type="text" id="outreach-cfg-handbook" placeholder="Google Drive view link or PDF URL" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
+               </div>
+
+               <!-- Submission Form -->
+               <div class="mb-3.5">
+                  <label class="text-[11px] text-gray-300 block mb-1 flex items-center gap-1.5 font-medium">
+                     <i class="fa-solid fa-clipboard-list text-green-400"></i> Submission Form Link
+                  </label>
+                  <input type="text" id="outreach-cfg-form" placeholder="Google Forms link or submission URL" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
+               </div>
+
+               <button onclick="saveOutreachConfig()" id="save-outreach-btn" class="w-full p-2 bg-gradient-to-r from-yellow-600 to-yellow-500 hover:from-yellow-500 hover:to-yellow-400 text-[#120c08] font-bold rounded text-xs uppercase tracking-wider transition shadow">
+                  <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Update User Panel
+               </button>
+               <p id="save-outreach-status" class="text-xs text-center mt-2 text-green-400 font-semibold"></p>
+            </div>
+            
             <!-- UPLOAD SECTION -->
             <div class="bg-[#1f150d] p-5 rounded-lg border border-yellow-500/30">
                <div class="flex justify-between items-center mb-3">
@@ -446,6 +504,7 @@
              document.getElementById('admin-email').innerText = user.email;
              loadMasterTable();
              loadBannedUsers();
+             loadOutreachConfig();
           } else {
              alert("Access Denied: Your email (" + user.email + ") is not authorized for the Admin Panel.");
              auth.signOut();
@@ -466,6 +525,111 @@
 
     function signOut() {
        auth.signOut();
+    }
+
+    // --- BUSINESS OUTREACH CONTENT CONFIGURATION ---
+    const DEFAULT_OUTREACH_CONFIG = {
+       videoUrl: "https://youtu.be/gTu3alArInM",
+       strategyPdfUrl: "https://drive.google.com/file/d/1jhnejmo9vpYr69vAkQjol0D5eZ3FAdLb/view",
+       handbookPdfUrl: "https://drive.google.com/file/d/1vG-UqV_DAyz8ZAWr0obx4MmBkH2rVnbW/view",
+       submissionFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLScoo8qTHLSG2dS0suU91gxQLhTKGluH0y2kYixtrRoQVbrAPw/viewform"
+    };
+
+    function formatYouTubeEmbedUrl(url) {
+       if (!url) return '';
+       const trimmed = url.trim();
+       if (trimmed.includes('youtube.com/embed/')) return trimmed;
+       const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+       const match = trimmed.match(regExp);
+       if (match && match[2].length === 11) {
+          return `https://www.youtube.com/embed/${match[2]}?rel=0`;
+       }
+       return trimmed;
+    }
+
+    async function loadOutreachConfig() {
+       try {
+          const doc = await db.collection('config').doc('business_outreach').get();
+          const cfg = doc.exists ? doc.data() : DEFAULT_OUTREACH_CONFIG;
+
+          document.getElementById('outreach-cfg-video').value = cfg.videoUrl || DEFAULT_OUTREACH_CONFIG.videoUrl;
+          document.getElementById('outreach-cfg-strategy').value = cfg.strategyPdfUrl || DEFAULT_OUTREACH_CONFIG.strategyPdfUrl;
+          document.getElementById('outreach-cfg-handbook').value = cfg.handbookPdfUrl || DEFAULT_OUTREACH_CONFIG.handbookPdfUrl;
+          document.getElementById('outreach-cfg-form').value = cfg.submissionFormUrl || DEFAULT_OUTREACH_CONFIG.submissionFormUrl;
+
+          updateAdminVideoPreview(cfg.videoUrl || DEFAULT_OUTREACH_CONFIG.videoUrl);
+       } catch (err) {
+          console.warn("Could not load outreach config from Firestore:", err);
+          document.getElementById('outreach-cfg-video').value = DEFAULT_OUTREACH_CONFIG.videoUrl;
+          document.getElementById('outreach-cfg-strategy').value = DEFAULT_OUTREACH_CONFIG.strategyPdfUrl;
+          document.getElementById('outreach-cfg-handbook').value = DEFAULT_OUTREACH_CONFIG.handbookPdfUrl;
+          document.getElementById('outreach-cfg-form').value = DEFAULT_OUTREACH_CONFIG.submissionFormUrl;
+       }
+    }
+
+    function onAdminVideoUrlChange() {
+       const val = document.getElementById('outreach-cfg-video').value;
+       updateAdminVideoPreview(val);
+    }
+
+    function updateAdminVideoPreview(url) {
+       const frame = document.getElementById('admin-video-preview-frame');
+       if (frame) {
+          const embedUrl = formatYouTubeEmbedUrl(url);
+          if (embedUrl) frame.src = embedUrl;
+       }
+    }
+
+    function toggleAdminVideoPreview() {
+       const container = document.getElementById('admin-video-preview-container');
+       const btnText = document.getElementById('video-preview-btn-text');
+       if (container.classList.contains('hidden')) {
+          container.classList.remove('hidden');
+          if (btnText) btnText.innerText = "Hide Player";
+          const val = document.getElementById('outreach-cfg-video').value;
+          updateAdminVideoPreview(val);
+       } else {
+          container.classList.add('hidden');
+          if (btnText) btnText.innerText = "Test Player";
+       }
+    }
+
+    async function saveOutreachConfig() {
+       const videoUrl = document.getElementById('outreach-cfg-video').value.trim();
+       const strategyPdfUrl = document.getElementById('outreach-cfg-strategy').value.trim();
+       const handbookPdfUrl = document.getElementById('outreach-cfg-handbook').value.trim();
+       const submissionFormUrl = document.getElementById('outreach-cfg-form').value.trim();
+
+       const btn = document.getElementById('save-outreach-btn');
+       const status = document.getElementById('save-outreach-status');
+
+       btn.disabled = true;
+       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Saving to Firestore...';
+
+       try {
+          await db.collection('config').doc('business_outreach').set({
+             videoUrl: videoUrl || DEFAULT_OUTREACH_CONFIG.videoUrl,
+             strategyPdfUrl: strategyPdfUrl || DEFAULT_OUTREACH_CONFIG.strategyPdfUrl,
+             handbookPdfUrl: handbookPdfUrl || DEFAULT_OUTREACH_CONFIG.handbookPdfUrl,
+             submissionFormUrl: submissionFormUrl || DEFAULT_OUTREACH_CONFIG.submissionFormUrl,
+             updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+             updatedBy: auth.currentUser ? auth.currentUser.email : 'admin'
+          }, { merge: true });
+
+          status.innerText = "✓ Updated! Changes are live in user panel.";
+          status.className = "text-xs text-center mt-2 text-green-400 font-semibold";
+          setTimeout(() => {
+             status.innerText = "";
+          }, 3500);
+       } catch (err) {
+          console.error("Save outreach config error:", err);
+          alert("Failed to save settings: " + err.message);
+          status.innerText = "Error saving changes.";
+          status.className = "text-xs text-center mt-2 text-red-400 font-semibold";
+       } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Update User Panel';
+       }
     }
 
     // --- ALLOWED COLUMNS STORAGE & MANAGEMENT ---

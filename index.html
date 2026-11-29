@@ -563,12 +563,13 @@
                       <i class="fa-solid fa-video" style="color:#fbbf24;margin-right:0.5rem"></i>
                       Briefing Video
                     </div>
-                    <a href="https://youtu.be/gTu3alArInM" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
+                    <a id="outreach-video-link" href="https://youtu.be/gTu3alArInM" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
                       <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
                     </a>
                   </div>
                   <div class="relative w-full aspect-video border-2" style="border-color:#fbbf24;background:#000">
                     <iframe
+                      id="outreach-video-frame"
                       class="w-full h-full"
                       src="https://www.youtube.com/embed/gTu3alArInM"
                       title="Business Outreach Briefing"
@@ -604,23 +605,23 @@
                     <div>
                       <div class="text-sm font-semibold mb-2 flex justify-between items-center" style="color:#fde68a">
                         <div><i class="fa-solid fa-file-pdf" style="color:#fbbf24;margin-right:0.5rem"></i>Strategic Proposal</div>
-                        <a href="https://drive.google.com/file/d/1jhnejmo9vpYr69vAkQjol0D5eZ3FAdLb/view" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
+                        <a id="outreach-strategy-link" href="https://drive.google.com/file/d/1jhnejmo9vpYr69vAkQjol0D5eZ3FAdLb/view" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
                           <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
                         </a>
                       </div>
                       <div class="h-64 border-2 flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
-                        <iframe src="https://drive.google.com/file/d/1jhnejmo9vpYr69vAkQjol0D5eZ3FAdLb/preview" class="w-full h-full" title="Strategic Proposal PDF"></iframe>
+                        <iframe id="outreach-strategy-frame" src="https://drive.google.com/file/d/1jhnejmo9vpYr69vAkQjol0D5eZ3FAdLb/preview" class="w-full h-full" title="Strategic Proposal PDF"></iframe>
                       </div>
                     </div>
                     <div>
                       <div class="text-sm font-semibold mb-2 flex justify-between items-center" style="color:#fde68a">
                         <div><i class="fa-solid fa-file-pdf" style="color:#fbbf24;margin-right:0.5rem"></i>Employee Handbook</div>
-                        <a href="https://drive.google.com/file/d/1vG-UqV_DAyz8ZAWr0obx4MmBkH2rVnbW/view" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
+                        <a id="outreach-handbook-link" href="https://drive.google.com/file/d/1vG-UqV_DAyz8ZAWr0obx4MmBkH2rVnbW/view" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
                           <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
                         </a>
                       </div>
                       <div class="h-64 border-2 flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
-                        <iframe src="https://drive.google.com/file/d/1vG-UqV_DAyz8ZAWr0obx4MmBkH2rVnbW/preview" class="w-full h-full" title="Employee Handbook PDF"></iframe>
+                        <iframe id="outreach-handbook-frame" src="https://drive.google.com/file/d/1vG-UqV_DAyz8ZAWr0obx4MmBkH2rVnbW/preview" class="w-full h-full" title="Employee Handbook PDF"></iframe>
                       </div>
                     </div>
                   </div>
@@ -640,12 +641,12 @@
                     <div>
                       <div class="text-sm font-semibold mb-2 flex justify-between items-center" style="color:#fde68a">
                         <div><i class="fa-solid fa-clipboard-list" style="color:#fbbf24;margin-right:0.5rem"></i>Submission Form</div>
-                        <a href="https://docs.google.com/forms/d/e/1FAIpQLScoo8qTHLSG2dS0suU91gxQLhTKGluH0y2kYixtrRoQVbrAPw/viewform" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
+                        <a id="outreach-form-link" href="https://docs.google.com/forms/d/e/1FAIpQLScoo8qTHLSG2dS0suU91gxQLhTKGluH0y2kYixtrRoQVbrAPw/viewform" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
                           <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
                         </a>
                       </div>
                       <div class="h-96 border-2 flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
-                        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLScoo8qTHLSG2dS0suU91gxQLhTKGluH0y2kYixtrRoQVbrAPw/viewform?embedded=true" class="w-full h-full" title="Submission Form"></iframe>
+                        <iframe id="outreach-form-frame" src="https://docs.google.com/forms/d/e/1FAIpQLScoo8qTHLSG2dS0suU91gxQLhTKGluH0y2kYixtrRoQVbrAPw/viewform?embedded=true" class="w-full h-full" title="Submission Form"></iframe>
                       </div>
                     </div>
                   </div>
@@ -1126,6 +1127,106 @@
       const auth = firebase.auth();
       const db = firebase.firestore();
       const provider = new firebase.auth.GoogleAuthProvider();
+
+      // OUTREACH CONFIGURATION (SYNCED REALTIME FROM ADMIN PANEL)
+      const defaultOutreachConfig = {
+        videoUrl: "https://youtu.be/gTu3alArInM",
+        strategyPdfUrl: "https://drive.google.com/file/d/1jhnejmo9vpYr69vAkQjol0D5eZ3FAdLb/view",
+        handbookPdfUrl: "https://drive.google.com/file/d/1vG-UqV_DAyz8ZAWr0obx4MmBkH2rVnbW/view",
+        submissionFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLScoo8qTHLSG2dS0suU91gxQLhTKGluH0y2kYixtrRoQVbrAPw/viewform"
+      };
+
+      function formatYouTubeEmbedUrl(url) {
+        if (!url) return '';
+        const trimmed = url.trim();
+        if (trimmed.includes('youtube.com/embed/')) return trimmed;
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+        const match = trimmed.match(regExp);
+        if (match && match[2].length === 11) {
+          return `https://www.youtube.com/embed/${match[2]}?rel=0`;
+        }
+        return trimmed;
+      }
+
+      function formatYouTubeWatchUrl(url) {
+        if (!url) return '';
+        const trimmed = url.trim();
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+        const match = trimmed.match(regExp);
+        if (match && match[2].length === 11) {
+          return `https://www.youtube.com/watch?v=${match[2]}`;
+        }
+        return trimmed;
+      }
+
+      function formatDriveUrl(url, mode) {
+        if (!url) return '';
+        const trimmed = url.trim();
+        const driveMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (driveMatch && driveMatch[1]) {
+          const fileId = driveMatch[1];
+          if (mode === 'preview') {
+            return `https://drive.google.com/file/d/${fileId}/preview`;
+          }
+          return `https://drive.google.com/file/d/${fileId}/view`;
+        }
+        return trimmed;
+      }
+
+      function formatFormUrl(url, mode) {
+        if (!url) return '';
+        const trimmed = url.trim();
+        if (trimmed.includes('docs.google.com/forms')) {
+          if (mode === 'embed') {
+            if (!trimmed.includes('embedded=true')) {
+              return trimmed + (trimmed.includes('?') ? '&embedded=true' : '?embedded=true');
+            }
+          } else {
+            return trimmed.replace(/[?&]embedded=true/, '');
+          }
+        }
+        return trimmed;
+      }
+
+      function applyOutreachConfig(cfg) {
+        if (!cfg) return;
+        const video = cfg.videoUrl || defaultOutreachConfig.videoUrl;
+        const strategy = cfg.strategyPdfUrl || defaultOutreachConfig.strategyPdfUrl;
+        const handbook = cfg.handbookPdfUrl || defaultOutreachConfig.handbookPdfUrl;
+        const form = cfg.submissionFormUrl || defaultOutreachConfig.submissionFormUrl;
+
+        const videoFrame = document.getElementById('outreach-video-frame');
+        const videoLink = document.getElementById('outreach-video-link');
+        if (videoFrame) videoFrame.src = formatYouTubeEmbedUrl(video);
+        if (videoLink) videoLink.href = formatYouTubeWatchUrl(video);
+
+        const strategyFrame = document.getElementById('outreach-strategy-frame');
+        const strategyLink = document.getElementById('outreach-strategy-link');
+        if (strategyFrame) strategyFrame.src = formatDriveUrl(strategy, 'preview');
+        if (strategyLink) strategyLink.href = formatDriveUrl(strategy, 'view');
+
+        const handbookFrame = document.getElementById('outreach-handbook-frame');
+        const handbookLink = document.getElementById('outreach-handbook-link');
+        if (handbookFrame) handbookFrame.src = formatDriveUrl(handbook, 'preview');
+        if (handbookLink) handbookLink.href = formatDriveUrl(handbook, 'view');
+
+        const formFrame = document.getElementById('outreach-form-frame');
+        const formLink = document.getElementById('outreach-form-link');
+        if (formFrame) formFrame.src = formatFormUrl(form, 'embed');
+        if (formLink) formLink.href = formatFormUrl(form, 'view');
+      }
+
+      // Realtime listener for Outreach Task configuration
+      db.collection('config').doc('business_outreach').onSnapshot(doc => {
+        if (doc.exists) {
+          applyOutreachConfig(doc.data());
+        } else {
+          applyOutreachConfig(defaultOutreachConfig);
+        }
+      }, err => {
+        console.warn("Outreach config listener error, using defaults:", err);
+        applyOutreachConfig(defaultOutreachConfig);
+      });
 
       let currentUser = null;
 
