@@ -207,28 +207,28 @@
                            <span>Name / Business Name <span class="text-red-400">*</span></span>
                            <span class="text-[10px] text-gray-500">Auto-detected</span>
                         </label>
-                        <select id="map-name" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
+                        <select id="map-name" onchange="updateLivePreview()" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
                      </div>
                      <div>
                         <label class="text-[11px] text-gray-300 flex justify-between mb-1">
                            <span>Category (e.g. Gym, Agency)</span>
                            <span class="text-[10px] text-gray-500">Auto-detected</span>
                         </label>
-                        <select id="map-category" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
+                        <select id="map-category" onchange="updateLivePreview()" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
                      </div>
                      <div>
                         <label class="text-[11px] text-gray-300 flex justify-between mb-1">
                            <span>Phone Number</span>
                            <span class="text-[10px] text-gray-500">Auto-detected</span>
                         </label>
-                        <select id="map-phone" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
+                        <select id="map-phone" onchange="updateLivePreview()" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
                      </div>
                      <div>
                         <label class="text-[11px] text-gray-300 flex justify-between mb-1">
                            <span>Email Address</span>
                            <span class="text-[10px] text-gray-500">Auto-detected</span>
                         </label>
-                        <select id="map-email" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
+                        <select id="map-email" onchange="updateLivePreview()" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
                      </div>
                   </div>
 
@@ -248,21 +248,34 @@
                      </div>
                   </div>
 
-                  <!-- Data Preview Toggle -->
-                  <div>
-                     <button type="button" onclick="togglePreviewTable()" class="text-[11px] text-yellow-400 hover:text-yellow-300 flex items-center gap-1.5">
-                        <i id="preview-chevron" class="fa-solid fa-chevron-right text-[10px] transition-transform"></i>
-                        <span>Preview First 3 Rows</span>
-                     </button>
-                     <div id="preview-table-container" class="hidden mt-2 max-h-40 overflow-auto border border-yellow-500/20 rounded bg-[#120c08] text-[10px]">
+                  <!-- Replace Old Dataset Toggle -->
+                  <div class="p-3 bg-[#2b1b10] border border-yellow-500/40 rounded shadow-inner">
+                     <label class="flex items-start gap-2.5 text-xs font-bold text-yellow-300 cursor-pointer">
+                        <input type="checkbox" id="replace-existing-dataset" checked class="accent-yellow-500 rounded mt-0.5 w-4 h-4" />
+                        <span>Purge & Replace Old Dataset (Recommended)</span>
+                     </label>
+                     <p class="text-[10px] text-gray-400 mt-1 pl-6.5 leading-normal">
+                        Deletes previous/stale leads before importing. Your users will immediately see and outreach only this fresh dataset.
+                     </p>
+                  </div>
+
+                  <!-- Real-time Live Data Preview -->
+                  <div class="pt-2">
+                     <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs font-bold text-yellow-400 flex items-center gap-1.5">
+                           <i class="fa-solid fa-eye text-yellow-500"></i> Live Mapped Preview (First 5 Rows)
+                        </span>
+                        <span id="preview-status-badge" class="text-[10px] text-green-400 font-mono">Updates in realtime</span>
+                     </div>
+                     <div id="preview-table-container" class="max-h-56 overflow-auto border border-yellow-500/30 rounded bg-[#120c08] text-[10px]">
                         <table id="preview-table" class="w-full text-left whitespace-nowrap"></table>
                      </div>
                   </div>
 
                   <!-- Actions -->
                   <div class="space-y-2 pt-2">
-                     <button onclick="confirmCSVUpload()" id="confirm-upload-btn" class="w-full p-2.5 bg-green-700 hover:bg-green-600 text-white rounded font-bold transition text-xs flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Confirm & Upload All Rows
+                     <button onclick="confirmCSVUpload()" id="confirm-upload-btn" class="w-full p-2.5 bg-green-700 hover:bg-green-600 text-white rounded font-bold transition text-xs flex items-center justify-center gap-2 shadow-lg">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Confirm & Upload Clean Dataset
                      </button>
                      <button onclick="cancelCSVUpload()" type="button" class="w-full p-1.5 text-gray-400 hover:text-white rounded text-[11px] transition">
                         Cancel
@@ -324,6 +337,9 @@
                  </div>
                  <button onclick="deleteSelected()" class="px-2.5 py-1.5 bg-red-900/70 hover:bg-red-800 text-red-200 border border-red-600 rounded text-xs transition">
                     Delete Selected (<span id="selected-count">0</span>)
+                 </button>
+                 <button onclick="clearAllLeads()" class="px-2.5 py-1.5 bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-500/60 rounded text-xs transition font-semibold flex items-center gap-1.5" title="Purge entire database to start fresh">
+                    <i class="fa-solid fa-trash-can"></i> Clear All Old Leads
                  </button>
               </div>
            </div>
@@ -875,8 +891,8 @@
              // Populate Extra / Custom Columns Checklist
              renderExtraColsChecklist(headers);
 
-             // Build Preview Table (first 3 rows)
-             buildPreviewTable(cleanData.slice(0, 3), headers);
+             // Build Live Reactive Preview Table (first 5 rows)
+             updateLivePreview();
 
              document.getElementById('csv-mapping-section').classList.remove('hidden');
           },
@@ -897,10 +913,9 @@
        
        let html = '';
        headers.forEach(h => {
-          // Clean sanitized display
           html += `
              <label class="flex items-center gap-2 text-[11px] p-1 hover:bg-[#1a120c] rounded cursor-pointer truncate" title="${escapeHtml(h)}">
-                <input type="checkbox" value="${escapeHtml(h)}" class="csv-extra-col-cb accent-yellow-500 rounded" checked />
+                <input type="checkbox" value="${escapeHtml(h)}" onchange="updateLivePreview()" class="csv-extra-col-cb accent-yellow-500 rounded" checked />
                 <span class="text-yellow-200 truncate">${escapeHtml(h)}</span>
              </label>
           `;
@@ -911,39 +926,95 @@
     function toggleAllCSVCols(select) {
        const cbs = document.querySelectorAll('.csv-extra-col-cb');
        cbs.forEach(cb => cb.checked = select);
+       updateLivePreview();
     }
 
-    function togglePreviewTable() {
-       const container = document.getElementById('preview-table-container');
-       const chevron = document.getElementById('preview-chevron');
-       if (container.classList.contains('hidden')) {
-          container.classList.remove('hidden');
-          chevron.style.transform = 'rotate(90deg)';
-       } else {
-          container.classList.add('hidden');
-          chevron.style.transform = 'rotate(0deg)';
-       }
+    // --- ACCURATE ROW VALIDATION ---
+    // Filters out stray PDF tokens, junk delimiters, or empty records
+    function isCleanLeadRow(row, nameField, phoneField, emailField) {
+       const name = nameField && row[nameField] !== undefined ? String(row[nameField]).trim() : "";
+       const phone = phoneField && row[phoneField] !== undefined ? String(row[phoneField]).trim() : "";
+       const email = emailField && row[emailField] !== undefined ? String(row[emailField]).trim() : "";
+
+       if (!name && !phone && !email) return false;
+
+       // Junk pattern: PDF markers, brackets, single numbers, decimal coordinates, or placeholders
+       const junkPattern = /^(\[|\]|\/|\/Action|\/S|0|[0-9.]+|[?♦=_\s\-]+|null|undefined|N\/A)$/i;
+       const isDecimalFloat = /^[0-9]+\.[0-9]+$/.test(phone.trim()) || /^[0-9]+\.[0-9]+$/.test(name.trim());
+
+       const hasGoodName = name.length >= 2 && !junkPattern.test(name) && !isDecimalFloat;
+       const cleanDigits = phone.replace(/[^0-9]/g, '');
+       const hasGoodPhone = !isDecimalFloat && cleanDigits.length >= 7 && !junkPattern.test(phone);
+       const hasGoodEmail = email.includes('@') && email.includes('.') && email.length >= 5;
+
+       return hasGoodName || hasGoodPhone || hasGoodEmail;
     }
 
-    function buildPreviewTable(previewRows, headers) {
+    // --- LIVE REACTIVE PREVIEW (FIRST 5 ROWS) ---
+    function updateLivePreview() {
        const table = document.getElementById('preview-table');
-       if (!table) return;
+       if (!table || !window.pendingCSVData || window.pendingCSVData.length === 0) return;
 
-       let html = '<thead class="bg-[#2b1b10] border-b border-yellow-500/30 sticky top-0"><tr>';
-       headers.forEach(h => {
-          html += `<th class="p-1.5 text-yellow-400 font-mono">${escapeHtml(h)}</th>`;
+       const nameField = document.getElementById('map-name') ? document.getElementById('map-name').value : "";
+       const categoryField = document.getElementById('map-category') ? document.getElementById('map-category').value : "";
+       const phoneField = document.getElementById('map-phone') ? document.getElementById('map-phone').value : "";
+       const emailField = document.getElementById('map-email') ? document.getElementById('map-email').value : "";
+
+       const selectedExtraCols = Array.from(document.querySelectorAll('.csv-extra-col-cb:checked')).map(cb => cb.value);
+       const previewRows = window.pendingCSVData.slice(0, 5);
+
+       let thead = '<thead class="bg-[#2b1b10] border-b border-yellow-500/30 sticky top-0"><tr>';
+       thead += '<th class="p-2 text-yellow-500 font-mono w-10">#</th>';
+       thead += '<th class="p-2 text-yellow-400">Status</th>';
+       thead += `<th class="p-2 text-yellow-400">Name <span class="text-[9px] text-gray-400 font-normal">(${nameField ? escapeHtml(nameField) : 'Unmapped'})</span></th>`;
+       thead += `<th class="p-2 text-yellow-400">Category <span class="text-[9px] text-gray-400 font-normal">(${categoryField ? escapeHtml(categoryField) : 'Unmapped'})</span></th>`;
+       thead += `<th class="p-2 text-yellow-400">Phone <span class="text-[9px] text-gray-400 font-normal">(${phoneField ? escapeHtml(phoneField) : 'Unmapped'})</span></th>`;
+       thead += `<th class="p-2 text-yellow-400">Email <span class="text-[9px] text-gray-400 font-normal">(${emailField ? escapeHtml(emailField) : 'Unmapped'})</span></th>`;
+       
+       selectedExtraCols.forEach(col => {
+          thead += `<th class="p-2 text-yellow-300 font-mono">${escapeHtml(col)}</th>`;
        });
-       html += '</tr></thead><tbody>';
+       thead += '</tr></thead><tbody>';
 
-       previewRows.forEach(row => {
-          html += '<tr class="border-b border-yellow-500/10">';
-          headers.forEach(h => {
-             html += `<td class="p-1.5 text-gray-300 max-w-[120px] truncate">${escapeHtml(row[h] || '-')}</td>`;
+       let tbody = '';
+       let validCount = 0;
+
+       previewRows.forEach((row, idx) => {
+          const isValid = isCleanLeadRow(row, nameField, phoneField, emailField);
+          if (isValid) validCount++;
+
+          const nameVal = nameField && row[nameField] !== undefined ? String(row[nameField]).trim() : "-";
+          const catVal = categoryField && row[categoryField] !== undefined ? String(row[categoryField]).trim() : "-";
+          const phoneVal = phoneField && row[phoneField] !== undefined ? String(row[phoneField]).trim() : "-";
+          const emailVal = emailField && row[emailField] !== undefined ? String(row[emailField]).trim() : "-";
+
+          const qualityBadge = isValid 
+             ? '<span class="px-1.5 py-0.5 bg-green-900/50 text-green-300 rounded text-[9px] font-bold border border-green-500/30"><i class="fa-solid fa-check mr-0.5"></i>Valid</span>'
+             : '<span class="px-1.5 py-0.5 bg-red-900/50 text-red-300 rounded text-[9px] font-bold border border-red-500/30" title="Corrupt or blank line - will be automatically skipped"><i class="fa-solid fa-triangle-exclamation mr-0.5"></i>Skipped</span>';
+
+          tbody += `<tr class="border-b border-yellow-500/10 ${isValid ? 'hover:bg-[#2b1b10]' : 'bg-red-950/20'}">`;
+          tbody += `<td class="p-2 text-gray-500 font-mono">${idx + 1}</td>`;
+          tbody += `<td class="p-2">${qualityBadge}</td>`;
+          tbody += `<td class="p-2 font-medium ${nameVal === '-' ? 'text-gray-500' : 'text-white'} max-w-[140px] truncate" title="${escapeHtml(nameVal)}">${escapeHtml(nameVal)}</td>`;
+          tbody += `<td class="p-2 text-yellow-400 max-w-[120px] truncate" title="${escapeHtml(catVal)}">${escapeHtml(catVal)}</td>`;
+          tbody += `<td class="p-2 text-gray-300 max-w-[120px] truncate" title="${escapeHtml(phoneVal)}">${escapeHtml(phoneVal)}</td>`;
+          tbody += `<td class="p-2 text-gray-300 max-w-[140px] truncate" title="${escapeHtml(emailVal)}">${escapeHtml(emailVal)}</td>`;
+
+          selectedExtraCols.forEach(col => {
+             const extraVal = row[col] !== undefined && row[col] !== null ? String(row[col]).trim() : "-";
+             tbody += `<td class="p-2 text-gray-400 max-w-[120px] truncate" title="${escapeHtml(extraVal)}">${escapeHtml(extraVal)}</td>`;
           });
-          html += '</tr>';
+
+          tbody += '</tr>';
        });
-       html += '</tbody>';
-       table.innerHTML = html;
+       tbody += '</tbody>';
+
+       table.innerHTML = thead + tbody;
+
+       const badge = document.getElementById('preview-status-badge');
+       if (badge) {
+          badge.innerText = `${validCount} of ${previewRows.length} sample rows clean`;
+       }
     }
 
     function cancelCSVUpload() {
@@ -963,7 +1034,47 @@
        }
     }
 
-    // --- CONFIRM & CHUNKED UPLOAD TO FIRESTORE (ROBUST 10 MB ENGINE) ---
+    // --- CLEAR / PURGE ENTIRE DATABASE ---
+    async function clearAllLeads(silent = false) {
+       if (!silent) {
+          if (!confirm("Are you sure you want to completely DELETE ALL LEADS in the database? This cannot be undone.")) return;
+       }
+
+       const progressContainer = document.getElementById('upload-progress-container');
+       const progressStatus = document.getElementById('upload-progress-status');
+       const progressBar = document.getElementById('upload-progress-bar');
+       const progressPct = document.getElementById('upload-progress-percent');
+       
+       if (progressContainer) progressContainer.classList.remove('hidden');
+       if (progressStatus) progressStatus.innerText = "Clearing old database leads...";
+
+       let deletedTotal = 0;
+       try {
+          while (true) {
+             const snapshot = await db.collection('leads').limit(450).get();
+             if (snapshot.empty) break;
+
+             const batch = db.batch();
+             snapshot.docs.forEach(doc => batch.delete(doc.ref));
+             await batch.commit();
+
+             deletedTotal += snapshot.size;
+             if (progressStatus) progressStatus.innerText = `Cleared ${deletedTotal.toLocaleString()} old leads...`;
+             await new Promise(r => setTimeout(r, 20));
+          }
+
+          if (!silent) {
+             alert(`Database successfully cleared! Removed ${deletedTotal.toLocaleString()} old leads.`);
+             if (progressContainer) progressContainer.classList.add('hidden');
+          }
+       } catch (err) {
+          console.error("Clear database error:", err);
+          if (!silent) alert("Error clearing database: " + err.message);
+       }
+       return deletedTotal;
+    }
+
+    // --- CONFIRM & CHUNKED UPLOAD TO FIRESTORE (ROBUST & CLEAN ENGINE) ---
     async function confirmCSVUpload() {
        const data = window.pendingCSVData;
        if (!data || data.length === 0) return alert("No CSV data to upload.");
@@ -973,7 +1084,7 @@
        const phoneField = document.getElementById('map-phone').value;
        const emailField = document.getElementById('map-email').value;
 
-       // Gather chosen extra columns
+       const shouldReplace = document.getElementById('replace-existing-dataset') ? document.getElementById('replace-existing-dataset').checked : true;
        const selectedExtraCols = Array.from(document.querySelectorAll('.csv-extra-col-cb:checked')).map(cb => cb.value);
 
        const confirmBtn = document.getElementById('confirm-upload-btn');
@@ -987,21 +1098,47 @@
        window.isUploadCancelled = false;
        progressContainer.classList.remove('hidden');
 
-       // Chunk size of 450 (comfortably below Firestore 500 limit)
+       // 1. If replace is enabled, purge all old leads first
+       if (shouldReplace) {
+          progressStatus.innerText = "Purging all previous/stale leads...";
+          await clearAllLeads(true);
+       }
+
+       // 2. Filter out corrupted or stray junk rows
+       progressStatus.innerText = "Validating and filtering clean data rows...";
+       const cleanRows = [];
+       let skippedCount = 0;
+
+       data.forEach(row => {
+          if (isCleanLeadRow(row, nameField, phoneField, emailField)) {
+             cleanRows.push(row);
+          } else {
+             skippedCount++;
+          }
+       });
+
+       if (cleanRows.length === 0) {
+          alert("No valid leads found in the CSV. All rows appear empty or corrupted. Please verify your column mappings.");
+          confirmBtn.disabled = false;
+          progressContainer.classList.add('hidden');
+          return;
+       }
+
+       // 3. Chunk size of 450 (below Firestore 500 limit)
        const BATCH_SIZE = 450;
        const chunks = [];
-       for (let i = 0; i < data.length; i += BATCH_SIZE) {
-          chunks.push(data.slice(i, i + BATCH_SIZE));
+       for (let i = 0; i < cleanRows.length; i += BATCH_SIZE) {
+          chunks.push(cleanRows.slice(i, i + BATCH_SIZE));
        }
 
        let uploadedCount = 0;
-       const totalRows = data.length;
+       const totalRows = cleanRows.length;
        const startTime = Date.now();
 
        try {
           for (let c = 0; c < chunks.length; c++) {
              if (window.isUploadCancelled) {
-                alert(`Upload stopped. ${uploadedCount.toLocaleString()} rows were saved to the database.`);
+                alert(`Upload stopped. ${uploadedCount.toLocaleString()} leads were saved.`);
                 break;
              }
 
@@ -1031,7 +1168,6 @@
                 // Add selected dynamic custom fields
                 selectedExtraCols.forEach(col => {
                    const val = row[col] !== undefined && row[col] !== null ? String(row[col]).trim() : "";
-                   // Sanitize field key for Firestore
                    const cleanKey = col.trim().replace(/[./\[\]*~]/g, '_');
                    if (cleanKey && cleanKey !== 'name' && cleanKey !== 'category' && cleanKey !== 'phone' && cleanKey !== 'email') {
                       docData[cleanKey] = val;
@@ -1060,7 +1196,6 @@
              uploadedCount += chunk.length;
              const pct = Math.min(100, Math.round((uploadedCount / totalRows) * 100));
              
-             // Update progress UI
              progressBar.style.width = `${pct}%`;
              progressPct.innerText = `${pct}%`;
              progressCount.innerText = `${uploadedCount.toLocaleString()} / ${totalRows.toLocaleString()} rows`;
@@ -1068,14 +1203,13 @@
              const elapsedSec = (Date.now() - startTime) / 1000;
              const rate = uploadedCount / (elapsedSec || 1);
              const remainingSec = Math.round((totalRows - uploadedCount) / rate);
-             progressStatus.innerText = `Uploaded Batch ${c + 1}/${chunks.length} (~${remainingSec}s left)`;
+             progressStatus.innerText = `Importing Batch ${c + 1}/${chunks.length} (~${remainingSec}s left)`;
 
-             // Brief pause to allow browser UI thread to breathe
              await new Promise(r => setTimeout(r, 30));
           }
 
           if (!window.isUploadCancelled) {
-             progressStatus.innerText = "Upload Complete!";
+             progressStatus.innerText = `Upload Complete! ${uploadedCount.toLocaleString()} clean leads imported (${skippedCount} corrupt/blank rows skipped).`;
              progressStatus.className = "text-xs font-bold text-green-400";
              progressBar.style.width = "100%";
              progressPct.innerText = "100%";
@@ -1085,7 +1219,7 @@
                 const cleanKey = col.trim().replace(/[./\[\]*~]/g, '_');
                 if (cleanKey) {
                    discoveredColumns.add(cleanKey);
-                   allowedColumns.add(cleanKey); // Show newly imported columns by default
+                   allowedColumns.add(cleanKey);
                 }
              });
              saveAllowedColumnsToStorage();
@@ -1094,7 +1228,7 @@
                 cancelCSVUpload();
                 progressContainer.classList.add('hidden');
                 confirmBtn.disabled = false;
-                alert(`Successfully uploaded ${uploadedCount.toLocaleString()} leads!`);
+                alert(`Success! Uploaded ${uploadedCount.toLocaleString()} fresh leads to database.\nOld dataset was cleared and users will now see the new leads.`);
              }, 1200);
           } else {
              cancelCSVUpload();

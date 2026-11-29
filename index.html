@@ -1316,19 +1316,35 @@
            .onSnapshot(snapshot => {
               if (snapshot.empty) {
                  container.innerHTML = `
-                    <div class="text-center p-6 m-auto">
-                      <p class="mb-4 text-sm" style="color:#fde68a">You have no active leads.</p>
-                      <button id="request-leads-btn" onclick="requestLeads()" class="btn-ancient text-sm">Request 20 Leads</button>
+                    <div class="text-center p-8 m-auto">
+                      <div class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-3 border border-yellow-500/40">
+                         <i class="fa-solid fa-folder-open text-yellow-400 text-lg"></i>
+                      </div>
+                      <p class="mb-1 text-sm font-bold text-yellow-300">No active leads assigned.</p>
+                      <p class="mb-4 text-xs text-gray-400">Claim 20 leads from the newly uploaded database to start outreach.</p>
+                      <button id="request-leads-btn" onclick="requestLeads()" class="btn-ancient text-xs py-2.5 px-5">
+                         <i class="fa-solid fa-bolt mr-1"></i> Request 20 Leads
+                      </button>
                     </div>
                  `;
                  return;
               }
 
               let html = `
+                <div class="flex justify-between items-center p-3 bg-[#2b1b10] border-b border-yellow-500/30">
+                   <div class="text-xs font-bold text-yellow-400 flex items-center gap-2">
+                      <i class="fa-solid fa-list-check"></i>
+                      <span>Your Active Leads (${snapshot.size})</span>
+                   </div>
+                   <button onclick="requestLeads()" id="request-leads-btn" class="px-2.5 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-500/40 rounded text-[11px] transition font-bold flex items-center gap-1">
+                      <i class="fa-solid fa-plus text-[9px]"></i> Get 20 More Leads
+                   </button>
+                </div>
                 <div class="overflow-y-auto w-full h-full" style="max-height: 24rem;">
-                  <table class="w-full text-left text-sm" style="color:#fde68a">
+                  <table class="w-full text-left text-xs whitespace-nowrap" style="color:#fde68a">
                     <thead class="sticky top-0 bg-[#3b2919] border-b border-yellow-500/30 z-10">
                       <tr>
+                        <th class="p-3">#</th>
                         <th class="p-3">Name</th>
                         <th class="p-3">Category</th>
                         <th class="p-3">Phone</th>
@@ -1340,6 +1356,7 @@
               `;
 
               let allCompleted = true;
+              let rowNum = 1;
 
               snapshot.docs.forEach(doc => {
                  const data = doc.data();
@@ -1350,14 +1367,44 @@
                  if (data.status === 'Yellow') selectColor = "bg-yellow-900/50 text-yellow-300 border-yellow-500";
                  if (data.status === 'Green') selectColor = "bg-green-900/50 text-green-300 border-green-500";
 
+                 const nameVal = data.Name || data.name || '-';
+                 const catVal = data.category || data.Category || 'N/A';
+                 const phoneVal = data.Phone || data.phone || '';
+                 const emailVal = data.Email || data.email || '';
+
+                 // Outreach phone formatting (click-to-call + copy)
+                 let phoneDisplay = '-';
+                 if (phoneVal && phoneVal.trim() !== '-' && phoneVal.trim() !== '') {
+                    const cleanPhone = phoneVal.trim();
+                    phoneDisplay = `
+                       <div class="flex items-center gap-2">
+                          <a href="tel:${cleanPhone}" class="text-yellow-400 hover:underline font-mono" title="Click to call"><i class="fa-solid fa-phone text-[9px] mr-1"></i>${cleanPhone}</a>
+                          <button onclick="copyToClipboard('${cleanPhone}')" class="text-gray-400 hover:text-white" title="Copy phone number"><i class="fa-regular fa-copy"></i></button>
+                       </div>
+                    `;
+                 }
+
+                 // Outreach email formatting (click-to-email + copy)
+                 let emailDisplay = '-';
+                 if (emailVal && emailVal.trim() !== '-' && emailVal.trim() !== '') {
+                    const cleanEmail = emailVal.trim();
+                    emailDisplay = `
+                       <div class="flex items-center gap-2">
+                          <a href="mailto:${cleanEmail}" class="text-yellow-300 hover:underline max-w-[140px] truncate inline-block" title="Click to email"><i class="fa-solid fa-envelope text-[9px] mr-1"></i>${cleanEmail}</a>
+                          <button onclick="copyToClipboard('${cleanEmail}')" class="text-gray-400 hover:text-white" title="Copy email address"><i class="fa-regular fa-copy"></i></button>
+                       </div>
+                    `;
+                 }
+
                  html += `
                     <tr class="border-b border-yellow-500/10 hover:bg-[#3b2919]/50">
-                      <td class="p-3 font-semibold">${data.Name || data.name || '-'}</td>
-                      <td class="p-3"><span class="text-xs text-yellow-500 bg-yellow-900/30 px-2 py-1 rounded border border-yellow-500/20">${data.category || 'N/A'}</span></td>
-                      <td class="p-3">${data.Phone || data.phone || '-'}</td>
-                      <td class="p-3">${data.Email || data.email || '-'}</td>
+                      <td class="p-3 text-gray-500 font-mono">${rowNum++}</td>
+                      <td class="p-3 font-semibold text-white">${nameVal}</td>
+                      <td class="p-3"><span class="text-[10px] text-yellow-500 bg-yellow-900/30 px-2 py-0.5 rounded border border-yellow-500/20">${catVal}</span></td>
+                      <td class="p-3">${phoneDisplay}</td>
+                      <td class="p-3">${emailDisplay}</td>
                       <td class="p-3">
-                        <select onchange="updateLeadStatus('${doc.id}', this.value)" class="text-xs p-2 rounded border focus:outline-none focus:ring-1 focus:ring-yellow-500 ${selectColor}">
+                        <select onchange="updateLeadStatus('${doc.id}', this.value)" class="text-xs p-1.5 rounded border focus:outline-none focus:ring-1 focus:ring-yellow-500 ${selectColor}">
                            <option value="Assigned" ${data.status === 'Assigned' ? 'selected' : ''}>Pending (Call)</option>
                            <option value="Red" ${data.status === 'Red' ? 'selected' : ''}>Red (Not Interested)</option>
                            <option value="Yellow" ${data.status === 'Yellow' ? 'selected' : ''}>Yellow (Call Back)</option>
@@ -1386,6 +1433,20 @@
                  container.innerHTML = `<div class="p-4 text-red-400 text-sm">Database index required. Please contact admin.</div>`;
               }
            });
+      }
+
+      function copyToClipboard(text) {
+         if (!navigator.clipboard) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+         } else {
+            navigator.clipboard.writeText(text);
+         }
+         alert(`Copied: ${text}`);
       }
 
       window.updateLeadStatus = function(docId, newStatus) {
