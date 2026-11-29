@@ -513,7 +513,7 @@
 
         <div class="space-y-6">
           <!-- Business Outreach Expandable Card -->
-          <div class="parchment-card p-0 flex flex-col w-full text-left transition-all duration-300">
+          <div id="business-outreach" class="parchment-card p-0 flex flex-col w-full text-left transition-all duration-300">
             <button
               onclick="toggleBusinessOutreach()"
               class="w-full flex items-center justify-between p-6 sm:p-8 hover:bg-white/5 transition-colors"
@@ -1401,7 +1401,16 @@
 
        function goToOutreachProject() {
           closePromoPopup();
-          document.getElementById('business-outreach').scrollIntoView({ behavior: 'smooth' });
+          const target = document.getElementById('business-outreach') || document.getElementById('available-projects');
+          if (target) {
+             target.scrollIntoView({ behavior: 'smooth' });
+          }
+          const content = document.getElementById("business-outreach-content");
+          const icon = document.getElementById("business-outreach-icon");
+          if (content && content.classList.contains("hidden")) {
+             content.classList.remove("hidden");
+             if (icon) icon.style.transform = "rotate(180deg)";
+          }
        }
     </script>
   </body>

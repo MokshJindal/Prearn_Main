@@ -17,7 +17,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
   <style>
-    @import url("https://fonts.googleapis.com/css2?family=Marchen&family=Space+Grotesk:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap");
+    @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap");
     body {
       font-family: "Plus Jakarta Sans", sans-serif;
       background: #120c08;
@@ -39,131 +39,361 @@
       background: linear-gradient(135deg, #fbbf24, #f97316);
       transform: scale(1.02);
     }
+    /* Custom scrollbar for tables */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1a120c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b8860b;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #fbbf24;
+    }
   </style>
 </head>
-<body class="p-8">
+<body class="p-6 md:p-8 min-h-screen">
 
   <!-- AUTH GATE -->
   <div id="auth-gate" class="max-w-md mx-auto text-center py-20">
      <i class="fa-solid fa-user-shield text-5xl mb-6 text-yellow-500"></i>
-     <h1 class="text-3xl font-bold mb-4">Admin Portal Access</h1>
-     <p class="text-gray-400 mb-8">Please sign in with your administrator Google account.</p>
+     <h1 class="text-3xl font-bold mb-4 font-['Space_Grotesk']">Admin Portal Access</h1>
+     <p class="text-gray-400 mb-8 text-sm">Please sign in with your administrator Google account.</p>
      <button onclick="signIn()" class="btn-ancient w-full"><i class="fa-brands fa-google mr-2"></i> Sign in as Admin</button>
   </div>
 
   <!-- ADMIN DASHBOARD -->
-  <div id="admin-dashboard" class="hidden max-w-7xl mx-auto space-y-8">
-     <div class="flex justify-between items-center bg-[#2b1b10] p-6 rounded-lg border border-yellow-500/30">
+  <div id="admin-dashboard" class="hidden max-w-7xl mx-auto space-y-6">
+     <!-- Top Bar -->
+     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-[#2b1b10] p-6 rounded-lg border border-yellow-500/30 gap-4">
         <div>
-           <h2 class="text-2xl font-bold text-yellow-500">Master Data Dashboard</h2>
-           <p class="text-sm text-gray-400">Upload CSVs and monitor agent progress</p>
+           <div class="flex items-center gap-3">
+              <span class="text-2xl font-black text-yellow-500 font-['Space_Grotesk']">PREARN</span>
+              <span class="px-2 py-0.5 bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 rounded text-[11px] font-bold uppercase tracking-wider">Admin v2.0</span>
+           </div>
+           <p class="text-xs text-gray-400 mt-1">Multi-column CSV intake (up to 10 MB) • Dynamic table view • Lead distribution</p>
         </div>
         <div class="flex items-center gap-4">
-           <span id="admin-email" class="text-sm text-gray-400"></span>
-           <button onclick="signOut()" class="text-xs text-red-400 hover:underline">Sign Out</button>
+           <div class="text-right">
+              <span id="admin-email" class="text-xs font-semibold text-yellow-200 block"></span>
+              <span class="text-[10px] text-green-400"><i class="fa-solid fa-circle text-[8px] mr-1"></i>Authorized Admin</span>
+           </div>
+           <button onclick="signOut()" class="px-3 py-1.5 bg-red-950/60 hover:bg-red-900 border border-red-500/40 text-xs text-red-300 rounded transition">
+              <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Sign Out
+           </button>
         </div>
      </div>
 
-     <div class="grid md:grid-cols-4 gap-8">
+     <div class="grid md:grid-cols-4 gap-6">
         
-        <!-- SIDEBAR CONTROLS -->
+        <!-- SIDEBAR CONTROLS (COL 1) -->
         <div class="md:col-span-1 space-y-6">
+            
             <!-- UPLOAD SECTION -->
-            <div class="bg-[#1f150d] p-6 rounded-lg border border-yellow-500/30">
-               <h3 class="text-xl font-bold mb-4"><i class="fa-solid fa-file-csv text-green-400 mr-2"></i> Upload Leads</h3>
-               <p class="text-xs text-gray-400 mb-4">Upload a CSV (Name, Phone, Email).</p>
-               <input type="file" id="csv-file" accept=".csv" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-yellow-500 file:text-[#120c08] hover:file:bg-yellow-400 mb-4 cursor-pointer" />
-               <button onclick="uploadCSV()" id="upload-btn" class="btn-ancient w-full text-sm">Upload CSV</button>
-               <p id="upload-status" class="text-xs text-center mt-3 text-yellow-400"></p>
+            <div class="bg-[#1f150d] p-5 rounded-lg border border-yellow-500/30">
+               <div class="flex justify-between items-center mb-3">
+                  <h3 class="text-lg font-bold flex items-center gap-2">
+                     <i class="fa-solid fa-file-csv text-green-400"></i> Upload Leads
+                  </h3>
+                  <span class="text-[10px] bg-green-900/40 text-green-300 border border-green-500/30 px-2 py-0.5 rounded font-mono">Max 10 MB</span>
+               </div>
+               <p class="text-xs text-gray-400 mb-3">Upload any CSV dataset. All columns will be detected automatically.</p>
                
-               <div id="csv-mapping-section" class="hidden mt-4 pt-4 border-t border-yellow-500/30">
-                  <h4 class="text-sm font-bold text-yellow-500 mb-3">Map CSV Columns</h4>
-                  <div class="space-y-3 mb-4">
+               <input type="file" id="csv-file" accept=".csv" onchange="onFileSelected(event)" class="block w-full text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-yellow-500 file:text-[#120c08] hover:file:bg-yellow-400 mb-3 cursor-pointer" />
+               
+               <div id="file-info-box" class="hidden mb-3 p-2 bg-[#2b1b10] border border-yellow-500/20 rounded text-xs flex justify-between items-center">
+                  <span id="file-info-name" class="truncate max-w-[150px] text-yellow-200"></span>
+                  <span id="file-info-size" class="text-gray-400 font-mono text-[11px]"></span>
+               </div>
+
+               <button onclick="uploadCSV()" id="upload-btn" class="btn-ancient w-full text-xs py-2.5">
+                  <i class="fa-solid fa-bolt mr-1"></i> Parse CSV (Up to 10 MB)
+               </button>
+               
+               <!-- Parsing / Upload Progress -->
+               <div id="upload-progress-container" class="hidden mt-4 p-3 bg-[#120c08] border border-yellow-500/30 rounded">
+                  <div class="flex justify-between text-xs text-yellow-400 mb-1">
+                     <span id="upload-progress-status" class="font-medium">Uploading batches...</span>
+                     <span id="upload-progress-percent" class="font-mono font-bold">0%</span>
+                  </div>
+                  <div class="w-full bg-[#2b1b10] rounded-full h-2 overflow-hidden mb-2 border border-yellow-500/20">
+                     <div id="upload-progress-bar" class="bg-gradient-to-r from-yellow-500 to-green-500 h-2 rounded-full transition-all duration-150" style="width: 0%"></div>
+                  </div>
+                  <div class="flex justify-between items-center text-[10px] text-gray-400">
+                     <span id="upload-progress-count">0 / 0 rows</span>
+                     <button id="cancel-upload-btn" onclick="abortUpload()" class="text-red-400 hover:text-red-300 font-semibold underline">
+                        Cancel Upload
+                     </button>
+                  </div>
+               </div>
+
+               <p id="upload-status" class="text-xs text-center mt-2 text-yellow-400"></p>
+               
+               <!-- DYNAMIC COLUMN MAPPING SECTION -->
+               <div id="csv-mapping-section" class="hidden mt-4 pt-4 border-t border-yellow-500/30 space-y-4">
+                  <div class="flex justify-between items-center">
+                     <h4 class="text-xs font-bold text-yellow-500 uppercase tracking-wider">
+                        <i class="fa-solid fa-diagram-project mr-1"></i> Column Mapping
+                     </h4>
+                     <span id="columns-badge" class="text-[10px] px-2 py-0.5 bg-yellow-900/40 text-yellow-300 rounded border border-yellow-500/30"></span>
+                  </div>
+                  
+                  <!-- Core Mapping Selects -->
+                  <div class="space-y-2.5">
                      <div>
-                        <label class="text-xs text-gray-400 block mb-1">Name / Business Name</label>
-                        <select id="map-name" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs focus:outline-none focus:border-yellow-500"></select>
+                        <label class="text-[11px] text-gray-300 flex justify-between mb-1">
+                           <span>Name / Business Name <span class="text-red-400">*</span></span>
+                           <span class="text-[10px] text-gray-500">Auto-detected</span>
+                        </label>
+                        <select id="map-name" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
                      </div>
                      <div>
-                        <label class="text-xs text-gray-400 block mb-1">Category (e.g., Gym)</label>
-                        <select id="map-category" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs focus:outline-none focus:border-yellow-500"></select>
+                        <label class="text-[11px] text-gray-300 flex justify-between mb-1">
+                           <span>Category (e.g. Gym, Agency)</span>
+                           <span class="text-[10px] text-gray-500">Auto-detected</span>
+                        </label>
+                        <select id="map-category" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
                      </div>
                      <div>
-                        <label class="text-xs text-gray-400 block mb-1">Phone Number</label>
-                        <select id="map-phone" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs focus:outline-none focus:border-yellow-500"></select>
+                        <label class="text-[11px] text-gray-300 flex justify-between mb-1">
+                           <span>Phone Number</span>
+                           <span class="text-[10px] text-gray-500">Auto-detected</span>
+                        </label>
+                        <select id="map-phone" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
                      </div>
                      <div>
-                        <label class="text-xs text-gray-400 block mb-1">Email</label>
-                        <select id="map-email" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs focus:outline-none focus:border-yellow-500"></select>
+                        <label class="text-[11px] text-gray-300 flex justify-between mb-1">
+                           <span>Email Address</span>
+                           <span class="text-[10px] text-gray-500">Auto-detected</span>
+                        </label>
+                        <select id="map-email" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
                      </div>
                   </div>
-                  <button onclick="confirmCSVUpload()" id="confirm-upload-btn" class="w-full p-2 bg-green-700 hover:bg-green-600 text-white rounded font-bold transition text-sm">Confirm & Upload</button>
+
+                  <!-- Extra / Custom Columns Selector -->
+                  <div class="pt-3 border-t border-yellow-500/20">
+                     <div class="flex justify-between items-center mb-1">
+                        <label class="text-[11px] font-semibold text-yellow-400">Save Custom Columns:</label>
+                        <div class="flex gap-2 text-[10px]">
+                           <button type="button" onclick="toggleAllCSVCols(true)" class="text-yellow-400 hover:underline">All</button>
+                           <span class="text-gray-600">|</span>
+                           <button type="button" onclick="toggleAllCSVCols(false)" class="text-gray-400 hover:underline">None</button>
+                        </div>
+                     </div>
+                     <p class="text-[10px] text-gray-400 mb-2">Check the additional CSV fields to store in Firestore:</p>
+                     <div id="extra-cols-checklist" class="max-h-36 overflow-y-auto space-y-1.5 p-2 bg-[#2b1b10] rounded border border-yellow-500/20 text-xs">
+                        <!-- Populated dynamically -->
+                     </div>
+                  </div>
+
+                  <!-- Data Preview Toggle -->
+                  <div>
+                     <button type="button" onclick="togglePreviewTable()" class="text-[11px] text-yellow-400 hover:text-yellow-300 flex items-center gap-1.5">
+                        <i id="preview-chevron" class="fa-solid fa-chevron-right text-[10px] transition-transform"></i>
+                        <span>Preview First 3 Rows</span>
+                     </button>
+                     <div id="preview-table-container" class="hidden mt-2 max-h-40 overflow-auto border border-yellow-500/20 rounded bg-[#120c08] text-[10px]">
+                        <table id="preview-table" class="w-full text-left whitespace-nowrap"></table>
+                     </div>
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="space-y-2 pt-2">
+                     <button onclick="confirmCSVUpload()" id="confirm-upload-btn" class="w-full p-2.5 bg-green-700 hover:bg-green-600 text-white rounded font-bold transition text-xs flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Confirm & Upload All Rows
+                     </button>
+                     <button onclick="cancelCSVUpload()" type="button" class="w-full p-1.5 text-gray-400 hover:text-white rounded text-[11px] transition">
+                        Cancel
+                     </button>
+                  </div>
                </div>
             </div>
 
             <!-- SINGLE LEAD SECTION -->
-            <div class="bg-[#1f150d] p-6 rounded-lg border border-yellow-500/30">
-               <h3 class="text-xl font-bold mb-4"><i class="fa-solid fa-user-plus text-blue-400 mr-2"></i> Add Single Lead</h3>
-               <input type="text" id="single-name" placeholder="Name" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-3 text-sm focus:outline-none focus:border-yellow-500" />
-               <input type="text" id="single-category" placeholder="Category (e.g. Gym, Restaurant)" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-3 text-sm focus:outline-none focus:border-yellow-500" />
-               <input type="text" id="single-phone" placeholder="Phone" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-3 text-sm focus:outline-none focus:border-yellow-500" />
-               <input type="email" id="single-email" placeholder="Email" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-4 text-sm focus:outline-none focus:border-yellow-500" />
-               <button onclick="addSingleLead()" class="w-full p-2 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold transition text-sm">Add Lead</button>
+            <div class="bg-[#1f150d] p-5 rounded-lg border border-yellow-500/30">
+               <h3 class="text-lg font-bold mb-3 flex items-center gap-2">
+                  <i class="fa-solid fa-user-plus text-blue-400"></i> Add Single Lead
+               </h3>
+               <input type="text" id="single-name" placeholder="Name *" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-2.5 text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
+               <input type="text" id="single-category" placeholder="Category (e.g. Gym, Agency)" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-2.5 text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
+               <input type="text" id="single-phone" placeholder="Phone" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-2.5 text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
+               <input type="email" id="single-email" placeholder="Email" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-3 text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
+               <button onclick="addSingleLead()" class="w-full p-2 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold transition text-xs">
+                  <i class="fa-solid fa-plus mr-1"></i> Add Lead
+               </button>
             </div>
 
             <!-- BAN SYSTEM SECTION -->
-            <div class="bg-[#1f150d] p-6 rounded-lg border border-red-500/30">
-               <h3 class="text-xl font-bold mb-4 text-red-400"><i class="fa-solid fa-ban mr-2"></i> Access Control</h3>
-               <div class="flex gap-2 mb-4">
-                  <input type="email" id="ban-email" placeholder="Agent Email" class="w-full p-2 bg-[#2b1b10] border border-red-500/30 rounded text-sm focus:outline-none focus:border-red-500" />
-                  <button onclick="banUser()" class="px-3 bg-red-600 hover:bg-red-500 text-white rounded font-bold transition text-sm">Ban</button>
+            <div class="bg-[#1f150d] p-5 rounded-lg border border-red-500/30">
+               <h3 class="text-lg font-bold mb-3 text-red-400 flex items-center gap-2">
+                  <i class="fa-solid fa-ban"></i> Access Control
+               </h3>
+               <div class="flex gap-2 mb-3">
+                  <input type="email" id="ban-email" placeholder="Agent Email to ban" class="w-full p-2 bg-[#2b1b10] border border-red-500/30 rounded text-xs text-red-200 focus:outline-none focus:border-red-500" />
+                  <button onclick="banUser()" class="px-3 bg-red-600 hover:bg-red-500 text-white rounded font-bold transition text-xs">Ban</button>
                </div>
-               <div class="text-xs text-gray-400 mb-2">Banned Users:</div>
-               <ul id="banned-list" class="space-y-2 max-h-40 overflow-y-auto">
+               <div class="text-[11px] text-gray-400 mb-1 flex justify-between items-center">
+                  <span>Banned Agents:</span>
+                  <span id="banned-count" class="text-red-400 font-mono">0</span>
+               </div>
+               <ul id="banned-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
                   <li class="text-xs text-gray-500">Loading...</li>
                </ul>
             </div>
         </div>
 
-        <!-- MASTER TABLE SECTION -->
-        <div class="md:col-span-3 bg-[#1f150d] rounded-lg border border-yellow-500/30 overflow-hidden flex flex-col h-[780px]">
-           <div class="p-4 border-b border-yellow-500/30 flex justify-between items-center bg-[#2b1b10]">
-              <h3 class="font-bold"><i class="fa-solid fa-database text-yellow-500 mr-2"></i> All Leads Database</h3>
-              <div class="flex items-center gap-4">
-                 <div class="flex items-center gap-2">
-                    <input type="text" id="bulk-range" placeholder="e.g. 1-50" class="w-24 p-1 bg-[#1f150d] border border-red-500/30 rounded text-xs focus:outline-none focus:border-red-500 text-center" />
-                    <button onclick="deleteRange()" class="px-2 py-1 bg-red-600 hover:bg-red-500 text-white rounded text-xs transition">Delete Range</button>
+        <!-- MASTER TABLE SECTION (COL 2 - 3 SPAN) -->
+        <div class="md:col-span-3 bg-[#1f150d] rounded-lg border border-yellow-500/30 overflow-hidden flex flex-col min-h-[750px] shadow-2xl">
+           
+           <!-- Table Header Bar 1: Actions & Range Delete -->
+           <div class="p-4 border-b border-yellow-500/30 flex flex-wrap justify-between items-center bg-[#2b1b10] gap-3">
+              <div class="flex items-center gap-3">
+                 <h3 class="font-bold flex items-center gap-2 text-yellow-500 text-base">
+                    <i class="fa-solid fa-database"></i> All Leads Database
+                 </h3>
+                 <span id="total-leads-badge" class="px-2 py-0.5 bg-yellow-900/40 text-yellow-300 rounded text-xs font-mono border border-yellow-500/30">0 leads</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                 <div class="flex items-center gap-1.5">
+                    <input type="text" id="bulk-range" placeholder="Range e.g. 1-50" class="w-28 p-1.5 bg-[#1f150d] border border-red-500/40 rounded text-xs focus:outline-none focus:border-red-500 text-center text-red-200" />
+                    <button onclick="deleteRange()" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded text-xs transition">
+                       Delete Range
+                    </button>
                  </div>
-                 <button onclick="deleteSelected()" class="px-2 py-1 bg-red-800 hover:bg-red-700 text-white rounded text-xs transition border border-red-600">Delete Selected</button>
-                 <div class="text-xs text-gray-400 border-l border-yellow-500/30 pl-4">Live Syncing</div>
+                 <button onclick="deleteSelected()" class="px-2.5 py-1.5 bg-red-900/70 hover:bg-red-800 text-red-200 border border-red-600 rounded text-xs transition">
+                    Delete Selected (<span id="selected-count">0</span>)
+                 </button>
               </div>
            </div>
+
+           <!-- Table Toolbar Bar 2: Search, Status Filter, Allowed Columns & Pagination -->
+           <div class="p-3 border-b border-yellow-500/20 bg-[#1a120c] flex flex-wrap items-center justify-between gap-3 text-xs">
+              
+              <!-- Search & Filter Controls -->
+              <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+                 <!-- Search Input -->
+                 <div class="relative flex-1 min-w-[180px] max-w-sm">
+                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-400 text-[11px]"></i>
+                    <input type="text" id="table-search" oninput="handleSearch(this.value)" placeholder="Search any column..." class="w-full pl-8 pr-3 py-1.5 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
+                 </div>
+                 
+                 <!-- Status Filter -->
+                 <select id="status-filter" onchange="handleStatusFilter(this.value)" class="py-1.5 px-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500">
+                    <option value="">All Statuses</option>
+                    <option value="Unassigned">Unassigned</option>
+                    <option value="Assigned">Assigned (Pending)</option>
+                    <option value="Green">Green (Interested)</option>
+                    <option value="Yellow">Yellow (Call Back)</option>
+                    <option value="Red">Red (Not Interested)</option>
+                 </select>
+              </div>
+
+              <!-- Allowed Columns Dropdown Manager -->
+              <div class="relative flex items-center gap-2">
+                 <button onclick="toggleColumnManager()" id="col-manager-btn" class="px-3 py-1.5 bg-[#2b1b10] hover:bg-[#3b2919] border border-yellow-500/50 hover:border-yellow-400 text-yellow-400 rounded text-xs font-semibold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-table-columns"></i>
+                    <span>Allowed Columns (<span id="allowed-cols-count">4</span>)</span>
+                    <i id="col-dropdown-caret" class="fa-solid fa-chevron-down text-[10px]"></i>
+                 </button>
+
+                 <!-- Allowed Columns Popover Menu -->
+                 <div id="col-manager-dropdown" class="hidden absolute right-0 top-9 w-72 bg-[#1f150d] border-2 border-yellow-500/60 rounded-lg shadow-2xl p-4 z-50 text-xs">
+                    <div class="flex justify-between items-center pb-2 border-b border-yellow-500/20 mb-2">
+                       <span class="font-bold text-yellow-500 flex items-center gap-1.5">
+                          <i class="fa-solid fa-eye text-yellow-400"></i> Show Columns
+                       </span>
+                       <div class="flex gap-2">
+                          <button onclick="selectAllAllowedCols()" class="text-[10px] text-yellow-400 hover:underline">All</button>
+                          <span class="text-gray-600">|</span>
+                          <button onclick="resetDefaultAllowedCols()" class="text-[10px] text-gray-400 hover:underline">Default</button>
+                       </div>
+                    </div>
+                    <p class="text-[10px] text-gray-400 mb-2">Choose which columns to show in your admin panel table:</p>
+                    <div id="allowed-cols-checkboxes" class="max-h-56 overflow-y-auto space-y-2 pr-1">
+                       <!-- Populated dynamically based on all discovered fields -->
+                    </div>
+                 </div>
+
+                 <!-- Rows Per Page -->
+                 <select id="page-size" onchange="handlePageSizeChange(this.value)" class="py-1.5 px-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200">
+                    <option value="50">50 / page</option>
+                    <option value="100">100 / page</option>
+                    <option value="250">250 / page</option>
+                    <option value="500">500 / page</option>
+                    <option value="all">All</option>
+                 </select>
+              </div>
+
+           </div>
            
-           <div class="overflow-auto flex-1 p-0">
-              <table class="w-full text-left text-sm whitespace-nowrap">
+           <!-- Master Data Table Container -->
+           <div class="overflow-auto flex-1 p-0 relative">
+              <table class="w-full text-left text-xs whitespace-nowrap">
                  <thead class="sticky top-0 bg-[#3b2919] z-10 border-b border-yellow-500/50">
-                    <tr>
+                    <tr id="master-table-header-row">
                        <th class="p-3 w-10 text-center"><input type="checkbox" id="select-all" onclick="toggleSelectAll()" class="accent-yellow-500 cursor-pointer" /></th>
                        <th class="p-3 w-10">#</th>
-                       <th class="p-3">Name</th>
-                       <th class="p-3">Category</th>
-                       <th class="p-3">Phone</th>
-                       <th class="p-3">Email</th>
-                       <th class="p-3 w-64">Agent Assignment</th>
+                       <!-- Dynamic allowed column headers injected here -->
+                       <th class="p-3 w-60">Agent Assignment</th>
                        <th class="p-3">Status</th>
                        <th class="p-3 text-center">Actions</th>
                     </tr>
                  </thead>
                  <tbody id="master-table-body">
-                    <tr><td colspan="9" class="p-6 text-center text-gray-400">Loading data...</td></tr>
+                    <tr><td colspan="12" class="p-8 text-center text-gray-400">Loading leads database...</td></tr>
                  </tbody>
               </table>
            </div>
+
+           <!-- Table Footer / Pagination Bar -->
+           <div class="p-3 border-t border-yellow-500/30 bg-[#2b1b10] flex flex-wrap justify-between items-center text-xs text-gray-300 gap-3">
+              <div id="pagination-info" class="text-gray-400">
+                 Showing 0 - 0 of 0 leads
+              </div>
+              <div class="flex items-center gap-2">
+                 <button onclick="changePage(-1)" id="btn-prev-page" class="px-3 py-1 bg-[#1f150d] hover:bg-[#3b2919] border border-yellow-500/30 rounded disabled:opacity-40 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-angle-left mr-1"></i> Prev
+                 </button>
+                 <span id="page-indicator" class="font-mono text-yellow-400 px-2">Page 1 of 1</span>
+                 <button onclick="changePage(1)" id="btn-next-page" class="px-3 py-1 bg-[#1f150d] hover:bg-[#3b2919] border border-yellow-500/30 rounded disabled:opacity-40 disabled:cursor-not-allowed">
+                    Next <i class="fa-solid fa-angle-right ml-1"></i>
+                 </button>
+              </div>
+           </div>
+
         </div>
 
      </div>
   </div>
 
+  <!-- LEAD DETAILS MODAL -->
+  <div id="lead-details-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
+     <div class="bg-[#1f150d] border border-yellow-500/50 rounded-xl max-w-lg w-full p-6 shadow-2xl relative max-h-[85vh] flex flex-col">
+        <div class="flex justify-between items-center pb-3 border-b border-yellow-500/20 mb-4">
+           <h3 class="text-base font-bold text-yellow-500 flex items-center gap-2">
+              <i class="fa-solid fa-circle-info"></i> Full Lead Details
+           </h3>
+           <button onclick="closeLeadModal()" class="text-gray-400 hover:text-white text-base">
+              <i class="fa-solid fa-xmark"></i>
+           </button>
+        </div>
+        <div id="lead-details-content" class="overflow-y-auto flex-1 space-y-2.5 text-xs pr-1">
+           <!-- Dynamic field details -->
+        </div>
+        <div class="mt-4 pt-3 border-t border-yellow-500/20 text-right">
+           <button onclick="closeLeadModal()" class="px-4 py-1.5 bg-yellow-500 text-black font-bold rounded text-xs hover:bg-yellow-400">
+              Close
+           </button>
+        </div>
+     </div>
+  </div>
+
   <script>
+    // --- FIREBASE CONFIGURATION ---
     const firebaseConfig = {
       apiKey: "AIzaSyCT-7mr5SsG9NpGFErIMNy-Slt8l1seI08",
       authDomain: "prearn-ba75a.firebaseapp.com",
@@ -185,13 +415,35 @@
       "iitdelhisaksham@gmail.com"
     ];
 
+    // Core default columns
+    const DEFAULT_ALLOWED_COLUMNS = ['name', 'category', 'phone', 'email'];
+
+    // State Variables
+    let allLeadsRaw = []; // Full leads array from Firestore
+    let filteredLeads = []; // Search & status filtered
+    let currentRenderedDocs = []; // Serial mapped to docId on current page
+    let discoveredColumns = new Set(DEFAULT_ALLOWED_COLUMNS);
+    let allowedColumns = new Set(loadAllowedColumnsFromStorage());
+    
+    // Pagination State
+    let currentPage = 1;
+    let pageSize = 50;
+    let searchQuery = "";
+    let statusFilterValue = "";
+
+    // CSV Upload & Parsing State
+    const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB limit
+    window.pendingCSVData = null;
+    window.pendingCSVHeaders = [];
+    window.isUploadCancelled = false;
+
+    // --- AUTHENTICATION ---
     auth.onAuthStateChanged(user => {
        if (user) {
-          // Check if the logged-in user is in our allowed list
           if (ALLOWED_ADMINS.includes(user.email)) {
              document.getElementById('auth-gate').classList.add('hidden');
              document.getElementById('admin-dashboard').classList.remove('hidden');
-              document.getElementById('admin-email').innerText = user.email;
+             document.getElementById('admin-email').innerText = user.email;
              loadMasterTable();
              loadBannedUsers();
           } else {
@@ -205,233 +457,758 @@
     });
 
     function signIn() {
-       auth.signInWithPopup(provider).catch(err => alert("Login failed: " + err.message));
+       auth.signInWithPopup(provider).catch(err => {
+          if (err.code !== 'auth/popup-closed-by-user') {
+             alert("Login failed: " + err.message);
+          }
+       });
     }
+
     function signOut() {
        auth.signOut();
     }
 
+    // --- ALLOWED COLUMNS STORAGE & MANAGEMENT ---
+    function loadAllowedColumnsFromStorage() {
+       try {
+          const saved = localStorage.getItem('prearn_admin_allowed_cols');
+          if (saved) {
+             const parsed = JSON.parse(saved);
+             if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+       } catch (e) {
+          console.warn("Could not read allowed columns from localStorage", e);
+       }
+       return DEFAULT_ALLOWED_COLUMNS;
+    }
+
+    function saveAllowedColumnsToStorage() {
+       try {
+          localStorage.setItem('prearn_admin_allowed_cols', JSON.stringify(Array.from(allowedColumns)));
+       } catch (e) {
+          console.warn("Could not save allowed columns", e);
+       }
+    }
+
+    function formatColumnLabel(key) {
+       if (!key) return "";
+       // Clean up underscore or camelCase
+       return key
+          .replace(/_/g, ' ')
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/\b\w/g, l => l.toUpperCase())
+          .trim();
+    }
+
+    function updateAllowedColsCountBadge() {
+       const badge = document.getElementById('allowed-cols-count');
+       if (badge) badge.innerText = allowedColumns.size;
+    }
+
+    function toggleColumnManager() {
+       const dropdown = document.getElementById('col-manager-dropdown');
+       const isHidden = dropdown.classList.contains('hidden');
+       if (isHidden) {
+          renderColumnManagerDropdown();
+          dropdown.classList.remove('hidden');
+       } else {
+          dropdown.classList.add('hidden');
+       }
+    }
+
+    // Close column dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+       const dropdown = document.getElementById('col-manager-dropdown');
+       const btn = document.getElementById('col-manager-btn');
+       if (dropdown && !dropdown.classList.contains('hidden')) {
+          if (!dropdown.contains(e.target) && !btn.contains(e.target)) {
+             dropdown.classList.add('hidden');
+          }
+       }
+    });
+
+    function renderColumnManagerDropdown() {
+       const container = document.getElementById('allowed-cols-checkboxes');
+       if (!container) return;
+       
+       let html = '';
+       const sortedCols = Array.from(discoveredColumns).sort();
+       
+       sortedCols.forEach(col => {
+          const isChecked = allowedColumns.has(col);
+          const isCore = DEFAULT_ALLOWED_COLUMNS.includes(col);
+          html += `
+             <label class="flex items-center justify-between p-1.5 hover:bg-[#2b1b10] rounded cursor-pointer">
+                <span class="flex items-center gap-2">
+                   <input type="checkbox" onchange="toggleAllowedColumn('${col}', this.checked)" ${isChecked ? 'checked' : ''} class="accent-yellow-500 rounded cursor-pointer" />
+                   <span class="text-xs ${isChecked ? 'text-yellow-200 font-medium' : 'text-gray-400'}">${formatColumnLabel(col)}</span>
+                </span>
+                ${isCore ? '<span class="text-[9px] text-gray-500 uppercase">Core</span>' : '<span class="text-[9px] text-yellow-600">Custom</span>'}
+             </label>
+          `;
+       });
+       
+       container.innerHTML = html;
+       updateAllowedColsCountBadge();
+    }
+
+    function toggleAllowedColumn(col, isChecked) {
+       if (isChecked) {
+          allowedColumns.add(col);
+       } else {
+          if (allowedColumns.size <= 1) {
+             alert("At least one column must be displayed.");
+             renderColumnManagerDropdown();
+             return;
+          }
+          allowedColumns.delete(col);
+       }
+       saveAllowedColumnsToStorage();
+       updateAllowedColsCountBadge();
+       renderTableHeader();
+       renderTableRows();
+    }
+
+    function selectAllAllowedCols() {
+       discoveredColumns.forEach(c => allowedColumns.add(c));
+       saveAllowedColumnsToStorage();
+       renderColumnManagerDropdown();
+       renderTableHeader();
+       renderTableRows();
+    }
+
+    function resetDefaultAllowedCols() {
+       allowedColumns = new Set(DEFAULT_ALLOWED_COLUMNS);
+       saveAllowedColumnsToStorage();
+       renderColumnManagerDropdown();
+       renderTableHeader();
+       renderTableRows();
+    }
+
+    // --- CSV SELECTION & VALIDATION (UP TO 10 MB) ---
+    function onFileSelected(event) {
+       const file = event.target.files[0];
+       const infoBox = document.getElementById('file-info-box');
+       const nameEl = document.getElementById('file-info-name');
+       const sizeEl = document.getElementById('file-info-size');
+       const status = document.getElementById('upload-status');
+       
+       if (!file) {
+          if (infoBox) infoBox.classList.add('hidden');
+          return;
+       }
+
+       const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+       
+       // File Size Validation: Up to 10 MB
+       if (file.size > MAX_FILE_SIZE_BYTES) {
+          alert(`File exceeds 10 MB limit (${sizeInMB} MB). Please choose a file up to 10 MB.`);
+          event.target.value = "";
+          if (infoBox) infoBox.classList.add('hidden');
+          return;
+       }
+
+       if (infoBox) {
+          nameEl.innerText = file.name;
+          sizeEl.innerText = `${sizeInMB} MB`;
+          infoBox.classList.remove('hidden');
+       }
+       status.innerText = `Selected: ${file.name} (${sizeInMB} MB). Ready to parse.`;
+    }
+
+    // --- PARSE CSV USING WEB WORKER (NON-BLOCKING) ---
     async function uploadCSV() {
        const fileInput = document.getElementById('csv-file');
        if (!fileInput.files.length) return alert("Please select a CSV file first.");
        
        const file = fileInput.files[0];
+       if (file.size > MAX_FILE_SIZE_BYTES) {
+          return alert(`File exceeds the 10 MB limit. Current size: ${(file.size / (1024 * 1024)).toFixed(2)} MB`);
+       }
+
        const btn = document.getElementById('upload-btn');
        const status = document.getElementById('upload-status');
        
        btn.disabled = true;
-       btn.innerText = "Parsing...";
+       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Parsing in Background...`;
+       status.innerText = `Parsing ${file.name}... Please wait.`;
+       status.className = "text-xs text-center mt-2 text-yellow-400";
 
+       // Use PapaParse with worker: true for smooth 10MB parsing
        Papa.parse(file, {
           header: true,
-          skipEmptyLines: true,
-          complete: async function(results) {
-             const data = results.data;
-             if(data.length === 0) {
-                alert("CSV is empty or invalid format.");
-                btn.disabled = false; btn.innerText = "Upload CSV";
+          skipEmptyLines: 'greedy',
+          worker: true,
+          complete: function(results) {
+             btn.disabled = false;
+             btn.innerHTML = `<i class="fa-solid fa-bolt mr-1"></i> Parse CSV (Up to 10 MB)`;
+
+             const rawData = results.data;
+             if (!rawData || rawData.length === 0) {
+                alert("CSV is empty or could not be parsed.");
+                status.innerText = "Empty CSV.";
                 return;
              }
 
-             status.innerText = `Found ${data.length} rows. Please map columns below.`;
-             window.pendingCSVData = data;
-             const headers = Object.keys(data[0]);
+             // Filter out rows that are completely empty
+             const cleanData = rawData.filter(row => {
+                return Object.values(row).some(v => v !== null && v !== undefined && String(v).trim() !== "");
+             });
 
+             if (cleanData.length === 0) {
+                alert("CSV contains no valid data rows.");
+                status.innerText = "No valid data rows found.";
+                return;
+             }
+
+             // Extract all column headers
+             const headers = results.meta.fields || Object.keys(cleanData[0] || {});
+             if (!headers || headers.length === 0) {
+                alert("Could not detect column headers in CSV.");
+                return;
+             }
+
+             window.pendingCSVData = cleanData;
+             window.pendingCSVHeaders = headers;
+
+             status.innerText = `Parsed ${cleanData.length.toLocaleString()} rows with ${headers.length} columns detected.`;
+             status.className = "text-xs text-center mt-2 text-green-400";
+             
+             document.getElementById('columns-badge').innerText = `${headers.length} cols / ${cleanData.length.toLocaleString()} rows`;
+
+             // Populate Core Mapping Selects
              ['map-name', 'map-category', 'map-phone', 'map-email'].forEach(id => {
-                 const select = document.getElementById(id);
-                 select.innerHTML = '<option value="">-- Ignore --</option>';
-                 headers.forEach(h => {
-                     select.innerHTML += `<option value="${h}">${h}</option>`;
-                 });
+                const select = document.getElementById(id);
+                select.innerHTML = '<option value="">-- Ignore / Not Mapped --</option>';
+                headers.forEach(h => {
+                   select.innerHTML += `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`;
+                });
              });
 
-             // Auto-select based on fuzzy match
+             // Intelligent Auto-Fuzzy Match
              headers.forEach(h => {
-                 const lower = h.toLowerCase().trim();
-                 if (lower.includes('name') || lower.includes('business') || lower.includes('company') || lower.includes('title') || lower.includes('store')) document.getElementById('map-name').value = h;
-                 if (lower.includes('category') || lower.includes('type') || lower.includes('industry') || lower.includes('tag')) document.getElementById('map-category').value = h;
-                 if (lower.includes('phone') || lower.includes('mobile') || lower.includes('contact') || lower.includes('number')) document.getElementById('map-phone').value = h;
-                 if (lower.includes('email') || lower.includes('mail')) document.getElementById('map-email').value = h;
+                const lower = h.toLowerCase().trim();
+                if (!document.getElementById('map-name').value && (lower.includes('name') || lower.includes('business') || lower.includes('company') || lower.includes('title') || lower.includes('client'))) {
+                   document.getElementById('map-name').value = h;
+                }
+                if (!document.getElementById('map-category').value && (lower.includes('category') || lower.includes('type') || lower.includes('industry') || lower.includes('tag') || lower.includes('niche'))) {
+                   document.getElementById('map-category').value = h;
+                }
+                if (!document.getElementById('map-phone').value && (lower.includes('phone') || lower.includes('mobile') || lower.includes('contact') || lower.includes('cell') || lower.includes('tel') || lower.includes('number'))) {
+                   document.getElementById('map-phone').value = h;
+                }
+                if (!document.getElementById('map-email').value && (lower.includes('email') || lower.includes('mail'))) {
+                   document.getElementById('map-email').value = h;
+                }
              });
 
-             // If no fuzzy match, fallback to indices
-             if(!document.getElementById('map-name').value && headers.length > 0) document.getElementById('map-name').value = headers[0];
-             if(!document.getElementById('map-category').value && headers.length > 1) document.getElementById('map-category').value = headers[1];
-             if(!document.getElementById('map-phone').value && headers.length > 2) document.getElementById('map-phone').value = headers[2];
-             if(!document.getElementById('map-email').value && headers.length > 3) document.getElementById('map-email').value = headers[3];
+             // Fallback index assignment if still unassigned
+             if (!document.getElementById('map-name').value && headers.length > 0) document.getElementById('map-name').value = headers[0];
+             if (!document.getElementById('map-category').value && headers.length > 1) document.getElementById('map-category').value = headers[1];
+             if (!document.getElementById('map-phone').value && headers.length > 2) document.getElementById('map-phone').value = headers[2];
+             if (!document.getElementById('map-email').value && headers.length > 3) document.getElementById('map-email').value = headers[3];
+
+             // Populate Extra / Custom Columns Checklist
+             renderExtraColsChecklist(headers);
+
+             // Build Preview Table (first 3 rows)
+             buildPreviewTable(cleanData.slice(0, 3), headers);
 
              document.getElementById('csv-mapping-section').classList.remove('hidden');
+          },
+          error: function(err) {
+             btn.disabled = false;
+             btn.innerHTML = `<i class="fa-solid fa-bolt mr-1"></i> Parse CSV (Up to 10 MB)`;
+             console.error("PapaParse error:", err);
+             alert("Error parsing CSV: " + err.message);
+             status.innerText = "Error parsing file.";
+             status.className = "text-xs text-center mt-2 text-red-400";
           }
        });
     }
 
+    function renderExtraColsChecklist(headers) {
+       const container = document.getElementById('extra-cols-checklist');
+       if (!container) return;
+       
+       let html = '';
+       headers.forEach(h => {
+          // Clean sanitized display
+          html += `
+             <label class="flex items-center gap-2 text-[11px] p-1 hover:bg-[#1a120c] rounded cursor-pointer truncate" title="${escapeHtml(h)}">
+                <input type="checkbox" value="${escapeHtml(h)}" class="csv-extra-col-cb accent-yellow-500 rounded" checked />
+                <span class="text-yellow-200 truncate">${escapeHtml(h)}</span>
+             </label>
+          `;
+       });
+       container.innerHTML = html;
+    }
+
+    function toggleAllCSVCols(select) {
+       const cbs = document.querySelectorAll('.csv-extra-col-cb');
+       cbs.forEach(cb => cb.checked = select);
+    }
+
+    function togglePreviewTable() {
+       const container = document.getElementById('preview-table-container');
+       const chevron = document.getElementById('preview-chevron');
+       if (container.classList.contains('hidden')) {
+          container.classList.remove('hidden');
+          chevron.style.transform = 'rotate(90deg)';
+       } else {
+          container.classList.add('hidden');
+          chevron.style.transform = 'rotate(0deg)';
+       }
+    }
+
+    function buildPreviewTable(previewRows, headers) {
+       const table = document.getElementById('preview-table');
+       if (!table) return;
+
+       let html = '<thead class="bg-[#2b1b10] border-b border-yellow-500/30 sticky top-0"><tr>';
+       headers.forEach(h => {
+          html += `<th class="p-1.5 text-yellow-400 font-mono">${escapeHtml(h)}</th>`;
+       });
+       html += '</tr></thead><tbody>';
+
+       previewRows.forEach(row => {
+          html += '<tr class="border-b border-yellow-500/10">';
+          headers.forEach(h => {
+             html += `<td class="p-1.5 text-gray-300 max-w-[120px] truncate">${escapeHtml(row[h] || '-')}</td>`;
+          });
+          html += '</tr>';
+       });
+       html += '</tbody>';
+       table.innerHTML = html;
+    }
+
+    function cancelCSVUpload() {
+       document.getElementById('csv-mapping-section').classList.add('hidden');
+       document.getElementById('csv-file').value = "";
+       document.getElementById('file-info-box').classList.add('hidden');
+       document.getElementById('upload-status').innerText = "";
+       window.pendingCSVData = null;
+       window.pendingCSVHeaders = [];
+    }
+
+    function abortUpload() {
+       if (confirm("Are you sure you want to cancel the remaining batch uploads?")) {
+          window.isUploadCancelled = true;
+          const status = document.getElementById('upload-progress-status');
+          if (status) status.innerText = "Aborting upload...";
+       }
+    }
+
+    // --- CONFIRM & CHUNKED UPLOAD TO FIRESTORE (ROBUST 10 MB ENGINE) ---
     async function confirmCSVUpload() {
        const data = window.pendingCSVData;
-       if(!data) return;
+       if (!data || data.length === 0) return alert("No CSV data to upload.");
 
        const nameField = document.getElementById('map-name').value;
        const categoryField = document.getElementById('map-category').value;
        const phoneField = document.getElementById('map-phone').value;
        const emailField = document.getElementById('map-email').value;
 
-       const btn = document.getElementById('confirm-upload-btn');
-       const status = document.getElementById('upload-status');
-       
-       btn.disabled = true;
-       btn.innerText = "Uploading...";
-       status.innerText = `Uploading ${data.length} rows...`;
+       // Gather chosen extra columns
+       const selectedExtraCols = Array.from(document.querySelectorAll('.csv-extra-col-cb:checked')).map(cb => cb.value);
+
+       const confirmBtn = document.getElementById('confirm-upload-btn');
+       const progressContainer = document.getElementById('upload-progress-container');
+       const progressBar = document.getElementById('upload-progress-bar');
+       const progressPct = document.getElementById('upload-progress-percent');
+       const progressStatus = document.getElementById('upload-progress-status');
+       const progressCount = document.getElementById('upload-progress-count');
+
+       confirmBtn.disabled = true;
+       window.isUploadCancelled = false;
+       progressContainer.classList.remove('hidden');
+
+       // Chunk size of 450 (comfortably below Firestore 500 limit)
+       const BATCH_SIZE = 450;
+       const chunks = [];
+       for (let i = 0; i < data.length; i += BATCH_SIZE) {
+          chunks.push(data.slice(i, i + BATCH_SIZE));
+       }
+
+       let uploadedCount = 0;
+       const totalRows = data.length;
+       const startTime = Date.now();
 
        try {
-          const chunks = [];
-          for (let i = 0; i < data.length; i += 500) {
-             chunks.push(data.slice(i, i + 500));
-          }
+          for (let c = 0; c < chunks.length; c++) {
+             if (window.isUploadCancelled) {
+                alert(`Upload stopped. ${uploadedCount.toLocaleString()} rows were saved to the database.`);
+                break;
+             }
 
-          let uploadedCount = 0;
-          for (let chunk of chunks) {
+             const chunk = chunks[c];
              const batch = db.batch();
+
              chunk.forEach(row => {
                 const docRef = db.collection('leads').doc();
-                batch.set(docRef, {
-                   name: nameField ? (row[nameField] || "") : "",
-                   category: categoryField ? (row[categoryField] || "") : "",
-                   phone: phoneField ? (row[phoneField] || "") : "",
-                   email: emailField ? (row[emailField] || "") : "",
+                
+                const nameVal = nameField && row[nameField] !== undefined ? String(row[nameField]).trim() : "";
+                const categoryVal = categoryField && row[categoryField] !== undefined ? String(row[categoryField]).trim() : "";
+                const phoneVal = phoneField && row[phoneField] !== undefined ? String(row[phoneField]).trim() : "";
+                const emailVal = emailField && row[emailField] !== undefined ? String(row[emailField]).trim() : "";
+
+                const docData = {
+                   name: nameVal,
+                   category: categoryVal,
+                   phone: phoneVal,
+                   email: emailVal,
                    status: "Unassigned",
                    assignedTo: null,
                    assignedName: null,
-                   createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                   createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                   customFields: {}
+                };
+
+                // Add selected dynamic custom fields
+                selectedExtraCols.forEach(col => {
+                   const val = row[col] !== undefined && row[col] !== null ? String(row[col]).trim() : "";
+                   // Sanitize field key for Firestore
+                   const cleanKey = col.trim().replace(/[./\[\]*~]/g, '_');
+                   if (cleanKey && cleanKey !== 'name' && cleanKey !== 'category' && cleanKey !== 'phone' && cleanKey !== 'email') {
+                      docData[cleanKey] = val;
+                      docData.customFields[cleanKey] = val;
+                   }
                 });
+
+                batch.set(docRef, docData);
              });
-             await batch.commit();
+
+             // Commit batch with auto-retry
+             let committed = false;
+             let retries = 0;
+             while (!committed && retries < 3) {
+                try {
+                   await batch.commit();
+                   committed = true;
+                } catch (commitErr) {
+                   retries++;
+                   console.warn(`Batch commit failed (attempt ${retries}/3):`, commitErr);
+                   if (retries >= 3) throw commitErr;
+                   await new Promise(r => setTimeout(r, 1000 * retries));
+                }
+             }
+
              uploadedCount += chunk.length;
-             status.innerText = `Uploaded ${uploadedCount} / ${data.length}...`;
+             const pct = Math.min(100, Math.round((uploadedCount / totalRows) * 100));
+             
+             // Update progress UI
+             progressBar.style.width = `${pct}%`;
+             progressPct.innerText = `${pct}%`;
+             progressCount.innerText = `${uploadedCount.toLocaleString()} / ${totalRows.toLocaleString()} rows`;
+             
+             const elapsedSec = (Date.now() - startTime) / 1000;
+             const rate = uploadedCount / (elapsedSec || 1);
+             const remainingSec = Math.round((totalRows - uploadedCount) / rate);
+             progressStatus.innerText = `Uploaded Batch ${c + 1}/${chunks.length} (~${remainingSec}s left)`;
+
+             // Brief pause to allow browser UI thread to breathe
+             await new Promise(r => setTimeout(r, 30));
           }
 
-          status.innerText = "Upload Complete!";
-          status.classList.add("text-green-400");
-          document.getElementById('csv-file').value = "";
-          document.getElementById('csv-mapping-section').classList.add('hidden');
-          document.getElementById('upload-btn').disabled = false;
-          document.getElementById('upload-btn').innerText = "Upload CSV";
-          btn.disabled = false;
-          btn.innerText = "Confirm & Upload";
-          
-          setTimeout(() => { status.innerText = ""; status.classList.remove("text-green-400"); }, 3000);
+          if (!window.isUploadCancelled) {
+             progressStatus.innerText = "Upload Complete!";
+             progressStatus.className = "text-xs font-bold text-green-400";
+             progressBar.style.width = "100%";
+             progressPct.innerText = "100%";
+             
+             // Automatically include any new custom columns into discovered columns
+             selectedExtraCols.forEach(col => {
+                const cleanKey = col.trim().replace(/[./\[\]*~]/g, '_');
+                if (cleanKey) {
+                   discoveredColumns.add(cleanKey);
+                   allowedColumns.add(cleanKey); // Show newly imported columns by default
+                }
+             });
+             saveAllowedColumnsToStorage();
+
+             setTimeout(() => {
+                cancelCSVUpload();
+                progressContainer.classList.add('hidden');
+                confirmBtn.disabled = false;
+                alert(`Successfully uploaded ${uploadedCount.toLocaleString()} leads!`);
+             }, 1200);
+          } else {
+             cancelCSVUpload();
+             progressContainer.classList.add('hidden');
+             confirmBtn.disabled = false;
+          }
 
        } catch (err) {
-          console.error(err);
-          alert("Upload failed. See console for details.");
-          btn.disabled = false;
-          btn.innerText = "Confirm & Upload";
+          console.error("Upload error:", err);
+          alert("Upload encountered an error: " + err.message);
+          confirmBtn.disabled = false;
+          progressStatus.innerText = "Upload failed.";
+          progressStatus.className = "text-xs font-bold text-red-400";
        }
     }
 
+    // --- MASTER TABLE REALTIME SYNC & DISCOVERY ---
     function loadMasterTable() {
-       // Only load if authenticated
-       if(!auth.currentUser) return;
+       if (!auth.currentUser) return;
        
-       db.collection('leads').limit(2000).onSnapshot(snapshot => {
-          renderDocs(snapshot);
+       // Limit to latest 3,000 leads for smooth real-time syncing
+       db.collection('leads').limit(3000).onSnapshot(snapshot => {
+          allLeadsRaw = [];
+          
+          snapshot.docs.forEach(doc => {
+             const data = doc.data();
+             allLeadsRaw.push({ id: doc.id, data: data });
+
+             // Dynamically discover all unique custom column keys present in the database!
+             Object.keys(data).forEach(key => {
+                if (!['id', 'assignedTo', 'assignedName', 'status', 'createdAt', 'customFields'].includes(key)) {
+                   discoveredColumns.add(key);
+                }
+             });
+             if (data.customFields && typeof data.customFields === 'object') {
+                Object.keys(data.customFields).forEach(key => {
+                   discoveredColumns.add(key);
+                });
+             }
+          });
+
+          // Ensure columns count badge is up to date
+          updateAllowedColsCountBadge();
+
+          // Apply filters and render
+          applyFilters();
        }, err => {
-          console.error(err);
+          console.error("Firestore onSnapshot error:", err);
        });
     }
 
-    // Global variable to map serial numbers to doc IDs
-    let currentRenderedDocs = [];
-
-    function renderDocs(snapshot) {
-        const tbody = document.getElementById('master-table-body');
-        if (snapshot.empty) {
-            tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-gray-400">No leads found in database.</td></tr>';
-            currentRenderedDocs = [];
-            return;
-        }
-
-        let html = '';
-        currentRenderedDocs = [];
-        let serialNumber = 1;
-
-        snapshot.docs.forEach(doc => {
-            const data = doc.data();
-            currentRenderedDocs.push({ id: doc.id, serial: serialNumber });
-            
-            let statusBadge = '<span class="px-2 py-1 bg-gray-800 text-gray-300 rounded text-xs border border-gray-600">Unassigned</span>';
-            if (data.status === 'Assigned') statusBadge = '<span class="px-2 py-1 bg-blue-900/50 text-blue-300 rounded text-xs border border-blue-500">Assigned (Pending)</span>';
-            if (data.status === 'Red') statusBadge = '<span class="px-2 py-1 bg-red-900/50 text-red-300 rounded text-xs border border-red-500">Red (Not Interested)</span>';
-            if (data.status === 'Yellow') statusBadge = '<span class="px-2 py-1 bg-yellow-900/50 text-yellow-300 rounded text-xs border border-yellow-500">Yellow (Call Back)</span>';
-            if (data.status === 'Green') statusBadge = '<span class="px-2 py-1 bg-green-900/50 text-green-300 rounded text-xs border border-green-500">Green (Interested)</span>';
-
-            let agentDisplay = `
-               <div class="flex items-center gap-2" id="agent-display-${doc.id}">
-                  <span class="text-yellow-200 truncate w-32" title="${data.assignedName || data.assignedTo || 'None'}">${data.assignedName || data.assignedTo || 'Unassigned'}</span>
-                  <button onclick="toggleAgentEdit('${doc.id}')" class="text-xs text-gray-400 hover:text-white" title="Re-assign Agent"><i class="fa-solid fa-pen"></i></button>
-               </div>
-               <div class="hidden items-center gap-2" id="agent-edit-${doc.id}">
-                  <input type="email" id="assign-${doc.id}" value="${data.assignedName || data.assignedTo || ''}" placeholder="Email" class="w-32 p-1 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs focus:outline-none focus:border-yellow-500" />
-                  <button onclick="assignLead('${doc.id}')" class="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs transition">Set</button>
-                  <button onclick="toggleAgentEdit('${doc.id}')" class="text-xs text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-               </div>
-            `;
-
-            html += `
-            <tr class="border-b border-yellow-500/10 hover:bg-[#3b2919]/50">
-                <td class="p-3 text-center"><input type="checkbox" class="row-checkbox accent-yellow-500 cursor-pointer" value="${doc.id}" /></td>
-                <td class="p-3 text-gray-500 font-mono">${serialNumber}</td>
-                <td class="p-3">${data.name || '-'}</td>
-                <td class="p-3"><span class="text-xs text-yellow-500 bg-yellow-900/30 px-2 py-1 rounded border border-yellow-500/20">${data.category || 'N/A'}</span></td>
-                <td class="p-3">${data.phone || '-'}</td>
-                <td class="p-3">${data.email || '-'}</td>
-                <td class="p-3">${agentDisplay}</td>
-                <td class="p-3">${statusBadge}</td>
-                <td class="p-3 text-center">
-                   <button onclick="deleteLead('${doc.id}')" class="text-red-400 hover:text-red-300 transition" title="Delete Lead"><i class="fa-solid fa-trash"></i></button>
-                </td>
-            </tr>
-            `;
-            serialNumber++;
-        });
-        tbody.innerHTML = html;
-        document.getElementById('select-all').checked = false;
+    // --- SEARCH & FILTER LOGIC ---
+    function handleSearch(val) {
+       searchQuery = (val || "").trim().toLowerCase();
+       currentPage = 1;
+       applyFilters();
     }
 
-    function toggleAgentEdit(leadId) {
-       const displayDiv = document.getElementById(`agent-display-${leadId}`);
-       const editDiv = document.getElementById(`agent-edit-${leadId}`);
-       if (displayDiv.classList.contains('hidden')) {
-          displayDiv.classList.remove('hidden');
-          editDiv.classList.add('hidden');
-          editDiv.classList.remove('flex');
-       } else {
-          displayDiv.classList.add('hidden');
-          editDiv.classList.remove('hidden');
-          editDiv.classList.add('flex');
+    function handleStatusFilter(val) {
+       statusFilterValue = val || "";
+       currentPage = 1;
+       applyFilters();
+    }
+
+    function handlePageSizeChange(val) {
+       pageSize = val === 'all' ? 999999 : parseInt(val, 10);
+       currentPage = 1;
+       applyFilters();
+    }
+
+    function applyFilters() {
+       filteredLeads = allLeadsRaw.filter(item => {
+          const data = item.data;
+          
+          // Status filter match
+          if (statusFilterValue) {
+             const leadStatus = data.status || "Unassigned";
+             if (statusFilterValue === "Assigned") {
+                if (leadStatus !== "Assigned") return false;
+             } else if (leadStatus.toLowerCase() !== statusFilterValue.toLowerCase()) {
+                return false;
+             }
+          }
+
+          // Search query match across any column
+          if (searchQuery) {
+             const values = Object.values(data).map(v => typeof v === 'object' ? JSON.stringify(v) : String(v).toLowerCase());
+             const matched = values.some(v => v.includes(searchQuery));
+             if (!matched) return false;
+          }
+
+          return true;
+       });
+
+       document.getElementById('total-leads-badge').innerText = `${allLeadsRaw.length.toLocaleString()} leads`;
+       renderTableHeader();
+       renderTableRows();
+       renderPagination();
+    }
+
+    // --- DYNAMIC HEADER RENDERING (ONLY ALLOWED COLUMNS) ---
+    function renderTableHeader() {
+       const headerRow = document.getElementById('master-table-header-row');
+       if (!headerRow) return;
+
+       let html = `
+          <th class="p-3 w-10 text-center"><input type="checkbox" id="select-all" onclick="toggleSelectAll()" class="accent-yellow-500 cursor-pointer" /></th>
+          <th class="p-3 w-10">#</th>
+       `;
+
+       // Render each allowed column header
+       Array.from(allowedColumns).forEach(col => {
+          html += `<th class="p-3 capitalize tracking-wider">${formatColumnLabel(col)}</th>`;
+       });
+
+       html += `
+          <th class="p-3 w-60">Agent Assignment</th>
+          <th class="p-3">Status</th>
+          <th class="p-3 text-center">Actions</th>
+       `;
+
+       headerRow.innerHTML = html;
+    }
+
+    // --- DYNAMIC ROWS RENDERING (ONLY ALLOWED COLUMNS) ---
+    function renderTableRows() {
+       const tbody = document.getElementById('master-table-body');
+       if (!tbody) return;
+
+       if (filteredLeads.length === 0) {
+          const colSpan = allowedColumns.size + 5;
+          tbody.innerHTML = `<tr><td colspan="${colSpan}" class="p-8 text-center text-gray-400">No leads match your current filter or database is empty.</td></tr>`;
+          currentRenderedDocs = [];
+          document.getElementById('selected-count').innerText = "0";
+          return;
+       }
+
+       const startIndex = (currentPage - 1) * pageSize;
+       const endIndex = Math.min(startIndex + pageSize, filteredLeads.length);
+       const pageLeads = filteredLeads.slice(startIndex, endIndex);
+
+       currentRenderedDocs = [];
+       let html = '';
+       let serialNumber = startIndex + 1;
+
+       pageLeads.forEach(item => {
+          const docId = item.id;
+          const data = item.data;
+          currentRenderedDocs.push({ id: docId, serial: serialNumber });
+
+          // Status Badge
+          let statusBadge = '<span class="px-2 py-0.5 bg-gray-800 text-gray-300 rounded text-[11px] border border-gray-600">Unassigned</span>';
+          if (data.status === 'Assigned') statusBadge = '<span class="px-2 py-0.5 bg-blue-900/50 text-blue-300 rounded text-[11px] border border-blue-500">Assigned (Pending)</span>';
+          if (data.status === 'Red') statusBadge = '<span class="px-2 py-0.5 bg-red-900/50 text-red-300 rounded text-[11px] border border-red-500">Red (Not Interested)</span>';
+          if (data.status === 'Yellow') statusBadge = '<span class="px-2 py-0.5 bg-yellow-900/50 text-yellow-300 rounded text-[11px] border border-yellow-500">Yellow (Call Back)</span>';
+          if (data.status === 'Green') statusBadge = '<span class="px-2 py-0.5 bg-green-900/50 text-green-300 rounded text-[11px] border border-green-500">Green (Interested)</span>';
+
+          // Agent Display / Edit controls
+          let agentDisplay = `
+             <div class="flex items-center gap-2" id="agent-display-${docId}">
+                <span class="text-yellow-200 truncate max-w-[140px]" title="${escapeHtml(data.assignedName || data.assignedTo || 'Unassigned')}">${escapeHtml(data.assignedName || data.assignedTo || 'Unassigned')}</span>
+                <button onclick="toggleAgentEdit('${docId}')" class="text-xs text-gray-400 hover:text-white" title="Re-assign Agent"><i class="fa-solid fa-pen"></i></button>
+             </div>
+             <div class="hidden items-center gap-1.5" id="agent-edit-${docId}">
+                <input type="email" id="assign-${docId}" value="${escapeHtml(data.assignedTo || '')}" placeholder="Agent email" class="w-32 p-1 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
+                <button onclick="assignLead('${docId}')" class="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs transition">Set</button>
+                <button onclick="toggleAgentEdit('${docId}')" class="text-xs text-gray-400 hover:text-white px-1"><i class="fa-solid fa-xmark"></i></button>
+             </div>
+          `;
+
+          // Generate dynamic cells for allowed columns only
+          let dynamicCells = '';
+          Array.from(allowedColumns).forEach(col => {
+             let val = data[col];
+             if (val === undefined || val === null || val === '') {
+                // Try case variations or customFields
+                if (data.customFields && data.customFields[col] !== undefined) {
+                   val = data.customFields[col];
+                } else if (col === 'name' && (data.Name || data.business_name)) {
+                   val = data.Name || data.business_name;
+                } else if (col === 'phone' && (data.Phone || data.mobile)) {
+                   val = data.Phone || data.mobile;
+                } else if (col === 'email' && (data.Email || data.mail)) {
+                   val = data.Email || data.mail;
+                } else if (col === 'category' && (data.Category || data.industry)) {
+                   val = data.Category || data.industry;
+                }
+             }
+
+             const displayVal = val !== undefined && val !== null && String(val).trim() !== "" ? String(val).trim() : '-';
+             
+             // Category styling badge
+             if (col === 'category' && displayVal !== '-') {
+                dynamicCells += `<td class="p-3"><span class="text-[11px] text-yellow-400 bg-yellow-900/30 px-2 py-0.5 rounded border border-yellow-500/20 max-w-[150px] truncate inline-block" title="${escapeHtml(displayVal)}">${escapeHtml(displayVal)}</span></td>`;
+             } else {
+                dynamicCells += `<td class="p-3 max-w-[180px] truncate" title="${escapeHtml(displayVal)}">${escapeHtml(displayVal)}</td>`;
+             }
+          });
+
+          html += `
+             <tr class="border-b border-yellow-500/10 hover:bg-[#3b2919]/50 transition-colors">
+                <td class="p-3 text-center"><input type="checkbox" class="row-checkbox accent-yellow-500 cursor-pointer" value="${docId}" onchange="updateSelectedCount()" /></td>
+                <td class="p-3 text-gray-500 font-mono">${serialNumber}</td>
+                ${dynamicCells}
+                <td class="p-3">${agentDisplay}</td>
+                <td class="p-3">${statusBadge}</td>
+                <td class="p-3 text-center space-x-2">
+                   <button onclick="viewLeadDetails('${docId}')" class="text-blue-400 hover:text-blue-300 transition" title="View All Attributes"><i class="fa-solid fa-eye"></i></button>
+                   <button onclick="deleteLead('${docId}')" class="text-red-400 hover:text-red-300 transition" title="Delete Lead"><i class="fa-solid fa-trash"></i></button>
+                </td>
+             </tr>
+          `;
+          serialNumber++;
+       });
+
+       tbody.innerHTML = html;
+       const selectAllBox = document.getElementById('select-all');
+       if (selectAllBox) selectAllBox.checked = false;
+       updateSelectedCount();
+    }
+
+    // --- PAGINATION CONTROLS ---
+    function renderPagination() {
+       const totalLeads = filteredLeads.length;
+       const totalPages = Math.max(1, Math.ceil(totalLeads / pageSize));
+       
+       const startIndex = totalLeads === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+       const endIndex = Math.min(currentPage * pageSize, totalLeads);
+
+       const infoEl = document.getElementById('pagination-info');
+       if (infoEl) infoEl.innerText = `Showing ${startIndex.toLocaleString()} - ${endIndex.toLocaleString()} of ${totalLeads.toLocaleString()} leads`;
+
+       const indicator = document.getElementById('page-indicator');
+       if (indicator) indicator.innerText = `Page ${currentPage} of ${totalPages}`;
+
+       const prevBtn = document.getElementById('btn-prev-page');
+       const nextBtn = document.getElementById('btn-next-page');
+       if (prevBtn) prevBtn.disabled = currentPage <= 1;
+       if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+    }
+
+    function changePage(direction) {
+       const totalPages = Math.ceil(filteredLeads.length / pageSize);
+       const target = currentPage + direction;
+       if (target >= 1 && target <= totalPages) {
+          currentPage = target;
+          renderTableRows();
+          renderPagination();
        }
     }
 
+    // --- BULK SELECTION & OPERATIONS ---
     function toggleSelectAll() {
        const selectAll = document.getElementById('select-all').checked;
        const checkboxes = document.querySelectorAll('.row-checkbox');
        checkboxes.forEach(cb => cb.checked = selectAll);
+       updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+       const checked = document.querySelectorAll('.row-checkbox:checked').length;
+       const el = document.getElementById('selected-count');
+       if (el) el.innerText = checked;
     }
 
     async function deleteSelected() {
        const checkboxes = document.querySelectorAll('.row-checkbox:checked');
        if (checkboxes.length === 0) return alert("Please select at least one lead to delete.");
        
-       if (!confirm(`Are you sure you want to delete ${checkboxes.length} selected leads?`)) return;
+       if (!confirm(`Are you sure you want to permanently delete ${checkboxes.length} selected leads?`)) return;
 
        try {
           const batch = db.batch();
           let count = 0;
-          
           checkboxes.forEach(cb => {
-             const docRef = db.collection('leads').doc(cb.value);
-             batch.delete(docRef);
+             batch.delete(db.collection('leads').doc(cb.value));
              count++;
           });
-          
           await batch.commit();
           alert(`Successfully deleted ${count} leads.`);
        } catch (err) {
@@ -445,22 +1222,22 @@
        if (!rangeStr.includes('-')) return alert("Please enter a valid range (e.g. 1-50)");
        
        const parts = rangeStr.split('-');
-       const start = parseInt(parts[0]);
-       const end = parseInt(parts[1]);
+       const start = parseInt(parts[0], 10);
+       const end = parseInt(parts[1], 10);
 
        if (isNaN(start) || isNaN(end) || start > end || start < 1) {
-          return alert("Invalid range numbers.");
+          return alert("Invalid range format. Please use start-end like 1-50.");
        }
 
        const docsToDelete = currentRenderedDocs.filter(d => d.serial >= start && d.serial <= end);
-       if (docsToDelete.length === 0) return alert("No leads found in that range.");
+       if (docsToDelete.length === 0) return alert("No leads found in that range on the current view.");
 
-       if (!confirm(`Are you sure you want to delete ${docsToDelete.length} leads (Range: ${start}-${end})?`)) return;
+       if (!confirm(`Are you sure you want to delete ${docsToDelete.length} leads in range ${start}-${end}?`)) return;
 
        try {
           const chunks = [];
-          for (let i = 0; i < docsToDelete.length; i += 500) {
-             chunks.push(docsToDelete.slice(i, i + 500));
+          for (let i = 0; i < docsToDelete.length; i += 450) {
+             chunks.push(docsToDelete.slice(i, i + 450));
           }
 
           for (let chunk of chunks) {
@@ -479,15 +1256,14 @@
        }
     }
 
-    // --- NEW ADMIN FEATURES ---
-
+    // --- SINGLE LEAD OPERATIONS ---
     async function addSingleLead() {
        const name = document.getElementById('single-name').value.trim();
        const category = document.getElementById('single-category').value.trim();
        const phone = document.getElementById('single-phone').value.trim();
        const email = document.getElementById('single-email').value.trim();
 
-       if (!name) return alert("Name is required!");
+       if (!name) return alert("Lead Name is required!");
 
        try {
           await db.collection('leads').add({
@@ -504,6 +1280,7 @@
           document.getElementById('single-category').value = '';
           document.getElementById('single-phone').value = '';
           document.getElementById('single-email').value = '';
+          alert("Lead added successfully!");
        } catch (err) {
           console.error(err);
           alert("Error adding lead: " + err.message);
@@ -511,7 +1288,7 @@
     }
 
     async function deleteLead(leadId) {
-       if(!confirm("Are you sure you want to delete this lead?")) return;
+       if (!confirm("Are you sure you want to delete this lead?")) return;
        try {
           await db.collection('leads').doc(leadId).delete();
        } catch (err) {
@@ -520,21 +1297,36 @@
        }
     }
 
+    function toggleAgentEdit(leadId) {
+       const displayDiv = document.getElementById(`agent-display-${leadId}`);
+       const editDiv = document.getElementById(`agent-edit-${leadId}`);
+       if (!displayDiv || !editDiv) return;
+       
+       if (displayDiv.classList.contains('hidden')) {
+          displayDiv.classList.remove('hidden');
+          editDiv.classList.add('hidden');
+          editDiv.classList.remove('flex');
+       } else {
+          displayDiv.classList.add('hidden');
+          editDiv.classList.remove('hidden');
+          editDiv.classList.add('flex');
+       }
+    }
+
     async function assignLead(leadId) {
-       const newEmail = document.getElementById(`assign-${leadId}`).value.trim().toLowerCase();
+       const input = document.getElementById(`assign-${leadId}`);
+       const newEmail = input ? input.value.trim().toLowerCase() : "";
        try {
           if (!newEmail) {
-             // If they clear it, unassign the lead
              await db.collection('leads').doc(leadId).update({
                 assignedTo: null,
                 assignedName: null,
                 status: "Unassigned"
              });
           } else {
-             // Force assign it to the new email
              await db.collection('leads').doc(leadId).update({
                 assignedTo: newEmail,
-                assignedName: newEmail.split('@')[0], // just use email prefix as name
+                assignedName: newEmail.split('@')[0],
                 status: "Assigned"
              });
           }
@@ -544,11 +1336,46 @@
        }
     }
 
+    // --- VIEW FULL LEAD DETAILS MODAL ---
+    function viewLeadDetails(leadId) {
+       const leadObj = allLeadsRaw.find(l => l.id === leadId);
+       if (!leadObj) return;
+       const data = leadObj.data;
+       
+       const modal = document.getElementById('lead-details-modal');
+       const content = document.getElementById('lead-details-content');
+       
+       let html = '';
+       const entries = Object.entries(data);
+       entries.forEach(([key, val]) => {
+          if (key === 'customFields') return;
+          const displayVal = typeof val === 'object' && val !== null ? JSON.stringify(val) : String(val || '-');
+          html += `
+             <div class="flex justify-between p-2 bg-[#2b1b10] rounded border border-yellow-500/20">
+                <span class="font-semibold text-yellow-400 capitalize">${formatColumnLabel(key)}:</span>
+                <span class="text-gray-200 text-right max-w-[260px] break-words">${escapeHtml(displayVal)}</span>
+             </div>
+          `;
+       });
+       
+       content.innerHTML = html;
+       modal.classList.remove('hidden');
+       modal.classList.add('flex');
+    }
+
+    function closeLeadModal() {
+       const modal = document.getElementById('lead-details-modal');
+       modal.classList.add('hidden');
+       modal.classList.remove('flex');
+    }
+
     // --- BAN SYSTEM ---
-    
     function loadBannedUsers() {
        db.collection('banned_users').onSnapshot(snapshot => {
           const list = document.getElementById('banned-list');
+          const count = document.getElementById('banned-count');
+          if (count) count.innerText = snapshot.size;
+          
           if (snapshot.empty) {
              list.innerHTML = '<li class="text-xs text-gray-500">No banned users.</li>';
              return;
@@ -557,8 +1384,8 @@
           snapshot.docs.forEach(doc => {
              html += `
                 <li class="flex justify-between items-center bg-[#2b1b10] p-2 rounded border border-red-500/20">
-                   <span class="text-xs text-red-200">${doc.id}</span>
-                   <button onclick="unbanUser('${doc.id}')" class="text-xs text-gray-400 hover:text-white transition">Unban</button>
+                   <span class="text-xs text-red-200 truncate max-w-[150px]" title="${escapeHtml(doc.id)}">${escapeHtml(doc.id)}</span>
+                   <button onclick="unbanUser('${escapeHtml(doc.id)}')" class="text-xs text-gray-400 hover:text-white transition">Unban</button>
                 </li>
              `;
           });
@@ -572,7 +1399,6 @@
        if (ALLOWED_ADMINS.includes(email)) return alert("You cannot ban an admin!");
 
        try {
-          // Use the email as the document ID
           await db.collection('banned_users').doc(email).set({
              bannedAt: firebase.firestore.FieldValue.serverTimestamp(),
              bannedBy: auth.currentUser.email
@@ -593,6 +1419,16 @@
        }
     }
 
+    // Safe HTML Escaping
+    function escapeHtml(str) {
+       if (str === null || str === undefined) return '';
+       return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+    }
   </script>
 </body>
 </html>
