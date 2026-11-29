@@ -1306,6 +1306,206 @@
         }
       }
 
+      let userAllowedColumns = ['name', 'category', 'phone', 'email'];
+      let currentLeadsSnapshotDocs = [];
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatColumnLabel(key) {
+        if (!key) return "";
+        return key
+          .replace(/_/g, ' ')
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/\b\w/g, l => l.toUpperCase())
+          .trim();
+      }
+
+      // Sync allowed columns configured by Admin in real-time
+      if (typeof db !== 'undefined' && db) {
+        db.collection('config').doc('table_settings').onSnapshot(doc => {
+          if (doc.exists && doc.data().allowedColumns && Array.isArray(doc.data().allowedColumns)) {
+            userAllowedColumns = doc.data().allowedColumns;
+            if (currentLeadsSnapshotDocs && currentLeadsSnapshotDocs.length > 0) {
+              renderUserLeadsTable(currentLeadsSnapshotDocs);
+            }
+          }
+        }, err => {
+          console.warn("Could not listen to table_settings config:", err);
+        });
+      }
+
+      function renderUserLeadsTable(docs) {
+        const container = document.getElementById('leads-container');
+        if (!container) return;
+
+        if (!docs || docs.length === 0) {
+          container.innerHTML = `
+            <div class="text-center p-8 m-auto">
+              <div class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-3 border border-yellow-500/40">
+                 <i class="fa-solid fa-folder-open text-yellow-400 text-lg"></i>
+              </div>
+              <p class="mb-1 text-sm font-bold text-yellow-300">No active leads assigned.</p>
+              <p class="mb-4 text-xs text-gray-400">Claim 20 leads from the newly uploaded database to start outreach.</p>
+              <button id="request-leads-btn" onclick="requestLeads()" class="btn-ancient text-xs py-2.5 px-5">
+                 <i class="fa-solid fa-bolt mr-1"></i> Request 20 Leads
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        const activeCols = (userAllowedColumns && userAllowedColumns.length > 0)
+          ? userAllowedColumns
+          : ['name', 'category', 'phone', 'email'];
+
+        let headerHtml = '<th class="p-3 w-10 text-center">#</th>';
+        activeCols.forEach(col => {
+          headerHtml += `<th class="p-3 capitalize tracking-wider">${escapeHtml(formatColumnLabel(col))}</th>`;
+        });
+        headerHtml += '<th class="p-3 text-center">Status</th>';
+
+        let rowsHtml = '';
+        let allCompleted = true;
+        let rowNum = 1;
+
+        docs.forEach(doc => {
+          const data = doc.data() || {};
+          if (data.status === 'Assigned') allCompleted = false;
+
+          let selectColor = "bg-[#2b1b10] text-gray-300 border-gray-600";
+          if (data.status === 'Red') selectColor = "bg-red-900/50 text-red-300 border-red-500";
+          if (data.status === 'Yellow') selectColor = "bg-yellow-900/50 text-yellow-300 border-yellow-500";
+          if (data.status === 'Green') selectColor = "bg-green-900/50 text-green-300 border-green-500";
+
+          let cellsHtml = '';
+
+          activeCols.forEach(col => {
+            let val = data[col];
+            if (val === undefined || val === null || val === '') {
+              if (data.customFields && data.customFields[col] !== undefined) {
+                val = data.customFields[col];
+              } else if (col === 'name' && (data.Name || data.business_name || data.businessName)) {
+                val = data.Name || data.business_name || data.businessName;
+              } else if (col === 'phone' && (data.Phone || data.mobile || data.phoneNumber)) {
+                val = data.Phone || data.mobile || data.phoneNumber;
+              } else if (col === 'email' && (data.Email || data.mail || data.emailAddress)) {
+                val = data.Email || data.mail || data.emailAddress;
+              } else if (col === 'category' && (data.Category || data.industry || data.sector)) {
+                val = data.Category || data.industry || data.sector;
+              }
+            }
+
+            const strVal = (val !== undefined && val !== null) ? String(val).trim() : '';
+            const colLower = col.toLowerCase();
+
+            if ((colLower === 'phone' || colLower.includes('phone') || colLower.includes('mobile')) && strVal && strVal !== '-') {
+              cellsHtml += `
+                <td class="p-3">
+                  <div class="flex items-center gap-2">
+                    <a href="tel:${escapeHtml(strVal)}" class="text-yellow-400 hover:underline font-mono" title="Click to call">
+                      <i class="fa-solid fa-phone text-[9px] mr-1"></i>${escapeHtml(strVal)}
+                    </a>
+                    <button onclick="copyToClipboard('${escapeHtml(strVal)}')" class="text-gray-400 hover:text-white" title="Copy phone number">
+                      <i class="fa-regular fa-copy"></i>
+                    </button>
+                  </div>
+                </td>
+              `;
+            } else if ((colLower === 'email' || colLower.includes('email') || colLower.includes('mail')) && strVal && strVal !== '-') {
+              cellsHtml += `
+                <td class="p-3">
+                  <div class="flex items-center gap-2">
+                    <a href="mailto:${escapeHtml(strVal)}" class="text-yellow-300 hover:underline max-w-[140px] truncate inline-block" title="Click to email">
+                      <i class="fa-solid fa-envelope text-[9px] mr-1"></i>${escapeHtml(strVal)}
+                    </a>
+                    <button onclick="copyToClipboard('${escapeHtml(strVal)}')" class="text-gray-400 hover:text-white" title="Copy email address">
+                      <i class="fa-regular fa-copy"></i>
+                    </button>
+                  </div>
+                </td>
+              `;
+            } else if ((strVal.startsWith('http://') || strVal.startsWith('https://') || strVal.startsWith('www.')) && strVal !== '-') {
+              const targetUrl = strVal.startsWith('www.') ? `https://${strVal}` : strVal;
+              cellsHtml += `
+                <td class="p-3">
+                  <a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline inline-flex items-center gap-1 max-w-[140px] truncate" title="${escapeHtml(strVal)}">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                    <span class="truncate">${escapeHtml(strVal.replace(/^https?:\/\//, ''))}</span>
+                  </a>
+                </td>
+              `;
+            } else if (colLower === 'category' && strVal && strVal !== '-') {
+              cellsHtml += `
+                <td class="p-3">
+                  <span class="text-[10px] text-yellow-500 bg-yellow-900/30 px-2 py-0.5 rounded border border-yellow-500/20 max-w-[140px] truncate inline-block" title="${escapeHtml(strVal)}">
+                    ${escapeHtml(strVal)}
+                  </span>
+                </td>
+              `;
+            } else if (colLower === 'name' && strVal) {
+              cellsHtml += `<td class="p-3 font-semibold text-white max-w-[160px] truncate" title="${escapeHtml(strVal)}">${escapeHtml(strVal)}</td>`;
+            } else {
+              const displayVal = strVal !== '' ? strVal : '-';
+              cellsHtml += `<td class="p-3 text-yellow-200/90 max-w-[150px] truncate" title="${escapeHtml(displayVal)}">${escapeHtml(displayVal)}</td>`;
+            }
+          });
+
+          rowsHtml += `
+            <tr class="border-b border-yellow-500/10 hover:bg-[#3b2919]/50 transition-colors">
+              <td class="p-3 text-gray-500 font-mono text-center">${rowNum++}</td>
+              ${cellsHtml}
+              <td class="p-3 text-center">
+                <select onchange="updateLeadStatus('${doc.id}', this.value)" class="text-xs p-1.5 rounded border focus:outline-none focus:ring-1 focus:ring-yellow-500 ${selectColor}">
+                   <option value="Assigned" ${data.status === 'Assigned' ? 'selected' : ''}>Pending (Call)</option>
+                   <option value="Red" ${data.status === 'Red' ? 'selected' : ''}>Red (Not Interested)</option>
+                   <option value="Yellow" ${data.status === 'Yellow' ? 'selected' : ''}>Yellow (Call Back)</option>
+                   <option value="Green" ${data.status === 'Green' ? 'selected' : ''}>Green (Interested)</option>
+                </select>
+              </td>
+            </tr>
+          `;
+        });
+
+        let fullHtml = `
+          <div class="flex justify-between items-center p-3 bg-[#2b1b10] border-b border-yellow-500/30">
+             <div class="text-xs font-bold text-yellow-400 flex items-center gap-2">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Your Active Leads (${docs.length})</span>
+             </div>
+             <button onclick="requestLeads()" id="request-leads-btn" class="px-2.5 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-500/40 rounded text-[11px] transition font-bold flex items-center gap-1">
+                <i class="fa-solid fa-plus text-[9px]"></i> Get 20 More Leads
+             </button>
+          </div>
+          <div class="overflow-x-auto overflow-y-auto w-full h-full" style="max-height: 24rem;">
+            <table class="w-full text-left text-xs whitespace-nowrap" style="color:#fde68a">
+              <thead class="sticky top-0 bg-[#3b2919] border-b border-yellow-500/30 z-10">
+                <tr>${headerHtml}</tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+
+        if (allCompleted) {
+          fullHtml += `
+            <div class="text-center bg-[#2b1b10] border-t border-yellow-500/30 p-4 shrink-0">
+               <p class="text-xs text-green-400 mb-3 font-bold"><i class="fa-solid fa-check-circle mr-1"></i> Great job! You have marked all your leads.</p>
+               <button id="request-leads-btn" onclick="requestLeads()" class="btn-ancient text-xs py-2 px-4">Request 20 MORE Leads</button>
+            </div>
+          `;
+        }
+
+        container.innerHTML = fullHtml;
+      }
+
       function loadMyLeads() {
          if (!currentUser) return;
          const container = document.getElementById('leads-container');
@@ -1314,122 +1514,11 @@
          db.collection('leads')
            .where('assignedTo', '==', currentUser.email)
            .onSnapshot(snapshot => {
-              if (snapshot.empty) {
-                 container.innerHTML = `
-                    <div class="text-center p-8 m-auto">
-                      <div class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-3 border border-yellow-500/40">
-                         <i class="fa-solid fa-folder-open text-yellow-400 text-lg"></i>
-                      </div>
-                      <p class="mb-1 text-sm font-bold text-yellow-300">No active leads assigned.</p>
-                      <p class="mb-4 text-xs text-gray-400">Claim 20 leads from the newly uploaded database to start outreach.</p>
-                      <button id="request-leads-btn" onclick="requestLeads()" class="btn-ancient text-xs py-2.5 px-5">
-                         <i class="fa-solid fa-bolt mr-1"></i> Request 20 Leads
-                      </button>
-                    </div>
-                 `;
-                 return;
-              }
-
-              let html = `
-                <div class="flex justify-between items-center p-3 bg-[#2b1b10] border-b border-yellow-500/30">
-                   <div class="text-xs font-bold text-yellow-400 flex items-center gap-2">
-                      <i class="fa-solid fa-list-check"></i>
-                      <span>Your Active Leads (${snapshot.size})</span>
-                   </div>
-                   <button onclick="requestLeads()" id="request-leads-btn" class="px-2.5 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-500/40 rounded text-[11px] transition font-bold flex items-center gap-1">
-                      <i class="fa-solid fa-plus text-[9px]"></i> Get 20 More Leads
-                   </button>
-                </div>
-                <div class="overflow-y-auto w-full h-full" style="max-height: 24rem;">
-                  <table class="w-full text-left text-xs whitespace-nowrap" style="color:#fde68a">
-                    <thead class="sticky top-0 bg-[#3b2919] border-b border-yellow-500/30 z-10">
-                      <tr>
-                        <th class="p-3">#</th>
-                        <th class="p-3">Name</th>
-                        <th class="p-3">Category</th>
-                        <th class="p-3">Phone</th>
-                        <th class="p-3">Email</th>
-                        <th class="p-3">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-              `;
-
-              let allCompleted = true;
-              let rowNum = 1;
-
-              snapshot.docs.forEach(doc => {
-                 const data = doc.data();
-                 if (data.status === 'Assigned') allCompleted = false;
-                 
-                 let selectColor = "bg-[#2b1b10] text-gray-300 border-gray-600";
-                 if (data.status === 'Red') selectColor = "bg-red-900/50 text-red-300 border-red-500";
-                 if (data.status === 'Yellow') selectColor = "bg-yellow-900/50 text-yellow-300 border-yellow-500";
-                 if (data.status === 'Green') selectColor = "bg-green-900/50 text-green-300 border-green-500";
-
-                 const nameVal = data.Name || data.name || '-';
-                 const catVal = data.category || data.Category || 'N/A';
-                 const phoneVal = data.Phone || data.phone || '';
-                 const emailVal = data.Email || data.email || '';
-
-                 // Outreach phone formatting (click-to-call + copy)
-                 let phoneDisplay = '-';
-                 if (phoneVal && phoneVal.trim() !== '-' && phoneVal.trim() !== '') {
-                    const cleanPhone = phoneVal.trim();
-                    phoneDisplay = `
-                       <div class="flex items-center gap-2">
-                          <a href="tel:${cleanPhone}" class="text-yellow-400 hover:underline font-mono" title="Click to call"><i class="fa-solid fa-phone text-[9px] mr-1"></i>${cleanPhone}</a>
-                          <button onclick="copyToClipboard('${cleanPhone}')" class="text-gray-400 hover:text-white" title="Copy phone number"><i class="fa-regular fa-copy"></i></button>
-                       </div>
-                    `;
-                 }
-
-                 // Outreach email formatting (click-to-email + copy)
-                 let emailDisplay = '-';
-                 if (emailVal && emailVal.trim() !== '-' && emailVal.trim() !== '') {
-                    const cleanEmail = emailVal.trim();
-                    emailDisplay = `
-                       <div class="flex items-center gap-2">
-                          <a href="mailto:${cleanEmail}" class="text-yellow-300 hover:underline max-w-[140px] truncate inline-block" title="Click to email"><i class="fa-solid fa-envelope text-[9px] mr-1"></i>${cleanEmail}</a>
-                          <button onclick="copyToClipboard('${cleanEmail}')" class="text-gray-400 hover:text-white" title="Copy email address"><i class="fa-regular fa-copy"></i></button>
-                       </div>
-                    `;
-                 }
-
-                 html += `
-                    <tr class="border-b border-yellow-500/10 hover:bg-[#3b2919]/50">
-                      <td class="p-3 text-gray-500 font-mono">${rowNum++}</td>
-                      <td class="p-3 font-semibold text-white">${nameVal}</td>
-                      <td class="p-3"><span class="text-[10px] text-yellow-500 bg-yellow-900/30 px-2 py-0.5 rounded border border-yellow-500/20">${catVal}</span></td>
-                      <td class="p-3">${phoneDisplay}</td>
-                      <td class="p-3">${emailDisplay}</td>
-                      <td class="p-3">
-                        <select onchange="updateLeadStatus('${doc.id}', this.value)" class="text-xs p-1.5 rounded border focus:outline-none focus:ring-1 focus:ring-yellow-500 ${selectColor}">
-                           <option value="Assigned" ${data.status === 'Assigned' ? 'selected' : ''}>Pending (Call)</option>
-                           <option value="Red" ${data.status === 'Red' ? 'selected' : ''}>Red (Not Interested)</option>
-                           <option value="Yellow" ${data.status === 'Yellow' ? 'selected' : ''}>Yellow (Call Back)</option>
-                           <option value="Green" ${data.status === 'Green' ? 'selected' : ''}>Green (Interested)</option>
-                        </select>
-                      </td>
-                    </tr>
-                 `;
-              });
-
-              html += `</tbody></table></div>`;
-
-              if (allCompleted) {
-                 html += `
-                   <div class="text-center bg-[#2b1b10] border-t border-yellow-500/30 p-4 shrink-0">
-                      <p class="text-xs text-green-400 mb-3 font-bold"><i class="fa-solid fa-check-circle mr-1"></i> Great job! You have marked all your leads.</p>
-                      <button id="request-leads-btn" onclick="requestLeads()" class="btn-ancient text-xs py-2 px-4">Request 20 MORE Leads</button>
-                   </div>
-                 `;
-              }
-
-              container.innerHTML = html;
+              currentLeadsSnapshotDocs = snapshot.docs || [];
+              renderUserLeadsTable(currentLeadsSnapshotDocs);
            }, err => {
               console.error("Firestore error:", err);
-              if (err.message.includes('requires an index')) {
+              if (err.message && err.message.includes('requires an index')) {
                  container.innerHTML = `<div class="p-4 text-red-400 text-sm">Database index required. Please contact admin.</div>`;
               }
            });

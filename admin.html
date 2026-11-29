@@ -518,6 +518,7 @@
              document.getElementById('auth-gate').classList.add('hidden');
              document.getElementById('admin-dashboard').classList.remove('hidden');
              document.getElementById('admin-email').innerText = user.email;
+             loadAllowedColumnsFromFirestore();
              loadMasterTable();
              loadBannedUsers();
              loadOutreachConfig();
@@ -662,11 +663,37 @@
        return DEFAULT_ALLOWED_COLUMNS;
     }
 
+    function loadAllowedColumnsFromFirestore() {
+       if (typeof db === 'undefined' || !db) return;
+       db.collection('config').doc('table_settings').get().then(doc => {
+          if (doc.exists && doc.data().allowedColumns && Array.isArray(doc.data().allowedColumns)) {
+             allowedColumns = new Set(doc.data().allowedColumns);
+             doc.data().allowedColumns.forEach(c => discoveredColumns.add(c));
+             updateAllowedColsCountBadge();
+             renderTableHeader();
+             renderTableRows();
+          }
+       }).catch(err => {
+          console.warn("Could not fetch table_settings from Firestore:", err);
+       });
+    }
+
     function saveAllowedColumnsToStorage() {
+       const colsArray = Array.from(allowedColumns);
        try {
-          localStorage.setItem('prearn_admin_allowed_cols', JSON.stringify(Array.from(allowedColumns)));
+          localStorage.setItem('prearn_admin_allowed_cols', JSON.stringify(colsArray));
        } catch (e) {
-          console.warn("Could not save allowed columns", e);
+          console.warn("Could not save allowed columns to localStorage", e);
+       }
+
+       if (typeof db !== 'undefined' && db) {
+          db.collection('config').doc('table_settings').set({
+             allowedColumns: colsArray,
+             updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+             updatedBy: (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser.email : 'admin'
+          }, { merge: true }).catch(err => {
+             console.warn("Could not sync allowed columns to Firestore:", err);
+          });
        }
     }
 
