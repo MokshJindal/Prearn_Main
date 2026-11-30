@@ -54,12 +54,17 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #fbbf24;
     }
+    .touch-scroll {
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      overscroll-behavior: contain;
+    }
   </style>
 </head>
-<body class="p-6 md:p-8 min-h-screen">
+<body class="p-3 sm:p-6 md:p-8 min-h-screen">
 
   <!-- AUTH GATE -->
-  <div id="auth-gate" class="max-w-md mx-auto text-center py-20">
+  <div id="auth-gate" class="max-w-md mx-auto text-center py-20 px-4">
      <i class="fa-solid fa-user-shield text-5xl mb-6 text-yellow-500"></i>
      <h1 class="text-3xl font-bold mb-4 font-['Space_Grotesk']">Admin Portal Access</h1>
      <p class="text-gray-400 mb-8 text-sm">Please sign in with your administrator Google account.</p>
@@ -69,7 +74,7 @@
   <!-- ADMIN DASHBOARD -->
   <div id="admin-dashboard" class="hidden max-w-7xl mx-auto space-y-6">
      <!-- Top Bar -->
-     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-[#2b1b10] p-6 rounded-lg border border-yellow-500/30 gap-4">
+     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-[#2b1b10] p-4 sm:p-6 rounded-lg border border-yellow-500/30 gap-4">
         <div>
            <div class="flex items-center gap-3">
               <span class="text-2xl font-black text-yellow-500 font-['Space_Grotesk']">PREARN</span>
@@ -77,21 +82,21 @@
            </div>
            <p class="text-xs text-gray-400 mt-1">Multi-column CSV intake (up to 10 MB) • Dynamic table view • Lead distribution</p>
         </div>
-        <div class="flex items-center gap-4">
-           <div class="text-right">
-              <span id="admin-email" class="text-xs font-semibold text-yellow-200 block"></span>
+        <div class="flex items-center gap-4 flex-wrap">
+           <div class="text-left sm:text-right">
+              <span id="admin-email" class="text-xs font-semibold text-yellow-200 block truncate max-w-[200px]"></span>
               <span class="text-[10px] text-green-400"><i class="fa-solid fa-circle text-[8px] mr-1"></i>Authorized Admin</span>
            </div>
-           <button onclick="signOut()" class="px-3 py-1.5 bg-red-950/60 hover:bg-red-900 border border-red-500/40 text-xs text-red-300 rounded transition">
+           <button onclick="signOut()" class="px-3 py-1.5 bg-red-950/60 hover:bg-red-900 border border-red-500/40 text-xs text-red-300 rounded transition shrink-0">
               <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Sign Out
            </button>
         </div>
      </div>
 
-     <div class="grid md:grid-cols-4 gap-6">
+     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         
         <!-- SIDEBAR CONTROLS (COL 1) -->
-        <div class="md:col-span-1 space-y-6">
+        <div class="lg:col-span-1 min-w-0 space-y-6">
             
             <!-- BUSINESS OUTREACH CONTENT & VIDEO MANAGER -->
             <div class="bg-[#1f150d] p-5 rounded-lg border border-yellow-500/30 shadow-lg">
@@ -318,19 +323,19 @@
         </div>
 
         <!-- MASTER TABLE SECTION (COL 2 - 3 SPAN) -->
-        <div class="md:col-span-3 bg-[#1f150d] rounded-lg border border-yellow-500/30 overflow-hidden flex flex-col min-h-[750px] shadow-2xl">
+        <div class="lg:col-span-3 min-w-0 bg-[#1f150d] rounded-lg border border-yellow-500/30 overflow-hidden flex flex-col min-h-[500px] lg:min-h-[750px] shadow-2xl">
            
            <!-- Table Header Bar 1: Actions & Range Delete -->
-           <div class="p-4 border-b border-yellow-500/30 flex flex-wrap justify-between items-center bg-[#2b1b10] gap-3">
+           <div class="p-3 sm:p-4 border-b border-yellow-500/30 flex flex-wrap justify-between items-center bg-[#2b1b10] gap-3">
               <div class="flex items-center gap-3">
-                 <h3 class="font-bold flex items-center gap-2 text-yellow-500 text-base">
+                 <h3 class="font-bold flex items-center gap-2 text-yellow-500 text-sm sm:text-base">
                     <i class="fa-solid fa-database"></i> All Leads Database
                  </h3>
                  <span id="total-leads-badge" class="px-2 py-0.5 bg-yellow-900/40 text-yellow-300 rounded text-xs font-mono border border-yellow-500/30">0 leads</span>
               </div>
-              <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                  <div class="flex items-center gap-1.5">
-                    <input type="text" id="bulk-range" placeholder="Range e.g. 1-50" class="w-28 p-1.5 bg-[#1f150d] border border-red-500/40 rounded text-xs focus:outline-none focus:border-red-500 text-center text-red-200" />
+                    <input type="text" id="bulk-range" placeholder="Range e.g. 1-50" class="w-24 sm:w-28 p-1.5 bg-[#1f150d] border border-red-500/40 rounded text-xs focus:outline-none focus:border-red-500 text-center text-red-200" />
                     <button onclick="deleteRange()" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded text-xs transition">
                        Delete Range
                     </button>
@@ -348,9 +353,9 @@
            <div class="p-3 border-b border-yellow-500/20 bg-[#1a120c] flex flex-wrap items-center justify-between gap-3 text-xs">
               
               <!-- Search & Filter Controls -->
-              <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+              <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[200px]">
                  <!-- Search Input -->
-                 <div class="relative flex-1 min-w-[180px] max-w-sm">
+                 <div class="relative flex-1 min-w-[150px] max-w-sm">
                     <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-400 text-[11px]"></i>
                     <input type="text" id="table-search" oninput="handleSearch(this.value)" placeholder="Search any column..." class="w-full pl-8 pr-3 py-1.5 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
                  </div>
@@ -375,7 +380,7 @@
                  </button>
 
                  <!-- Allowed Columns Popover Menu -->
-                 <div id="col-manager-dropdown" class="hidden absolute right-0 top-9 w-72 bg-[#1f150d] border-2 border-yellow-500/60 rounded-lg shadow-2xl p-4 z-50 text-xs">
+                 <div id="col-manager-dropdown" class="hidden absolute right-0 top-9 w-72 max-w-[calc(100vw-2rem)] bg-[#1f150d] border-2 border-yellow-500/60 rounded-lg shadow-2xl p-4 z-50 text-xs">
                     <div class="flex justify-between items-center pb-2 border-b border-yellow-500/20 mb-2">
                        <span class="font-bold text-yellow-500 flex items-center gap-1.5">
                           <i class="fa-solid fa-eye text-yellow-400"></i> Show Columns
@@ -405,8 +410,8 @@
            </div>
            
            <!-- Master Data Table Container -->
-           <div class="overflow-auto flex-1 p-0 relative">
-              <table class="w-full text-left text-xs whitespace-nowrap">
+           <div class="overflow-x-auto overflow-y-auto flex-1 p-0 relative touch-scroll">
+              <table class="w-full text-left text-xs whitespace-nowrap min-w-[700px]">
                  <thead class="sticky top-0 bg-[#3b2919] z-10 border-b border-yellow-500/50">
                     <tr id="master-table-header-row">
                        <th class="p-3 w-10 text-center"><input type="checkbox" id="select-all" onclick="toggleSelectAll()" class="accent-yellow-500 cursor-pointer" /></th>
@@ -446,7 +451,7 @@
 
   <!-- LEAD DETAILS MODAL -->
   <div id="lead-details-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-     <div class="bg-[#1f150d] border border-yellow-500/50 rounded-xl max-w-lg w-full p-6 shadow-2xl relative max-h-[85vh] flex flex-col">
+     <div class="bg-[#1f150d] border border-yellow-500/50 rounded-xl max-w-lg w-full p-4 sm:p-6 shadow-2xl relative max-h-[85vh] flex flex-col mx-3">
         <div class="flex justify-between items-center pb-3 border-b border-yellow-500/20 mb-4">
            <h3 class="text-base font-bold text-yellow-500 flex items-center gap-2">
               <i class="fa-solid fa-circle-info"></i> Full Lead Details
