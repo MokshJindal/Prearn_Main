@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for Role-Based Access Control
+    function isAuthenticated() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        userEmail() in [
+          'jindalmoksh2008@gmail.com',
+          'officialprearn@gmail.com',
+          'anshuman.app4@gmail.com',
+          'iitdelhisaksham@gmail.com'
+        ]
+      );
+    }
+
+    function isManager() {
+      return isAuthenticated() && (
+        isAdmin() || userEmail() in [
+          'jindalmoksh2008@gmail.com',
+          'officialprearn@gmail.com',
+          'anshuman.app4@gmail.com',
+          'iitdelhisaksham@gmail.com'
+        ]
+      );
+    }
+
+    // Config collection (business outreach settings, table settings)
+    match /config/{docId} {
+      // Outreach video & PDF config is public for landing page viewers
+      allow read: if true;
+      // Only admins can update strategy PDFs, videos, forms, and table columns
+      allow write: if isAdmin();
+    }
+
+    // Banned users collection
+    match /banned_users/{email} {
+      // Users can check their own ban status; admins can inspect all
+      allow read: if isAuthenticated() && (userEmail() == email.lower() || isAdmin());
+      // Only verified admins can add or remove bans
+      allow write: if isAdmin();
+    }
+
+    // Leads collection
+    match /leads/{leadId} {
+      // Admins and managers can inspect all leads;
+      // Regular callers can only read unassigned leads (for batch claiming) or leads assigned to them
+      allow read: if isAuthenticated() && (
+        isManager() ||
+        resource == null ||
+        resource.data.status == 'Unassigned' ||
+        resource.data.assignedTo == userEmail()
+      );
+
+      // Only admins can upload or create new leads
+      allow create: if isAdmin();
+
+      // Only admins can delete or purge leads
+      allow delete: if isAdmin();
+
+      // Lead updates:
+      // 1. Admins can update any lead
+      // 2. Callers can claim an unassigned lead for themselves
+      // 3. Callers can update the status/notes of leads already assigned to them
+      allow update: if isAuthenticated() && (
+        isAdmin() ||
+        // Claiming an unassigned lead
+        (
+          resource.data.status == 'Unassigned' &&
+          request.resource.data.status == 'Assigned' &&
+          request.resource.data.assignedTo == userEmail()
+        ) ||
+        // Updating an assigned lead
+        (
+          resource.data.assignedTo == userEmail() &&
+          request.resource.data.assignedTo == resource.data.assignedTo
+        )
+      );
+    }
+
+    // Default deny for all other undefined collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

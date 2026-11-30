@@ -422,6 +422,8 @@
        } else {
           document.getElementById('auth-gate').classList.remove('hidden');
           document.getElementById('manager-dashboard').classList.add('hidden');
+          allAssignedLeads = [];
+          callerStatsMap = {};
        }
     });
 
@@ -466,6 +468,11 @@
             }
          }, err => {
             console.error("Firestore leads sync error:", err);
+            if (err.code === 'permission-denied') {
+               alert("Database Permission Denied: Your account does not have Outreach Manager permissions in Firestore.");
+               auth.signOut();
+               return;
+            }
             // Fallback without index if inequality query is blocked
             db.collection('leads').limit(3000).onSnapshot(snapshot => {
                allAssignedLeads = [];
