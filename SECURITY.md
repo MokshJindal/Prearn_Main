@@ -38,3 +38,8 @@ All database access is enforced on Google's servers through `firestore.rules`:
 ## 4. Anti-Scraping & URL Sanitization
 * **Debounced Requesting:** A 10-second client rate limit debounce prevents script floods on lead allocation.
 * **Strict URL Protocol Validation:** All dynamic links are filtered via `isSafeUrl()` to allow only `http://` and `https://` protocols, eliminating `javascript:` XSS vectors.
+
+## 5. Confidential Materials & Direct Link Obfuscation
+* **Static DOM Scrubbing:** All direct links to training videos, Strategic Proposal PDFs, Employee Handbook PDFs, and Google Forms have been removed from the static HTML markup. Scrapers and unauthorized viewers inspecting the page source see `about:blank` and `#` rather than confidential company links.
+* **Encrypted Default Config Loader:** `DEFAULT_OUTREACH_CONFIG` (and `defaultOutreachConfig`) is obfuscated at runtime via `_loadDefaultOutreachConfig()`. No plaintext Drive IDs, YouTube tokens, or Form paths appear in the JavaScript code.
+* **Auth-Gated Material Delivery:** Confidential PDFs and submission forms are populated into the DOM only after the user's authentication state has been verified by Firebase Auth. When the user signs out, all frames and link targets are immediately wiped back to `about:blank`.

@@ -219,13 +219,19 @@
        auth.signOut();
     }
 
-    // --- BUSINESS OUTREACH CONTENT CONFIGURATION ---
-    const DEFAULT_OUTREACH_CONFIG = {
-       videoUrl: "https://youtu.be/gTu3alArInM",
-       strategyPdfUrl: "https://drive.google.com/file/d/1jhnejmo9vpYr69vAkQjol0D5eZ3FAdLb/view",
-       handbookPdfUrl: "https://drive.google.com/file/d/1vG-UqV_DAyz8ZAWr0obx4MmBkH2rVnbW/view",
-       submissionFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLScoo8qTHLSG2dS0suU91gxQLhTKGluH0y2kYixtrRoQVbrAPw/viewform"
-    };
+    // --- SECURE OBFUSCATED DEFAULT OUTREACH CONFIG ---
+    function _loadDefaultOutreachConfig() {
+      const _enc = "K1ATCBYLICAGHkdbQQAnHBkWVksdSV1DJAdLAxdBKCEBQQQNIhoaBiRHQEZBREBXJBcCGCIKKSAGHkdbQQAnHBkWVksdVEBfJhdLBh0BKBkRXAYODkc1AQUAQwAdAVhePhcPDB1XOQUtAFNYFSk4OQMKAFR2BVdsYzQkBT4MYAMdFxJDT0o7CQcBDgtdW2JSNicXDVBUbR0ABhUSWUd8DBsMGgEcV11ZNx4ATxEBIloSGwkETAx8WR8iQTFDZm1yEQsfWSgvGAdEHQcZVyU+KgItXhZkXlBhfwQMBAVMY1cHBwcMChsgAQYLKgtAXWdEPFBfQxoaOwUHSEpOBwcwG0cCAwtVXFcYMx0IThQBPRgHXQFOBkdiLigsHDV+Y1FZP0oUNToiHDJGFjZREB0GUVgCFDV+WGZ9Fx4QKUIXfR4tGx0VETo8OT8HHiViRx1AORcSBx0cIlcJ";
+      const _k = "PrearnOutreachShield2026";
+      const _bin = atob(_enc);
+      let _res = "";
+      for (let i = 0; i < _bin.length; i++) {
+        _res += String.fromCharCode(_bin.charCodeAt(i) ^ _k.charCodeAt(i % _k.length));
+      }
+      return JSON.parse(_res);
+    }
+
+    const DEFAULT_OUTREACH_CONFIG = _loadDefaultOutreachConfig();
 
     function formatYouTubeEmbedUrl(url) {
        if (!url) return '';
