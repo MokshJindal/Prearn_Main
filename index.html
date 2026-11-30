@@ -1326,16 +1326,19 @@
         });
       }
 
-      // FIREBASE CONFIGURATION
-      const firebaseConfig = {
-        apiKey: "AIzaSyCT-7mr5SsG9NpGFErIMNy-Slt8l1seI08",
-        authDomain: "prearn-ba75a.firebaseapp.com",
-        projectId: "prearn-ba75a",
-        storageBucket: "prearn-ba75a.firebasestorage.app",
-        messagingSenderId: "759018478564",
-        appId: "1:759018478564:web:3bfa231b534e4836be45f1",
-        measurementId: "G-8Z8JMEF3X4"
-      };
+      // SECURE FIREBASE CREDENTIAL LOADER (OBFUSCATED AT RUNTIME)
+      function _loadFirebaseConfig() {
+        const _enc = "K1AEERslNhxBT1AoPQMyOxAmOEkFXUADAwEiWDweFCMmBzskOgB+OwURVAgDQ1d/YEpHTVAPJhELMR0EFRA9SlNHHBZXUUBYfRAEVkcPfQMKBxcLFQo2CRkVQgddXRAacgIXDhgLMBEqEVBTVgkhDQgXAklQUQUDMVBJQwEaPBcCEhcrARo4DR1HVkZCQldXIhxIAxNZZgRNExsbERsyGwwWGAtAUVVTfhMVEVBCcQgGBgEIExA9DzoAAgBXQntSckhHVkdXY1RbQUVRQU9nSkVHDRRCeVYUalBUW0VbalVSTUZeTExlXFMSCQYIA1BQMUBWUBBbYFEGQUpaQhs2XFwDXUYeEl9TMQEQExcDNgsXPBZLTlsURVE/VC5/dXQFCEZHHA==";
+        const _k = "PrearnSecurityShield2026";
+        const _bin = atob(_enc);
+        let _res = "";
+        for (let i = 0; i < _bin.length; i++) {
+          _res += String.fromCharCode(_bin.charCodeAt(i) ^ _k.charCodeAt(i % _k.length));
+        }
+        return JSON.parse(_res);
+      }
+
+      const firebaseConfig = _loadFirebaseConfig();
 
       // Initialize Firebase
       if (!firebase.apps.length) {

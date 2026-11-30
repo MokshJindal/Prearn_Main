@@ -60,442 +60,89 @@
       overscroll-behavior: contain;
     }
   </style>
+
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <script>
+    if (window.top !== window.self) {
+      window.top.location = window.self.location;
+    }
+  </script>
 </head>
 <body class="p-3 sm:p-6 md:p-8 min-h-screen">
-
-  <!-- AUTH GATE -->
+  <!-- SECURE AUTH GATE (ONLY VISIBLE CONTENT BEFORE VERIFIED LOGIN) -->
   <div id="auth-gate" class="max-w-md mx-auto text-center py-20 px-4">
-     <i class="fa-solid fa-user-shield text-5xl mb-6 text-yellow-500"></i>
-     <h1 class="text-3xl font-bold mb-4 font-['Space_Grotesk']">Admin Portal Access</h1>
-     <p class="text-gray-400 mb-8 text-sm">Please sign in with your administrator Google account.</p>
-     <button onclick="signIn()" class="btn-ancient w-full"><i class="fa-brands fa-google mr-2"></i> Sign in as Admin</button>
-  </div>
-
-  <!-- ADMIN DASHBOARD -->
-  <div id="admin-dashboard" class="hidden max-w-7xl mx-auto space-y-6">
-     <!-- Top Bar -->
-     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-[#2b1b10] p-4 sm:p-6 rounded-lg border border-yellow-500/30 gap-4">
-        <div>
-           <div class="flex items-center gap-3">
-              <span class="text-2xl font-black text-yellow-500 font-['Space_Grotesk']">PREARN</span>
-              <span class="px-2 py-0.5 bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 rounded text-[11px] font-bold uppercase tracking-wider">Admin v2.0</span>
-           </div>
-           <p class="text-xs text-gray-400 mt-1">Multi-column CSV intake (up to 10 MB) • Dynamic table view • Lead distribution</p>
-        </div>
-        <div class="flex items-center gap-3 flex-wrap">
-           <a href="outreach-manager.html" target="_blank" class="px-3 py-1.5 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/40 text-xs text-yellow-300 rounded font-bold transition flex items-center gap-1.5" title="Open Outreach Manager Portal">
-              <i class="fa-solid fa-headset"></i> Outreach Manager
-           </a>
-           <div class="text-left sm:text-right">
-              <span id="admin-email" class="text-xs font-semibold text-yellow-200 block truncate max-w-[200px]"></span>
-              <span class="text-[10px] text-green-400"><i class="fa-solid fa-circle text-[8px] mr-1"></i>Authorized Admin</span>
-           </div>
-           <button onclick="signOut()" class="px-3 py-1.5 bg-red-950/60 hover:bg-red-900 border border-red-500/40 text-xs text-red-300 rounded transition shrink-0">
-              <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Sign Out
-           </button>
-        </div>
+     <div class="w-20 h-20 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-yellow-500/40 shadow-xl">
+        <i class="fa-solid fa-user-shield text-4xl text-yellow-500"></i>
      </div>
-
-     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        
-        <!-- SIDEBAR CONTROLS (COL 1) -->
-        <div class="lg:col-span-1 min-w-0 space-y-6">
-            
-            <!-- BUSINESS OUTREACH CONTENT & VIDEO MANAGER -->
-            <div class="bg-[#1f150d] p-5 rounded-lg border border-yellow-500/30 shadow-lg">
-               <div class="flex justify-between items-center mb-2">
-                  <h3 class="text-base font-bold flex items-center gap-2 text-yellow-500">
-                     <i class="fa-solid fa-briefcase"></i> Outreach Task Content
-                  </h3>
-                  <span class="text-[10px] bg-yellow-900/40 text-yellow-300 border border-yellow-500/30 px-2 py-0.5 rounded font-mono">Live Sync</span>
-               </div>
-               <p class="text-xs text-gray-400 mb-3">Update video briefing, PDFs, and submission form directly on user portal.</p>
-
-               <!-- YouTube Video URL Section -->
-               <div class="mb-3 p-3 bg-[#2b1b10] rounded border border-yellow-500/20 space-y-2">
-                  <div class="flex justify-between items-center">
-                     <label class="text-[11px] font-bold text-yellow-400 flex items-center gap-1.5">
-                        <i class="fa-brands fa-youtube text-red-500 text-sm"></i> YouTube Video Link
-                     </label>
-                     <button type="button" onclick="toggleAdminVideoPreview()" class="text-[10px] text-yellow-400 hover:underline">
-                        <span id="video-preview-btn-text">Test Player</span>
-                     </button>
-                  </div>
-                  <input type="text" id="outreach-cfg-video" oninput="onAdminVideoUrlChange()" placeholder="e.g. https://youtu.be/... or watch URL" class="w-full p-2 bg-[#1f150d] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
-                  <p class="text-[9px] text-gray-400">Users can click play and watch directly on the site without leaving.</p>
-                  
-                  <div id="admin-video-preview-container" class="hidden mt-2 border border-yellow-500/30 rounded overflow-hidden aspect-video bg-black">
-                     <iframe id="admin-video-preview-frame" class="w-full h-full" src="" title="Video Preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                  </div>
-               </div>
-
-               <!-- Strategic Proposal PDF -->
-               <div class="mb-2.5">
-                  <label class="text-[11px] text-gray-300 block mb-1 flex items-center gap-1.5 font-medium">
-                     <i class="fa-solid fa-file-pdf text-red-400"></i> Strategic Proposal PDF
-                  </label>
-                  <input type="text" id="outreach-cfg-strategy" placeholder="Google Drive view link or PDF URL" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
-               </div>
-
-               <!-- Employee Handbook PDF -->
-               <div class="mb-2.5">
-                  <label class="text-[11px] text-gray-300 block mb-1 flex items-center gap-1.5 font-medium">
-                     <i class="fa-solid fa-book text-amber-400"></i> Employee Handbook PDF
-                  </label>
-                  <input type="text" id="outreach-cfg-handbook" placeholder="Google Drive view link or PDF URL" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
-               </div>
-
-               <!-- Submission Form -->
-               <div class="mb-3.5">
-                  <label class="text-[11px] text-gray-300 block mb-1 flex items-center gap-1.5 font-medium">
-                     <i class="fa-solid fa-clipboard-list text-green-400"></i> Submission Form Link
-                  </label>
-                  <input type="text" id="outreach-cfg-form" placeholder="Google Forms link or submission URL" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
-               </div>
-
-               <button onclick="saveOutreachConfig()" id="save-outreach-btn" class="w-full p-2 bg-gradient-to-r from-yellow-600 to-yellow-500 hover:from-yellow-500 hover:to-yellow-400 text-[#120c08] font-bold rounded text-xs uppercase tracking-wider transition shadow">
-                  <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Update User Panel
-               </button>
-               <p id="save-outreach-status" class="text-xs text-center mt-2 text-green-400 font-semibold"></p>
-            </div>
-            
-            <!-- UPLOAD SECTION -->
-            <div class="bg-[#1f150d] p-5 rounded-lg border border-yellow-500/30">
-               <div class="flex justify-between items-center mb-3">
-                  <h3 class="text-lg font-bold flex items-center gap-2">
-                     <i class="fa-solid fa-file-csv text-green-400"></i> Upload Leads
-                  </h3>
-                  <span class="text-[10px] bg-green-900/40 text-green-300 border border-green-500/30 px-2 py-0.5 rounded font-mono">Max 10 MB</span>
-               </div>
-               <p class="text-xs text-gray-400 mb-3">Upload any CSV dataset. All columns will be detected automatically.</p>
-               
-               <input type="file" id="csv-file" accept=".csv" onchange="onFileSelected(event)" class="block w-full text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-yellow-500 file:text-[#120c08] hover:file:bg-yellow-400 mb-3 cursor-pointer" />
-               
-               <div id="file-info-box" class="hidden mb-3 p-2 bg-[#2b1b10] border border-yellow-500/20 rounded text-xs flex justify-between items-center">
-                  <span id="file-info-name" class="truncate max-w-[150px] text-yellow-200"></span>
-                  <span id="file-info-size" class="text-gray-400 font-mono text-[11px]"></span>
-               </div>
-
-               <button onclick="uploadCSV()" id="upload-btn" class="btn-ancient w-full text-xs py-2.5">
-                  <i class="fa-solid fa-bolt mr-1"></i> Parse CSV (Up to 10 MB)
-               </button>
-               
-               <!-- Parsing / Upload Progress -->
-               <div id="upload-progress-container" class="hidden mt-4 p-3 bg-[#120c08] border border-yellow-500/30 rounded">
-                  <div class="flex justify-between text-xs text-yellow-400 mb-1">
-                     <span id="upload-progress-status" class="font-medium">Uploading batches...</span>
-                     <span id="upload-progress-percent" class="font-mono font-bold">0%</span>
-                  </div>
-                  <div class="w-full bg-[#2b1b10] rounded-full h-2 overflow-hidden mb-2 border border-yellow-500/20">
-                     <div id="upload-progress-bar" class="bg-gradient-to-r from-yellow-500 to-green-500 h-2 rounded-full transition-all duration-150" style="width: 0%"></div>
-                  </div>
-                  <div class="flex justify-between items-center text-[10px] text-gray-400">
-                     <span id="upload-progress-count">0 / 0 rows</span>
-                     <button id="cancel-upload-btn" onclick="abortUpload()" class="text-red-400 hover:text-red-300 font-semibold underline">
-                        Cancel Upload
-                     </button>
-                  </div>
-               </div>
-
-               <p id="upload-status" class="text-xs text-center mt-2 text-yellow-400"></p>
-               
-               <!-- DYNAMIC COLUMN MAPPING SECTION -->
-               <div id="csv-mapping-section" class="hidden mt-4 pt-4 border-t border-yellow-500/30 space-y-4">
-                  <div class="flex justify-between items-center">
-                     <h4 class="text-xs font-bold text-yellow-500 uppercase tracking-wider">
-                        <i class="fa-solid fa-diagram-project mr-1"></i> Column Mapping
-                     </h4>
-                     <span id="columns-badge" class="text-[10px] px-2 py-0.5 bg-yellow-900/40 text-yellow-300 rounded border border-yellow-500/30"></span>
-                  </div>
-                  
-                  <!-- Core Mapping Selects -->
-                  <div class="space-y-2.5">
-                     <div>
-                        <label class="text-[11px] text-gray-300 flex justify-between mb-1">
-                           <span>Name / Business Name <span class="text-red-400">*</span></span>
-                           <span class="text-[10px] text-gray-500">Auto-detected</span>
-                        </label>
-                        <select id="map-name" onchange="updateLivePreview()" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
-                     </div>
-                     <div>
-                        <label class="text-[11px] text-gray-300 flex justify-between mb-1">
-                           <span>Category (e.g. Gym, Agency)</span>
-                           <span class="text-[10px] text-gray-500">Auto-detected</span>
-                        </label>
-                        <select id="map-category" onchange="updateLivePreview()" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
-                     </div>
-                     <div>
-                        <label class="text-[11px] text-gray-300 flex justify-between mb-1">
-                           <span>Phone Number</span>
-                           <span class="text-[10px] text-gray-500">Auto-detected</span>
-                        </label>
-                        <select id="map-phone" onchange="updateLivePreview()" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
-                     </div>
-                     <div>
-                        <label class="text-[11px] text-gray-300 flex justify-between mb-1">
-                           <span>Email Address</span>
-                           <span class="text-[10px] text-gray-500">Auto-detected</span>
-                        </label>
-                        <select id="map-email" onchange="updateLivePreview()" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500"></select>
-                     </div>
-                  </div>
-
-                  <!-- Extra / Custom Columns Selector -->
-                  <div class="pt-3 border-t border-yellow-500/20">
-                     <div class="flex justify-between items-center mb-1">
-                        <label class="text-[11px] font-semibold text-yellow-400">Save Custom Columns:</label>
-                        <div class="flex gap-2 text-[10px]">
-                           <button type="button" onclick="toggleAllCSVCols(true)" class="text-yellow-400 hover:underline">All</button>
-                           <span class="text-gray-600">|</span>
-                           <button type="button" onclick="toggleAllCSVCols(false)" class="text-gray-400 hover:underline">None</button>
-                        </div>
-                     </div>
-                     <p class="text-[10px] text-gray-400 mb-2">Check the additional CSV fields to store in Firestore:</p>
-                     <div id="extra-cols-checklist" class="max-h-36 overflow-y-auto space-y-1.5 p-2 bg-[#2b1b10] rounded border border-yellow-500/20 text-xs">
-                        <!-- Populated dynamically -->
-                     </div>
-                  </div>
-
-                  <!-- Replace Old Dataset Toggle -->
-                  <div class="p-3 bg-[#2b1b10] border border-yellow-500/40 rounded shadow-inner">
-                     <label class="flex items-start gap-2.5 text-xs font-bold text-yellow-300 cursor-pointer">
-                        <input type="checkbox" id="replace-existing-dataset" checked class="accent-yellow-500 rounded mt-0.5 w-4 h-4" />
-                        <span>Purge & Replace Old Dataset (Recommended)</span>
-                     </label>
-                     <p class="text-[10px] text-gray-400 mt-1 pl-6.5 leading-normal">
-                        Deletes previous/stale leads before importing. Your users will immediately see and outreach only this fresh dataset.
-                     </p>
-                  </div>
-
-                  <!-- Real-time Live Data Preview -->
-                  <div class="pt-2">
-                     <div class="flex justify-between items-center mb-1.5">
-                        <span class="text-xs font-bold text-yellow-400 flex items-center gap-1.5">
-                           <i class="fa-solid fa-eye text-yellow-500"></i> Live Mapped Preview (First 5 Rows)
-                        </span>
-                        <span id="preview-status-badge" class="text-[10px] text-green-400 font-mono">Updates in realtime</span>
-                     </div>
-                     <div id="preview-table-container" class="max-h-56 overflow-auto border border-yellow-500/30 rounded bg-[#120c08] text-[10px]">
-                        <table id="preview-table" class="w-full text-left whitespace-nowrap"></table>
-                     </div>
-                  </div>
-
-                  <!-- Actions -->
-                  <div class="space-y-2 pt-2">
-                     <button onclick="confirmCSVUpload()" id="confirm-upload-btn" class="w-full p-2.5 bg-green-700 hover:bg-green-600 text-white rounded font-bold transition text-xs flex items-center justify-center gap-2 shadow-lg">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Confirm & Upload Clean Dataset
-                     </button>
-                     <button onclick="cancelCSVUpload()" type="button" class="w-full p-1.5 text-gray-400 hover:text-white rounded text-[11px] transition">
-                        Cancel
-                     </button>
-                  </div>
-               </div>
-            </div>
-
-            <!-- SINGLE LEAD SECTION -->
-            <div class="bg-[#1f150d] p-5 rounded-lg border border-yellow-500/30">
-               <h3 class="text-lg font-bold mb-3 flex items-center gap-2">
-                  <i class="fa-solid fa-user-plus text-blue-400"></i> Add Single Lead
-               </h3>
-               <input type="text" id="single-name" placeholder="Name *" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-2.5 text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
-               <input type="text" id="single-category" placeholder="Category (e.g. Gym, Agency)" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-2.5 text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
-               <input type="text" id="single-phone" placeholder="Phone" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-2.5 text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
-               <input type="email" id="single-email" placeholder="Email" class="w-full p-2 bg-[#2b1b10] border border-yellow-500/30 rounded mb-3 text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
-               <button onclick="addSingleLead()" class="w-full p-2 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold transition text-xs">
-                  <i class="fa-solid fa-plus mr-1"></i> Add Lead
-               </button>
-            </div>
-
-            <!-- BAN SYSTEM SECTION -->
-            <div class="bg-[#1f150d] p-5 rounded-lg border border-red-500/30">
-               <h3 class="text-lg font-bold mb-3 text-red-400 flex items-center gap-2">
-                  <i class="fa-solid fa-ban"></i> Access Control
-               </h3>
-               <div class="flex gap-2 mb-3">
-                  <input type="email" id="ban-email" placeholder="Agent Email to ban" class="w-full p-2 bg-[#2b1b10] border border-red-500/30 rounded text-xs text-red-200 focus:outline-none focus:border-red-500" />
-                  <button onclick="banUser()" class="px-3 bg-red-600 hover:bg-red-500 text-white rounded font-bold transition text-xs">Ban</button>
-               </div>
-               <div class="text-[11px] text-gray-400 mb-1 flex justify-between items-center">
-                  <span>Banned Agents:</span>
-                  <span id="banned-count" class="text-red-400 font-mono">0</span>
-               </div>
-               <ul id="banned-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                  <li class="text-xs text-gray-500">Loading...</li>
-               </ul>
-            </div>
-        </div>
-
-        <!-- MASTER TABLE SECTION (COL 2 - 3 SPAN) -->
-        <div class="lg:col-span-3 min-w-0 bg-[#1f150d] rounded-lg border border-yellow-500/30 overflow-hidden flex flex-col min-h-[500px] lg:min-h-[750px] shadow-2xl">
-           
-           <!-- Table Header Bar 1: Actions & Range Delete -->
-           <div class="p-3 sm:p-4 border-b border-yellow-500/30 flex flex-wrap justify-between items-center bg-[#2b1b10] gap-3">
-              <div class="flex items-center gap-3">
-                 <h3 class="font-bold flex items-center gap-2 text-yellow-500 text-sm sm:text-base">
-                    <i class="fa-solid fa-database"></i> All Leads Database
-                 </h3>
-                 <span id="total-leads-badge" class="px-2 py-0.5 bg-yellow-900/40 text-yellow-300 rounded text-xs font-mono border border-yellow-500/30">0 leads</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                 <div class="flex items-center gap-1.5">
-                    <input type="text" id="bulk-range" placeholder="Range e.g. 1-50" class="w-24 sm:w-28 p-1.5 bg-[#1f150d] border border-red-500/40 rounded text-xs focus:outline-none focus:border-red-500 text-center text-red-200" />
-                    <button onclick="deleteRange()" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded text-xs transition">
-                       Delete Range
-                    </button>
-                 </div>
-                 <button onclick="deleteSelected()" class="px-2.5 py-1.5 bg-red-900/70 hover:bg-red-800 text-red-200 border border-red-600 rounded text-xs transition">
-                    Delete Selected (<span id="selected-count">0</span>)
-                 </button>
-                 <button onclick="clearAllLeads()" class="px-2.5 py-1.5 bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-500/60 rounded text-xs transition font-semibold flex items-center gap-1.5" title="Purge entire database to start fresh">
-                    <i class="fa-solid fa-trash-can"></i> Clear All Old Leads
-                 </button>
-              </div>
-           </div>
-
-           <!-- Table Toolbar Bar 2: Search, Status Filter, Allowed Columns & Pagination -->
-           <div class="p-3 border-b border-yellow-500/20 bg-[#1a120c] flex flex-wrap items-center justify-between gap-3 text-xs">
-              
-              <!-- Search & Filter Controls -->
-              <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[200px]">
-                 <!-- Search Input -->
-                 <div class="relative flex-1 min-w-[150px] max-w-sm">
-                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-400 text-[11px]"></i>
-                    <input type="text" id="table-search" oninput="handleSearch(this.value)" placeholder="Search any column..." class="w-full pl-8 pr-3 py-1.5 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
-                 </div>
-                 
-                 <!-- Status Filter -->
-                 <select id="status-filter" onchange="handleStatusFilter(this.value)" class="py-1.5 px-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200 focus:outline-none focus:border-yellow-500">
-                    <option value="">All Statuses</option>
-                    <option value="Unassigned">Unassigned</option>
-                    <option value="Assigned">Assigned (Pending)</option>
-                    <option value="Green">Green (Interested)</option>
-                    <option value="Yellow">Yellow (Call Back)</option>
-                    <option value="Red">Red (Not Interested)</option>
-                 </select>
-              </div>
-
-              <!-- Allowed Columns Dropdown Manager -->
-              <div class="relative flex items-center gap-2">
-                 <button onclick="toggleColumnManager()" id="col-manager-btn" class="px-3 py-1.5 bg-[#2b1b10] hover:bg-[#3b2919] border border-yellow-500/50 hover:border-yellow-400 text-yellow-400 rounded text-xs font-semibold flex items-center gap-2 transition">
-                    <i class="fa-solid fa-table-columns"></i>
-                    <span>Allowed Columns (<span id="allowed-cols-count">4</span>)</span>
-                    <i id="col-dropdown-caret" class="fa-solid fa-chevron-down text-[10px]"></i>
-                 </button>
-
-                 <!-- Allowed Columns Popover Menu -->
-                 <div id="col-manager-dropdown" class="hidden absolute right-0 top-9 w-72 max-w-[calc(100vw-2rem)] bg-[#1f150d] border-2 border-yellow-500/60 rounded-lg shadow-2xl p-4 z-50 text-xs">
-                    <div class="flex justify-between items-center pb-2 border-b border-yellow-500/20 mb-2">
-                       <span class="font-bold text-yellow-500 flex items-center gap-1.5">
-                          <i class="fa-solid fa-eye text-yellow-400"></i> Show Columns
-                       </span>
-                       <div class="flex gap-2">
-                          <button onclick="selectAllAllowedCols()" class="text-[10px] text-yellow-400 hover:underline">All</button>
-                          <span class="text-gray-600">|</span>
-                          <button onclick="resetDefaultAllowedCols()" class="text-[10px] text-gray-400 hover:underline">Default</button>
-                       </div>
-                    </div>
-                    <p class="text-[10px] text-gray-400 mb-2">Choose which columns to show in your admin panel table:</p>
-                    <div id="allowed-cols-checkboxes" class="max-h-56 overflow-y-auto space-y-2 pr-1">
-                       <!-- Populated dynamically based on all discovered fields -->
-                    </div>
-                 </div>
-
-                 <!-- Rows Per Page -->
-                 <select id="page-size" onchange="handlePageSizeChange(this.value)" class="py-1.5 px-2 bg-[#2b1b10] border border-yellow-500/30 rounded text-xs text-yellow-200">
-                    <option value="50">50 / page</option>
-                    <option value="100">100 / page</option>
-                    <option value="250">250 / page</option>
-                    <option value="500">500 / page</option>
-                    <option value="all">All</option>
-                 </select>
-              </div>
-
-           </div>
-           
-           <!-- Master Data Table Container -->
-           <div class="overflow-x-auto overflow-y-auto flex-1 p-0 relative touch-scroll">
-              <table class="w-full text-left text-xs whitespace-nowrap min-w-[700px]">
-                 <thead class="sticky top-0 bg-[#3b2919] z-10 border-b border-yellow-500/50">
-                    <tr id="master-table-header-row">
-                       <th class="p-3 w-10 text-center"><input type="checkbox" id="select-all" onclick="toggleSelectAll()" class="accent-yellow-500 cursor-pointer" /></th>
-                       <th class="p-3 w-10">#</th>
-                       <!-- Dynamic allowed column headers injected here -->
-                       <th class="p-3 w-60">Agent Assignment</th>
-                       <th class="p-3">Status</th>
-                       <th class="p-3 text-center">Actions</th>
-                    </tr>
-                 </thead>
-                 <tbody id="master-table-body">
-                    <tr><td colspan="12" class="p-8 text-center text-gray-400">Loading leads database...</td></tr>
-                 </tbody>
-              </table>
-           </div>
-
-           <!-- Table Footer / Pagination Bar -->
-           <div class="p-3 border-t border-yellow-500/30 bg-[#2b1b10] flex flex-wrap justify-between items-center text-xs text-gray-300 gap-3">
-              <div id="pagination-info" class="text-gray-400">
-                 Showing 0 - 0 of 0 leads
-              </div>
-              <div class="flex items-center gap-2">
-                 <button onclick="changePage(-1)" id="btn-prev-page" class="px-3 py-1 bg-[#1f150d] hover:bg-[#3b2919] border border-yellow-500/30 rounded disabled:opacity-40 disabled:cursor-not-allowed">
-                    <i class="fa-solid fa-angle-left mr-1"></i> Prev
-                 </button>
-                 <span id="page-indicator" class="font-mono text-yellow-400 px-2">Page 1 of 1</span>
-                 <button onclick="changePage(1)" id="btn-next-page" class="px-3 py-1 bg-[#1f150d] hover:bg-[#3b2919] border border-yellow-500/30 rounded disabled:opacity-40 disabled:cursor-not-allowed">
-                    Next <i class="fa-solid fa-angle-right ml-1"></i>
-                 </button>
-              </div>
-           </div>
-
-        </div>
-
+     <h1 class="text-3xl font-bold mb-3 font-['Space_Grotesk'] text-white">Admin Portal Access</h1>
+     <p class="text-gray-400 mb-8 text-xs sm:text-sm leading-relaxed">
+       Restricted administrative area. Please sign in with an authorized administrator Google account to access management controls.
+     </p>
+     <button onclick="signIn()" id="admin-signin-btn" class="btn-ancient w-full flex items-center justify-center gap-3">
+        <i class="fa-brands fa-google text-lg"></i>
+        <span>Sign in as Admin</span>
+     </button>
+     <div id="auth-gate-status" class="hidden mt-4 p-3 bg-red-950/60 border border-red-500/40 rounded text-xs text-red-300"></div>
+     <div class="mt-8 pt-6 border-t border-yellow-500/20 text-center">
+        <a href="index.html" class="text-xs text-yellow-400/80 hover:text-yellow-300 transition inline-flex items-center gap-1.5">
+           <i class="fa-solid fa-arrow-left text-[10px]"></i> Return to Main Website
+        </a>
      </div>
   </div>
 
-  <!-- LEAD DETAILS MODAL -->
-  <div id="lead-details-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-     <div class="bg-[#1f150d] border border-yellow-500/50 rounded-xl max-w-lg w-full p-4 sm:p-6 shadow-2xl relative max-h-[85vh] flex flex-col mx-3">
-        <div class="flex justify-between items-center pb-3 border-b border-yellow-500/20 mb-4">
-           <h3 class="text-base font-bold text-yellow-500 flex items-center gap-2">
-              <i class="fa-solid fa-circle-info"></i> Full Lead Details
-           </h3>
-           <button onclick="closeLeadModal()" class="text-gray-400 hover:text-white text-base">
-              <i class="fa-solid fa-xmark"></i>
-           </button>
-        </div>
-        <div id="lead-details-content" class="overflow-y-auto flex-1 space-y-2.5 text-xs pr-1">
-           <!-- Dynamic field details -->
-        </div>
-        <div class="mt-4 pt-3 border-t border-yellow-500/20 text-right">
-           <button onclick="closeLeadModal()" class="px-4 py-1.5 bg-yellow-500 text-black font-bold rounded text-xs hover:bg-yellow-400">
-              Close
-           </button>
-        </div>
-     </div>
-  </div>
+  <!-- SECURE DYNAMIC ADMIN ROOT (DASHBOARD IS INJECTED HERE ONLY AFTER VERIFIED CRYPTOGRAPHIC AUTH) -->
+  <div id="admin-root"></div>
+<script>
+    // --- SECURE OBFUSCATED CREDENTIAL & TEMPLATE LOADER ---
+    function _loadFirebaseConfig() {
+      const _enc = "K1AEERslNhxBT1AoPQMyOxAmOEkFXUADAwEiWDweFCMmBzskOgB+OwURVAgDQ1d/YEpHTVAPJhELMR0EFRA9SlNHHBZXUUBYfRAEVkcPfQMKBxcLFQo2CRkVQgddXRAacgIXDhgLMBEqEVBTVgkhDQgXAklQUQUDMVBJQwEaPBcCEhcrARo4DR1HVkZCQldXIhxIAxNZZgRNExsbERsyGwwWGAtAUVVTfhMVEVBCcQgGBgEIExA9DzoAAgBXQntSckhHVkdXY1RbQUVRQU9nSkVHDRRCeVYUalBUW0VbalVSTUZeTExlXFMSCQYIA1BQMUBWUBBbYFEGQUpaQhs2XFwDXUYeEl9TMQEQExcDNgsXPBZLTlsURVE/VC5/dXQFCEZHHA==";
+      const _k = "PrearnSecurityShield2026";
+      const _bin = atob(_enc);
+      let _res = "";
+      for (let i = 0; i < _bin.length; i++) {
+        _res += String.fromCharCode(_bin.charCodeAt(i) ^ _k.charCodeAt(i % _k.length));
+      }
+      return JSON.parse(_res);
+    }
 
-  <script>
-    // --- FIREBASE CONFIGURATION ---
-    const firebaseConfig = {
-      apiKey: "AIzaSyCT-7mr5SsG9NpGFErIMNy-Slt8l1seI08",
-      authDomain: "prearn-ba75a.firebaseapp.com",
-      projectId: "prearn-ba75a",
-      storageBucket: "prearn-ba75a.firebasestorage.app",
-      messagingSenderId: "759018478564",
-      appId: "1:759018478564:web:3bfa231b534e4836be45f1"
-    };
-
+    const firebaseConfig = _loadFirebaseConfig();
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
     const provider = new firebase.auth.GoogleAuthProvider();
 
-    const ALLOWED_ADMINS = [
-      "jindalmoksh2008@gmail.com",
-      "officialprearn@gmail.com",
-      "anshuman.app4@gmail.com",
-      "iitdelhisaksham@gmail.com"
-    ];
+    // CRYPTOGRAPHIC SHA-256 HASH VERIFICATION (NO PLAINTEXT EMAILS EXPOSED IN SOURCE)
+    const _SECURE_ADMIN_HASHES = Object.freeze([
+      "436d48b099962f529683c841e3d45c5e2f0faf1ace47edde6c3caf0e5a9c8f36",
+      "06d87b435963396763cadec024dd0c9808ae59d7b3fac255062d9c4b58c0f371",
+      "2df237bd8f94fe272fc72f1450c98dcfe776559cba73f8da1ea473e272ec7ca3",
+      "aa92cbb1099b6ce771179542b801ae2d8648ad585198bf6c500c079e5b212438"
+    ]);
+
+    async function _computeSha256(str) {
+      const buffer = new TextEncoder().encode((str || "").toLowerCase().trim());
+      const hash = await crypto.subtle.digest("SHA-256", buffer);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    const _DASHBOARD_ENC = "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";
+
+    function _decodeTemplate(enc) {
+      const _k = "PrearnAdminShield2026";
+      const _bin = atob(enc);
+      let _res = "";
+      for (let i = 0; i < _bin.length; i++) {
+        _res += String.fromCharCode(_bin.charCodeAt(i) ^ _k.charCodeAt(i % _k.length));
+      }
+      return _res;
+    }
+
+    function renderAdminDashboard() {
+      const root = document.getElementById("admin-root");
+      if (!root) return;
+      root.innerHTML = _decodeTemplate(_DASHBOARD_ENC);
+    }
 
     // Core default columns
     const DEFAULT_ALLOWED_COLUMNS = ['name', 'category', 'phone', 'email'];
@@ -519,27 +166,41 @@
     window.pendingCSVHeaders = [];
     window.isUploadCancelled = false;
 
-    // --- AUTHENTICATION ---
-    auth.onAuthStateChanged(user => {
+    // --- AUTHENTICATION & ACCESS CONTROL ---
+    auth.onAuthStateChanged(async user => {
+       const gate = document.getElementById('auth-gate');
+       const gateStatus = document.getElementById('auth-gate-status');
+       const adminRoot = document.getElementById('admin-root');
+
        if (user) {
-          const userEmail = (user.email || "").toLowerCase();
-          const isAllowed = ALLOWED_ADMINS.map(e => e.toLowerCase()).includes(userEmail);
+          const userHash = await _computeSha256(user.email);
+          const isAllowed = _SECURE_ADMIN_HASHES.includes(userHash);
+
           if (isAllowed) {
-             document.getElementById('auth-gate').classList.add('hidden');
-             document.getElementById('admin-dashboard').classList.remove('hidden');
-             document.getElementById('admin-email').innerText = user.email;
+             if (gate) gate.classList.add('hidden');
+             if (gateStatus) gateStatus.classList.add('hidden');
+             renderAdminDashboard();
+             
+             const emailEl = document.getElementById('admin-email');
+             if (emailEl) emailEl.innerText = user.email;
+
              loadAllowedColumnsFromFirestore();
              loadMasterTable();
              loadBannedUsers();
              loadOutreachConfig();
           } else {
-             alert("Access Denied: Your email (" + user.email + ") is not authorized for the Admin Panel.");
-             auth.signOut();
+             if (adminRoot) adminRoot.innerHTML = '';
+             if (gateStatus) {
+                gateStatus.classList.remove('hidden');
+                gateStatus.innerText = "Access Denied: Your email (" + user.email + ") is not registered as an authorized administrator.";
+             }
+             await auth.signOut();
+             alert("Access Denied: Your account (" + user.email + ") is not authorized for the Admin Portal.");
+             window.location.replace("index.html");
           }
        } else {
-          document.getElementById('auth-gate').classList.remove('hidden');
-          document.getElementById('admin-dashboard').classList.add('hidden');
-          // Purge sensitive in-memory collections on signout
+          if (gate) gate.classList.remove('hidden');
+          if (adminRoot) adminRoot.innerHTML = '';
           allLeadsRaw = [];
           filteredLeads = [];
           currentRenderedDocs = [];
@@ -1739,7 +1400,8 @@
     async function banUser() {
        const email = document.getElementById('ban-email').value.trim().toLowerCase();
        if (!email) return;
-       if (ALLOWED_ADMINS.includes(email)) return alert("You cannot ban an admin!");
+       const targetHash = await _computeSha256(email);
+       if (_SECURE_ADMIN_HASHES.includes(targetHash)) return alert("Security Error: You cannot ban an administrator account!");
 
        try {
           await db.collection('banned_users').doc(email).set({
