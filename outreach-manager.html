@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PREARN - Outreach Manager Portal</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+  
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap");
+    
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: #120c08;
+      color: #fef3c7;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    
+    h1, h2, h3, h4 {
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .btn-ancient {
+      background: linear-gradient(135deg, #b8860b, #f97316);
+      color: #111827;
+      border-radius: 6px;
+      font-weight: 800;
+      padding: 10px 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .btn-ancient:hover {
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      transform: scale(1.02);
+    }
+
+    .touch-scroll {
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      overscroll-behavior: contain;
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1a120c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b8860b;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #fbbf24;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 md:p-8 min-h-screen">
+
+  <!-- AUTH GATE (Restricted to Authorized Outreach Managers) -->
+  <div id="auth-gate" class="max-w-md mx-auto text-center py-20 px-4">
+     <div class="w-20 h-20 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-yellow-500/40">
+        <i class="fa-solid fa-headset text-4xl text-yellow-400"></i>
+     </div>
+     <h1 class="text-3xl font-bold mb-3 text-white">Outreach Manager Portal</h1>
+     <p class="text-gray-400 mb-8 text-xs sm:text-sm leading-relaxed">
+       Sign in with your authorized manager account to track cold caller activity, audit call efficiency, and supervise outreach performance.
+     </p>
+     <button onclick="signIn()" class="btn-ancient w-full flex items-center justify-center gap-3">
+        <i class="fa-brands fa-google text-lg"></i>
+        <span>Sign in as Outreach Manager</span>
+     </button>
+     <p class="text-[11px] text-gray-500 mt-4">
+       Note: This portal provides read-only caller oversight &amp; management metrics.
+     </p>
+  </div>
+
+  <!-- MANAGER DASHBOARD -->
+  <div id="manager-dashboard" class="hidden max-w-7xl mx-auto space-y-6">
+
+     <!-- Top Bar -->
+     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-[#2b1b10] p-4 sm:p-6 rounded-xl border border-yellow-500/30 gap-4 shadow-xl">
+        <div>
+           <div class="flex items-center gap-3 flex-wrap">
+              <span class="text-2xl font-black text-yellow-500 tracking-wide">PREARN</span>
+              <span class="px-2.5 py-0.5 bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 rounded text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5">
+                 <i class="fa-solid fa-headset"></i> Outreach Manager
+              </span>
+              <span class="px-2 py-0.5 bg-green-950/60 text-green-400 border border-green-500/30 rounded text-[10px] font-mono flex items-center gap-1">
+                 <i class="fa-solid fa-circle text-[6px]"></i> Live Syncing
+              </span>
+           </div>
+           <p class="text-xs text-gray-400 mt-1">Supervise cold callers • Track calls &amp; outcomes • Monitor team efficiency in real time</p>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+           <div class="text-left sm:text-right">
+              <span id="manager-email" class="text-xs font-semibold text-yellow-200 block truncate max-w-[200px]"></span>
+              <span class="text-[10px] text-green-400"><i class="fa-solid fa-shield-halved text-[9px] mr-1"></i>Authorized Manager</span>
+           </div>
+           <button onclick="signOut()" class="px-3 py-1.5 bg-red-950/60 hover:bg-red-900 border border-red-500/40 text-xs text-red-300 rounded transition shrink-0 flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+           </button>
+        </div>
+     </div>
+
+     <!-- KPI METRIC CARDS -->
+     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        <!-- Metric 1: Total Calls Made -->
+        <div class="bg-[#1f150d] p-4 sm:p-5 rounded-xl border border-yellow-500/30 shadow-lg">
+           <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Total Calls Made</span>
+              <span class="w-8 h-8 rounded-lg bg-yellow-500/20 text-yellow-400 flex items-center justify-center border border-yellow-500/30">
+                 <i class="fa-solid fa-phone-volume text-xs"></i>
+              </span>
+           </div>
+           <div class="flex items-baseline gap-2">
+              <span id="metric-total-calls" class="text-2xl sm:text-3xl font-black text-white font-mono">0</span>
+              <span id="metric-total-assigned" class="text-xs text-gray-400 font-mono">/ 0 leads</span>
+           </div>
+           <p class="text-[10px] text-gray-400 mt-1">Outreach attempts across all callers</p>
+        </div>
+
+        <!-- Metric 2: Active Cold Callers -->
+        <div class="bg-[#1f150d] p-4 sm:p-5 rounded-xl border border-yellow-500/30 shadow-lg">
+           <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Active Callers</span>
+              <span class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30">
+                 <i class="fa-solid fa-users text-xs"></i>
+              </span>
+           </div>
+           <div class="flex items-baseline gap-2">
+              <span id="metric-active-callers" class="text-2xl sm:text-3xl font-black text-white font-mono">0</span>
+              <span class="text-xs text-blue-300 font-medium">registered</span>
+           </div>
+           <p class="text-[10px] text-gray-400 mt-1">Agents with claimed leads</p>
+        </div>
+
+        <!-- Metric 3: Team Completion Efficiency -->
+        <div class="bg-[#1f150d] p-4 sm:p-5 rounded-xl border border-yellow-500/30 shadow-lg">
+           <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Team Efficiency</span>
+              <span class="w-8 h-8 rounded-lg bg-green-500/20 text-green-400 flex items-center justify-center border border-green-500/30">
+                 <i class="fa-solid fa-bolt text-xs"></i>
+              </span>
+           </div>
+           <div class="flex items-baseline gap-2">
+              <span id="metric-team-efficiency" class="text-2xl sm:text-3xl font-black text-green-400 font-mono">0%</span>
+           </div>
+           <div class="w-full bg-[#120c08] rounded-full h-1.5 mt-2 border border-green-500/20 overflow-hidden">
+              <div id="metric-efficiency-bar" class="bg-gradient-to-r from-yellow-500 to-green-500 h-1.5 rounded-full" style="width: 0%"></div>
+           </div>
+        </div>
+
+        <!-- Metric 4: Positive Leads (Green) -->
+        <div class="bg-[#1f150d] p-4 sm:p-5 rounded-xl border border-yellow-500/30 shadow-lg">
+           <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Interested Leads</span>
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
+                 <i class="fa-solid fa-trophy text-xs"></i>
+              </span>
+           </div>
+           <div class="flex items-baseline gap-2">
+              <span id="metric-green-count" class="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">0</span>
+              <span id="metric-conversion-rate" class="text-xs text-emerald-300 font-mono">(0%)</span>
+           </div>
+           <p class="text-[10px] text-gray-400 mt-1">High-value partner prospects</p>
+        </div>
+     </div>
+
+     <!-- MAIN CONTENT TABS & FILTER TOOLBAR -->
+     <div class="bg-[#1f150d] rounded-xl border border-yellow-500/30 overflow-hidden shadow-2xl flex flex-col">
+        
+        <!-- Header & View Switcher -->
+        <div class="p-4 border-b border-yellow-500/30 bg-[#2b1b10] flex flex-wrap justify-between items-center gap-3">
+           <div class="flex items-center gap-2">
+              <button onclick="switchManagerView('callers')" id="tab-callers" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-yellow-500 text-[#120c08]">
+                 <i class="fa-solid fa-users"></i>
+                 <span>Cold Callers Leaderboard (<span id="callers-count-badge">0</span>)</span>
+              </button>
+              <button onclick="switchManagerView('leads')" id="tab-leads" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 text-yellow-300 hover:bg-[#3b2919]/60">
+                 <i class="fa-solid fa-phone"></i>
+                 <span>All Called Leads Log</span>
+              </button>
+              <button onclick="switchManagerView('activity')" id="tab-activity" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 text-yellow-300 hover:bg-[#3b2919]/60">
+                 <i class="fa-solid fa-clock-rotate-left"></i>
+                 <span>Live Activity Feed</span>
+              </button>
+           </div>
+           
+           <!-- Search & Filter Options -->
+           <div class="flex items-center gap-2 flex-wrap">
+              <div class="relative min-w-[180px] max-w-xs">
+                 <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-400 text-xs"></i>
+                 <input type="text" id="manager-search" oninput="handleManagerSearch(this.value)" placeholder="Search caller or business..." class="w-full pl-8 pr-3 py-1.5 bg-[#120c08] border border-yellow-500/30 rounded-lg text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
+              </div>
+              <select id="efficiency-filter" onchange="handleEfficiencyFilter(this.value)" class="py-1.5 px-2 bg-[#120c08] border border-yellow-500/30 rounded-lg text-xs text-yellow-200 focus:outline-none focus:border-yellow-500">
+                 <option value="all">All Efficiencies</option>
+                 <option value="high">High (>75% Done)</option>
+                 <option value="medium">In Progress (30-75%)</option>
+                 <option value="low">Needs Follow-up (<30%)</option>
+              </select>
+              <button onclick="exportManagerReport()" class="px-3 py-1.5 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-500/40 rounded-lg text-xs font-bold transition flex items-center gap-1.5" title="Download performance summary CSV">
+                 <i class="fa-solid fa-download"></i> Export Report
+              </button>
+           </div>
+        </div>
+
+        <!-- VIEW 1: COLD CALLERS DIRECTORY & EFFICIENCY LEADERBOARD -->
+        <div id="view-callers" class="p-4 space-y-4">
+           <div class="flex items-center justify-between text-xs text-gray-400 px-1">
+              <span>Showing all registered cold callers with assigned leads and efficiency ratings:</span>
+              <span class="font-mono text-yellow-400" id="callers-sort-info">Sorted by: Most Calls Made</span>
+           </div>
+
+           <!-- Table Container (Horizontal Scroll on Mobile) -->
+           <div class="overflow-x-auto touch-scroll border border-yellow-500/20 rounded-lg bg-[#140e09]">
+              <table class="w-full text-left text-xs whitespace-nowrap min-w-[750px]">
+                 <thead class="bg-[#2b1b10] border-b border-yellow-500/30 text-yellow-300">
+                    <tr>
+                       <th class="p-3 w-10 text-center">#</th>
+                       <th class="p-3">Cold Caller</th>
+                       <th class="p-3 text-center">Assigned</th>
+                       <th class="p-3 text-center">Calls Made</th>
+                       <th class="p-3">Efficiency / Completion</th>
+                       <th class="p-3 text-center">Outcomes (🟢/🟡/🔴)</th>
+                       <th class="p-3 text-center">Status</th>
+                       <th class="p-3 text-center">Action</th>
+                    </tr>
+                 </thead>
+                 <tbody id="callers-table-body" class="divide-y divide-yellow-500/10">
+                    <tr>
+                       <td colspan="8" class="p-8 text-center text-gray-400">Loading cold caller performance data...</td>
+                    </tr>
+                 </tbody>
+              </table>
+           </div>
+        </div>
+
+        <!-- VIEW 2: ALL CALLED LEADS LOG -->
+        <div id="view-leads" class="hidden p-4 space-y-4">
+           <div class="flex flex-wrap justify-between items-center text-xs text-gray-400 gap-2 px-1">
+              <span id="leads-log-count-info">All assigned leads currently in outreach:</span>
+              <div class="flex items-center gap-2">
+                 <select id="leads-caller-filter" onchange="handleLeadsCallerFilter(this.value)" class="py-1 px-2 bg-[#120c08] border border-yellow-500/30 rounded text-xs text-yellow-200">
+                    <option value="">All Callers</option>
+                 </select>
+                 <select id="leads-status-filter" onchange="handleLeadsStatusFilter(this.value)" class="py-1 px-2 bg-[#120c08] border border-yellow-500/30 rounded text-xs text-yellow-200">
+                    <option value="">All Statuses</option>
+                    <option value="Green">Green (Interested)</option>
+                    <option value="Yellow">Yellow (Call Back)</option>
+                    <option value="Red">Red (Not Interested)</option>
+                    <option value="Assigned">Pending (Call)</option>
+                 </select>
+              </div>
+           </div>
+
+           <div class="overflow-x-auto touch-scroll border border-yellow-500/20 rounded-lg bg-[#140e09]">
+              <table class="w-full text-left text-xs whitespace-nowrap min-w-[750px]">
+                 <thead class="bg-[#2b1b10] border-b border-yellow-500/30 text-yellow-300">
+                    <tr>
+                       <th class="p-3 w-10 text-center">#</th>
+                       <th class="p-3">Lead / Business Name</th>
+                       <th class="p-3">Category</th>
+                       <th class="p-3">Phone &amp; Email</th>
+                       <th class="p-3">Assigned Caller</th>
+                       <th class="p-3 text-center">Status</th>
+                       <th class="p-3 text-right">Last Action Time</th>
+                    </tr>
+                 </thead>
+                 <tbody id="leads-table-body" class="divide-y divide-yellow-500/10">
+                    <tr>
+                       <td colspan="7" class="p-8 text-center text-gray-400">Loading leads log...</td>
+                    </tr>
+                 </tbody>
+              </table>
+           </div>
+        </div>
+
+        <!-- VIEW 3: LIVE RECENT ACTIVITY FEED -->
+        <div id="view-activity" class="hidden p-4 space-y-3">
+           <div class="text-xs text-gray-400 px-1 mb-2">Real-time log of calls and status updates as they happen:</div>
+           <div id="activity-feed-container" class="space-y-2 max-h-[36rem] overflow-y-auto touch-scroll pr-1">
+              <div class="text-center p-8 text-gray-400">Listening to live outreach updates...</div>
+           </div>
+        </div>
+
+     </div>
+  </div>
+
+  <!-- CALLER DETAILS DEEP-DIVE MODAL -->
+  <div id="caller-details-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
+     <div class="bg-[#1f150d] border border-yellow-500/50 rounded-xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl relative max-h-[90vh] flex flex-col mx-3">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-start pb-3 border-b border-yellow-500/20 mb-4 gap-3">
+           <div>
+              <div class="flex items-center gap-2">
+                 <h3 id="modal-caller-name" class="text-lg font-bold text-white">Cold Caller Profile</h3>
+                 <span id="modal-caller-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase"></span>
+              </div>
+              <p id="modal-caller-email" class="text-xs text-yellow-300 font-mono mt-0.5"></p>
+           </div>
+           <button onclick="closeCallerModal()" class="text-gray-400 hover:text-white p-1">
+              <i class="fa-solid fa-xmark text-lg"></i>
+           </button>
+        </div>
+
+        <!-- Modal Caller KPI Banner -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 p-3 bg-[#120c08] rounded-lg border border-yellow-500/20 text-center">
+           <div>
+              <p class="text-[10px] text-gray-400 uppercase">Assigned Leads</p>
+              <p id="modal-stat-assigned" class="text-base font-bold text-white font-mono">0</p>
+           </div>
+           <div>
+              <p class="text-[10px] text-gray-400 uppercase">Calls Completed</p>
+              <p id="modal-stat-completed" class="text-base font-bold text-yellow-400 font-mono">0</p>
+           </div>
+           <div>
+              <p class="text-[10px] text-gray-400 uppercase">Completion Rate</p>
+              <p id="modal-stat-rate" class="text-base font-bold text-green-400 font-mono">0%</p>
+           </div>
+           <div>
+              <p class="text-[10px] text-gray-400 uppercase">Interested (Green)</p>
+              <p id="modal-stat-green" class="text-base font-bold text-emerald-400 font-mono">0</p>
+           </div>
+        </div>
+
+        <!-- Caller's Leads List -->
+        <h4 class="text-xs font-bold text-yellow-400 mb-2 flex items-center gap-1.5">
+           <i class="fa-solid fa-list-check"></i> Assigned Leads &amp; Call Outcomes
+        </h4>
+        <div class="overflow-auto flex-1 border border-yellow-500/20 rounded-lg bg-[#140e09] touch-scroll">
+           <table class="w-full text-left text-xs whitespace-nowrap min-w-[600px]">
+              <thead class="bg-[#2b1b10] border-b border-yellow-500/30 text-yellow-300 sticky top-0">
+                 <tr>
+                    <th class="p-2.5 w-8 text-center">#</th>
+                    <th class="p-2.5">Lead Name</th>
+                    <th class="p-2.5">Category</th>
+                    <th class="p-2.5">Phone Number</th>
+                    <th class="p-2.5 text-center">Status</th>
+                    <th class="p-2.5 text-right">Update Time</th>
+                 </tr>
+              </thead>
+              <tbody id="modal-leads-body" class="divide-y divide-yellow-500/10">
+                 <!-- Populated dynamically -->
+              </tbody>
+           </table>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-yellow-500/20 flex justify-between items-center">
+           <span class="text-[11px] text-gray-400">Audited in real-time by Outreach Manager</span>
+           <button onclick="closeCallerModal()" class="px-4 py-1.5 bg-yellow-500 text-black font-bold rounded text-xs hover:bg-yellow-400 transition">
+              Close Profile
+           </button>
+        </div>
+     </div>
+  </div>
+
+  <script>
+    // --- FIREBASE CONFIGURATION ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyCT-7mr5SsG9NpGFErIMNy-Slt8l1seI08",
+      authDomain: "prearn-ba75a.firebaseapp.com",
+      projectId: "prearn-ba75a",
+      storageBucket: "prearn-ba75a.firebasestorage.app",
+      messagingSenderId: "759018478564",
+      appId: "1:759018478564:web:3bfa231b534e4836be45f1"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const provider = new firebase.auth.GoogleAuthProvider();
+
+    // AUTHORIZED OUTREACH MANAGERS & SUPER-ADMINS
+    const ALLOWED_OUTREACH_MANAGERS = [
+      "jindalmoksh2008@gmail.com",
+      "officialprearn@gmail.com",
+      "anshuman.app4@gmail.com",
+      "iitdelhisaksham@gmail.com"
+    ];
+
+    // State Variables
+    let allAssignedLeads = []; // Raw leads that have been claimed
+    let callerStatsMap = {};   // Computed caller aggregation
+    let currentManagerView = 'callers';
+    let searchQuery = '';
+    let efficiencyFilter = 'all';
+    let selectedModalCallerEmail = null;
+    let leadsLogCallerFilter = '';
+    let leadsLogStatusFilter = '';
+
+    // --- AUTHENTICATION ---
+    auth.onAuthStateChanged(user => {
+       if (user) {
+          const userEmail = user.email.toLowerCase();
+          // Check if authorized manager or admin
+          const isAllowed = ALLOWED_OUTREACH_MANAGERS.map(e => e.toLowerCase()).includes(userEmail);
+          
+          if (isAllowed) {
+             document.getElementById('auth-gate').classList.add('hidden');
+             document.getElementById('manager-dashboard').classList.remove('hidden');
+             document.getElementById('manager-email').innerText = user.email;
+             startLiveLeadsListener();
+          } else {
+             alert(`Access Denied: Your email (${user.email}) is not authorized as an Outreach Manager.`);
+             auth.signOut();
+          }
+       } else {
+          document.getElementById('auth-gate').classList.remove('hidden');
+          document.getElementById('manager-dashboard').classList.add('hidden');
+       }
+    });
+
+    function signIn() {
+       auth.signInWithPopup(provider).catch(err => {
+          if (err.code !== 'auth/popup-closed-by-user') {
+             alert("Login failed: " + err.message);
+          }
+       });
+    }
+
+    function signOut() {
+       auth.signOut();
+    }
+
+    // --- REALTIME OUTREACH DATA SYNC ---
+    function startLiveLeadsListener() {
+       // Listen to all leads that have an assigned caller
+       db.collection('leads')
+         .where('status', '!=', 'Unassigned')
+         .limit(3000)
+         .onSnapshot(snapshot => {
+            allAssignedLeads = [];
+            snapshot.docs.forEach(doc => {
+               const data = doc.data() || {};
+               allAssignedLeads.push({
+                  id: doc.id,
+                  ...data
+               });
+            });
+
+            // Aggregate caller statistics & update UI
+            computeCallerStats();
+            renderKPICards();
+            renderCallersTable();
+            renderLeadsLogTable();
+            renderActivityFeed();
+
+            // Refresh modal if currently open
+            if (selectedModalCallerEmail) {
+               openCallerModal(selectedModalCallerEmail);
+            }
+         }, err => {
+            console.error("Firestore leads sync error:", err);
+            // Fallback without index if inequality query is blocked
+            db.collection('leads').limit(3000).onSnapshot(snapshot => {
+               allAssignedLeads = [];
+               snapshot.docs.forEach(doc => {
+                  const data = doc.data() || {};
+                  if (data.status && data.status !== 'Unassigned' && data.assignedTo) {
+                     allAssignedLeads.push({
+                        id: doc.id,
+                        ...data
+                     });
+                  }
+               });
+               computeCallerStats();
+               renderKPICards();
+               renderCallersTable();
+               renderLeadsLogTable();
+               renderActivityFeed();
+            });
+         });
+    }
+
+    // --- DATA AGGREGATION ---
+    function computeCallerStats() {
+       callerStatsMap = {};
+
+       allAssignedLeads.forEach(lead => {
+          const email = (lead.assignedTo || 'Unassigned').toLowerCase().trim();
+          if (!email || email === 'unassigned') return;
+
+          if (!callerStatsMap[email]) {
+             callerStatsMap[email] = {
+                email: email,
+                name: lead.assignedName || email.split('@')[0],
+                totalAssigned: 0,
+                callsMade: 0,
+                greenCount: 0,
+                yellowCount: 0,
+                redCount: 0,
+                pendingCount: 0,
+                leads: [],
+                lastActivity: null
+             };
+          }
+
+          const caller = callerStatsMap[email];
+          caller.totalAssigned++;
+          caller.leads.push(lead);
+
+          const status = lead.status || 'Assigned';
+          if (status === 'Green') {
+             caller.greenCount++;
+             caller.callsMade++;
+          } else if (status === 'Yellow') {
+             caller.yellowCount++;
+             caller.callsMade++;
+          } else if (status === 'Red') {
+             caller.redCount++;
+             caller.callsMade++;
+          } else {
+             caller.pendingCount++;
+             if (lead.callClickCount && lead.callClickCount > 0) {
+                caller.callsMade++;
+             }
+          }
+
+          // Check latest activity timestamp
+          const ts = lead.lastStatusUpdate || lead.lastCallTime || lead.assignedAt;
+          if (ts) {
+             const timeMillis = ts.toMillis ? ts.toMillis() : new Date(ts).getTime();
+             if (!caller.lastActivity || timeMillis > caller.lastActivity) {
+                caller.lastActivity = timeMillis;
+             }
+          }
+       });
+
+       // Compute efficiency percentages
+       Object.values(callerStatsMap).forEach(c => {
+          c.completionRate = c.totalAssigned > 0 
+             ? Math.round((c.callsMade / c.totalAssigned) * 100) 
+             : 0;
+          if (c.completionRate > 100) c.completionRate = 100;
+
+          if (c.completionRate >= 75) {
+             c.efficiencyTier = 'high';
+             c.efficiencyLabel = 'High Efficiency';
+             c.tierColor = 'bg-green-900/40 text-green-300 border-green-500/30';
+          } else if (c.completionRate >= 30) {
+             c.efficiencyTier = 'medium';
+             c.efficiencyLabel = 'In Progress';
+             c.tierColor = 'bg-yellow-900/40 text-yellow-300 border-yellow-500/30';
+          } else {
+             c.efficiencyTier = 'low';
+             c.efficiencyLabel = 'Needs Follow-up';
+             c.tierColor = 'bg-red-900/40 text-red-300 border-red-500/30';
+          }
+       });
+
+       // Update caller filter dropdown in leads tab
+       const callerFilterSelect = document.getElementById('leads-caller-filter');
+       if (callerFilterSelect) {
+          const currentVal = callerFilterSelect.value;
+          let opts = '<option value="">All Callers</option>';
+          Object.values(callerStatsMap).forEach(c => {
+             opts += `<option value="${escapeHtml(c.email)}" ${currentVal === c.email ? 'selected' : ''}>${escapeHtml(c.name)} (${c.email})</option>`;
+          });
+          callerFilterSelect.innerHTML = opts;
+       }
+    }
+
+    // --- RENDER KPI CARDS ---
+    function renderKPICards() {
+       const callers = Object.values(callerStatsMap);
+       const totalAssigned = allAssignedLeads.length;
+       
+       let totalCalls = 0;
+       let totalGreen = 0;
+
+       callers.forEach(c => {
+          totalCalls += c.callsMade;
+          totalGreen += c.greenCount;
+       });
+
+       const teamEfficiency = totalAssigned > 0 
+          ? Math.round((totalCalls / totalAssigned) * 100) 
+          : 0;
+       const conversionRate = totalCalls > 0 
+          ? Math.round((totalGreen / totalCalls) * 100) 
+          : 0;
+
+       document.getElementById('metric-total-calls').innerText = totalCalls;
+       document.getElementById('metric-total-assigned').innerText = `/ ${totalAssigned} leads`;
+       document.getElementById('metric-active-callers').innerText = callers.length;
+       document.getElementById('metric-team-efficiency').innerText = `${teamEfficiency}%`;
+       document.getElementById('metric-efficiency-bar').style.width = `${Math.min(teamEfficiency, 100)}%`;
+       document.getElementById('metric-green-count').innerText = totalGreen;
+       document.getElementById('metric-conversion-rate').innerText = `(${conversionRate}% conv)`;
+       document.getElementById('callers-count-badge').innerText = callers.length;
+    }
+
+    // --- RENDER CALLERS DIRECTORY TABLE ---
+    function renderCallersTable() {
+       const tbody = document.getElementById('callers-table-body');
+       if (!tbody) return;
+
+       let callers = Object.values(callerStatsMap);
+
+       // Search filter
+       if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          callers = callers.filter(c => 
+             c.name.toLowerCase().includes(q) || 
+             c.email.toLowerCase().includes(q)
+          );
+       }
+
+       // Efficiency filter
+       if (efficiencyFilter !== 'all') {
+          callers = callers.filter(c => c.efficiencyTier === efficiencyFilter);
+       }
+
+       // Sort by most calls made, then completion rate
+       callers.sort((a, b) => b.callsMade - a.callsMade || b.completionRate - a.completionRate);
+
+       if (callers.length === 0) {
+          tbody.innerHTML = `
+             <tr>
+                <td colspan="8" class="p-8 text-center text-gray-400">
+                   No registered cold callers found matching the selected filter.
+                </td>
+             </tr>
+          `;
+          return;
+       }
+
+       let html = '';
+       let rank = 1;
+
+       callers.forEach(c => {
+          const lastActiveStr = c.lastActivity 
+             ? formatRelativeTime(c.lastActivity) 
+             : 'No calls yet';
+
+          let progressBarColor = 'from-red-500 to-yellow-500';
+          if (c.completionRate >= 75) progressBarColor = 'from-green-500 to-emerald-400';
+          else if (c.completionRate >= 30) progressBarColor = 'from-yellow-500 to-amber-400';
+
+          html += `
+             <tr class="hover:bg-[#2b1b10]/50 transition-colors">
+                <td class="p-3 text-center font-mono text-gray-400">${rank++}</td>
+                <td class="p-3">
+                   <div class="font-bold text-white">${escapeHtml(c.name)}</div>
+                   <div class="text-[11px] text-gray-400 font-mono">${escapeHtml(c.email)}</div>
+                </td>
+                <td class="p-3 text-center font-mono font-bold text-yellow-300">${c.totalAssigned}</td>
+                <td class="p-3 text-center font-mono font-bold text-white">
+                   <span class="text-yellow-400">${c.callsMade}</span> <span class="text-gray-500 text-[10px]">/ ${c.totalAssigned}</span>
+                </td>
+                <td class="p-3 w-44">
+                   <div class="flex justify-between text-[11px] mb-1 font-mono">
+                      <span class="font-bold ${c.completionRate >= 75 ? 'text-green-400' : 'text-yellow-300'}">${c.completionRate}%</span>
+                      <span class="text-gray-400 text-[10px]">${c.totalAssigned - c.callsMade} remaining</span>
+                   </div>
+                   <div class="w-full bg-[#120c08] rounded-full h-2 border border-yellow-500/20 overflow-hidden">
+                      <div class="bg-gradient-to-r ${progressBarColor} h-2 rounded-full transition-all duration-300" style="width: ${c.completionRate}%"></div>
+                   </div>
+                </td>
+                <td class="p-3 text-center">
+                   <div class="inline-flex items-center gap-1.5 font-mono text-[11px]">
+                      <span class="px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-400 border border-emerald-500/30" title="Green (Interested)">🟢 ${c.greenCount}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-yellow-950/60 text-yellow-400 border border-yellow-500/30" title="Yellow (Call Back)">🟡 ${c.yellowCount}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-red-950/60 text-red-400 border border-red-500/30" title="Red (Not Interested)">🔴 ${c.redCount}</span>
+                   </div>
+                </td>
+                <td class="p-3 text-center">
+                   <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${c.tierColor}">
+                      ${c.efficiencyLabel}
+                   </span>
+                   <div class="text-[9px] text-gray-500 mt-1">${lastActiveStr}</div>
+                </td>
+                <td class="p-3 text-center">
+                   <button onclick="openCallerModal('${escapeHtml(c.email)}')" class="px-2.5 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-500/40 rounded text-[11px] font-bold transition flex items-center gap-1 mx-auto">
+                      <i class="fa-solid fa-eye text-[9px]"></i> View Leads
+                   </button>
+                </td>
+             </tr>
+          `;
+       });
+
+       tbody.innerHTML = html;
+    }
+
+    // --- RENDER ALL LEADS LOG TABLE ---
+    function renderLeadsLogTable() {
+       const tbody = document.getElementById('leads-table-body');
+       if (!tbody) return;
+
+       let leads = [...allAssignedLeads];
+
+       // Caller filter
+       if (leadsLogCallerFilter) {
+          leads = leads.filter(l => (l.assignedTo || '').toLowerCase() === leadsLogCallerFilter.toLowerCase());
+       }
+
+       // Status filter
+       if (leadsLogStatusFilter) {
+          leads = leads.filter(l => (l.status || 'Assigned') === leadsLogStatusFilter);
+       }
+
+       // Search filter
+       if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          leads = leads.filter(l => 
+             (l.name && l.name.toLowerCase().includes(q)) ||
+             (l.phone && l.phone.toLowerCase().includes(q)) ||
+             (l.assignedTo && l.assignedTo.toLowerCase().includes(q)) ||
+             (l.assignedName && l.assignedName.toLowerCase().includes(q))
+          );
+       }
+
+       const countInfo = document.getElementById('leads-log-count-info');
+       if (countInfo) {
+          countInfo.innerText = `Showing ${leads.length} of ${allAssignedLeads.length} leads in outreach:`;
+       }
+
+       if (leads.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-gray-400">No leads found matching current criteria.</td></tr>`;
+          return;
+       }
+
+       let html = '';
+       let idx = 1;
+
+       leads.forEach(l => {
+          const name = l.name || l.business_name || 'Unnamed Business';
+          const category = l.category || 'General';
+          const phone = l.phone || '-';
+          const email = l.email || '-';
+          const caller = l.assignedName || l.assignedTo || 'Unknown';
+          const status = l.status || 'Assigned';
+
+          let statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-gray-800 text-gray-300 border border-gray-600">Pending (Call)</span>`;
+          if (status === 'Green') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-green-950/70 text-green-300 border border-green-500 font-bold">🟢 Interested</span>`;
+          if (status === 'Yellow') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-yellow-950/70 text-yellow-300 border border-yellow-500 font-bold">🟡 Call Back</span>`;
+          if (status === 'Red') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-red-950/70 text-red-300 border border-red-500 font-bold">🔴 Not Interested</span>`;
+
+          const ts = l.lastStatusUpdate || l.lastCallTime || l.assignedAt;
+          const timeStr = ts ? formatRelativeTime(ts.toMillis ? ts.toMillis() : new Date(ts).getTime()) : '-';
+
+          html += `
+             <tr class="hover:bg-[#2b1b10]/40 transition-colors">
+                <td class="p-3 text-center text-gray-500 font-mono">${idx++}</td>
+                <td class="p-3 font-semibold text-white max-w-[180px] truncate" title="${escapeHtml(name)}">${escapeHtml(name)}</td>
+                <td class="p-3 text-yellow-200/80 text-[11px]">${escapeHtml(category)}</td>
+                <td class="p-3 font-mono text-[11px]">
+                   <div class="text-yellow-400">${escapeHtml(phone)}</div>
+                   <div class="text-gray-400 text-[10px]">${escapeHtml(email)}</div>
+                </td>
+                <td class="p-3">
+                   <div class="text-yellow-300 font-bold text-xs">${escapeHtml(caller)}</div>
+                   <div class="text-gray-500 text-[10px] font-mono">${escapeHtml(l.assignedTo || '')}</div>
+                </td>
+                <td class="p-3 text-center">${statusBadge}</td>
+                <td class="p-3 text-right font-mono text-gray-400 text-[11px]">${timeStr}</td>
+             </tr>
+          `;
+       });
+
+       tbody.innerHTML = html;
+    }
+
+    // --- RENDER LIVE ACTIVITY FEED ---
+    function renderActivityFeed() {
+       const container = document.getElementById('activity-feed-container');
+       if (!container) return;
+
+       // Filter leads with activity and sort descending
+       const activeLeads = allAssignedLeads.filter(l => l.lastStatusUpdate || l.lastCallTime || l.assignedAt);
+       
+       activeLeads.sort((a, b) => {
+          const tA = (a.lastStatusUpdate || a.lastCallTime || a.assignedAt);
+          const tB = (b.lastStatusUpdate || b.lastCallTime || b.assignedAt);
+          const mA = tA ? (tA.toMillis ? tA.toMillis() : new Date(tA).getTime()) : 0;
+          const mB = tB ? (tB.toMillis ? tB.toMillis() : new Date(tB).getTime()) : 0;
+          return mB - mA;
+       });
+
+       if (activeLeads.length === 0) {
+          container.innerHTML = `<div class="text-center p-8 text-gray-400">No recorded activity events yet.</div>`;
+          return;
+       }
+
+       let html = '';
+       activeLeads.slice(0, 30).forEach(l => {
+          const ts = l.lastStatusUpdate || l.lastCallTime || l.assignedAt;
+          const timeAgo = ts ? formatRelativeTime(ts.toMillis ? ts.toMillis() : new Date(ts).getTime()) : 'recently';
+          const callerName = l.assignedName || l.assignedTo || 'Agent';
+          const leadName = l.name || l.business_name || 'Prospect';
+          const status = l.status || 'Assigned';
+
+          let icon = '<i class="fa-solid fa-phone text-blue-400"></i>';
+          let actionText = `placed a call to <strong class="text-white">${escapeHtml(leadName)}</strong>`;
+          
+          if (status === 'Green') {
+             icon = '<i class="fa-solid fa-circle-check text-green-400"></i>';
+             actionText = `marked <strong class="text-white">${escapeHtml(leadName)}</strong> as <span class="text-green-400 font-bold">🟢 Interested</span>`;
+          } else if (status === 'Yellow') {
+             icon = '<i class="fa-solid fa-phone-arrow-up-right text-yellow-400"></i>';
+             actionText = `scheduled follow-up for <strong class="text-white">${escapeHtml(leadName)}</strong> as <span class="text-yellow-400 font-bold">🟡 Call Back</span>`;
+          } else if (status === 'Red') {
+             icon = '<i class="fa-solid fa-circle-xmark text-red-400"></i>';
+             actionText = `marked <strong class="text-white">${escapeHtml(leadName)}</strong> as <span class="text-red-400 font-bold">🔴 Not Interested</span>`;
+          }
+
+          html += `
+             <div class="p-3 bg-[#18110b] rounded-lg border border-yellow-500/10 flex items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-3">
+                   <div class="w-7 h-7 rounded-full bg-[#2b1b10] flex items-center justify-center border border-yellow-500/20 shrink-0">
+                      ${icon}
+                   </div>
+                   <div>
+                      <span class="font-bold text-yellow-400">${escapeHtml(callerName)}</span> ${actionText}
+                      <span class="text-gray-500 font-mono text-[10px] ml-1">(${escapeHtml(l.phone || 'No phone')})</span>
+                   </div>
+                </div>
+                <span class="text-gray-500 font-mono text-[10px] shrink-0">${timeAgo}</span>
+             </div>
+          `;
+       });
+
+       container.innerHTML = html;
+    }
+
+    // --- CALLER PROFILE MODAL ---
+    function openCallerModal(email) {
+       selectedModalCallerEmail = email;
+       const caller = callerStatsMap[email.toLowerCase()];
+       if (!caller) return;
+
+       document.getElementById('modal-caller-name').innerText = caller.name;
+       document.getElementById('modal-caller-email').innerText = caller.email;
+       
+       const badge = document.getElementById('modal-caller-badge');
+       badge.className = `px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${caller.tierColor}`;
+       badge.innerText = caller.efficiencyLabel;
+
+       document.getElementById('modal-stat-assigned').innerText = caller.totalAssigned;
+       document.getElementById('modal-stat-completed').innerText = caller.callsMade;
+       document.getElementById('modal-stat-rate').innerText = `${caller.completionRate}%`;
+       document.getElementById('modal-stat-green').innerText = caller.greenCount;
+
+       const tbody = document.getElementById('modal-leads-body');
+       let html = '';
+       let idx = 1;
+
+       caller.leads.forEach(l => {
+          const name = l.name || l.business_name || 'Unnamed Business';
+          const category = l.category || 'General';
+          const phone = l.phone || '-';
+          const status = l.status || 'Assigned';
+
+          let statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-gray-800 text-gray-300 border border-gray-600">Pending (Call)</span>`;
+          if (status === 'Green') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-green-950/70 text-green-300 border border-green-500 font-bold">🟢 Interested</span>`;
+          if (status === 'Yellow') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-yellow-950/70 text-yellow-300 border border-yellow-500 font-bold">🟡 Call Back</span>`;
+          if (status === 'Red') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-red-950/70 text-red-300 border border-red-500 font-bold">🔴 Not Interested</span>`;
+
+          const ts = l.lastStatusUpdate || l.lastCallTime || l.assignedAt;
+          const timeStr = ts ? formatRelativeTime(ts.toMillis ? ts.toMillis() : new Date(ts).getTime()) : '-';
+
+          html += `
+             <tr class="hover:bg-[#2b1b10]/40 transition-colors">
+                <td class="p-2.5 text-center text-gray-500 font-mono">${idx++}</td>
+                <td class="p-2.5 font-semibold text-white max-w-[160px] truncate" title="${escapeHtml(name)}">${escapeHtml(name)}</td>
+                <td class="p-2.5 text-yellow-200/80 text-[11px]">${escapeHtml(category)}</td>
+                <td class="p-2.5 font-mono text-yellow-400 text-[11px]">
+                   <a href="tel:${escapeHtml(phone)}" class="hover:underline">${escapeHtml(phone)}</a>
+                </td>
+                <td class="p-2.5 text-center">${statusBadge}</td>
+                <td class="p-2.5 text-right font-mono text-gray-400 text-[11px]">${timeStr}</td>
+             </tr>
+          `;
+       });
+
+       tbody.innerHTML = html;
+       document.getElementById('caller-details-modal').classList.remove('hidden');
+       document.getElementById('caller-details-modal').classList.add('flex');
+    }
+
+    function closeCallerModal() {
+       selectedModalCallerEmail = null;
+       document.getElementById('caller-details-modal').classList.remove('flex');
+       document.getElementById('caller-details-modal').classList.add('hidden');
+    }
+
+    // --- VIEW SWITCHER ---
+    function switchManagerView(view) {
+       currentManagerView = view;
+       const views = ['callers', 'leads', 'activity'];
+       views.forEach(v => {
+          const tabBtn = document.getElementById('tab-' + v);
+          const viewContainer = document.getElementById('view-' + v);
+          if (v === view) {
+             tabBtn.classList.add('bg-yellow-500', 'text-[#120c08]');
+             tabBtn.classList.remove('text-yellow-300');
+             viewContainer.classList.remove('hidden');
+          } else {
+             tabBtn.classList.remove('bg-yellow-500', 'text-[#120c08]');
+             tabBtn.classList.add('text-yellow-300');
+             viewContainer.classList.add('hidden');
+          }
+       });
+    }
+
+    // --- FILTER HANDLERS ---
+    function handleManagerSearch(val) {
+       searchQuery = val.trim();
+       renderCallersTable();
+       renderLeadsLogTable();
+    }
+
+    function handleEfficiencyFilter(val) {
+       efficiencyFilter = val;
+       renderCallersTable();
+    }
+
+    function handleLeadsCallerFilter(val) {
+       leadsLogCallerFilter = val;
+       renderLeadsLogTable();
+    }
+
+    function handleLeadsStatusFilter(val) {
+       leadsLogStatusFilter = val;
+       renderLeadsLogTable();
+    }
+
+    // --- EXPORT PERFORMANCE CSV REPORT ---
+    function exportManagerReport() {
+       const callers = Object.values(callerStatsMap);
+       if (callers.length === 0) {
+          alert("No cold caller data available to export.");
+          return;
+       }
+
+       let csv = "Rank,Caller Name,Caller Email,Assigned Leads,Calls Made,Completion %,Interested (Green),Call Back (Yellow),Not Interested (Red),Pending,Efficiency Tier\n";
+       
+       callers.sort((a, b) => b.callsMade - a.callsMade);
+       callers.forEach((c, idx) => {
+          csv += `"${idx + 1}","${c.name.replace(/"/g, '""')}","${c.email}","${c.totalAssigned}","${c.callsMade}","${c.completionRate}%","${c.greenCount}","${c.yellowCount}","${c.redCount}","${c.pendingCount}","${c.efficiencyLabel}"\n`;
+       });
+
+       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+       const url = URL.createObjectURL(blob);
+       const a = document.createElement("a");
+       a.href = url;
+       a.download = `PREARN_Outreach_Manager_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+       document.body.appendChild(a);
+       a.click();
+       document.body.removeChild(a);
+    }
+
+    // --- HELPER UTILITIES ---
+    function escapeHtml(str) {
+       if (str === null || str === undefined) return '';
+       return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+    }
+
+    function formatRelativeTime(millis) {
+       if (!millis) return '';
+       const diffSec = Math.floor((Date.now() - millis) / 1000);
+       if (diffSec < 60) return `${diffSec}s ago`;
+       const diffMin = Math.floor(diffSec / 60);
+       if (diffMin < 60) return `${diffMin}m ago`;
+       const diffHr = Math.floor(diffMin / 60);
+       if (diffHr < 24) return `${diffHr}h ago`;
+       const diffDays = Math.floor(diffHr / 24);
+       return `${diffDays}d ago`;
+    }
+  </script>
+</body>
+</html>
