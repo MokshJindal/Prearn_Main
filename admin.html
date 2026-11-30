@@ -522,7 +522,9 @@
     // --- AUTHENTICATION ---
     auth.onAuthStateChanged(user => {
        if (user) {
-          if (ALLOWED_ADMINS.includes(user.email)) {
+          const userEmail = (user.email || "").toLowerCase();
+          const isAllowed = ALLOWED_ADMINS.map(e => e.toLowerCase()).includes(userEmail);
+          if (isAllowed) {
              document.getElementById('auth-gate').classList.add('hidden');
              document.getElementById('admin-dashboard').classList.remove('hidden');
              document.getElementById('admin-email').innerText = user.email;
@@ -537,6 +539,10 @@
        } else {
           document.getElementById('auth-gate').classList.remove('hidden');
           document.getElementById('admin-dashboard').classList.add('hidden');
+          // Purge sensitive in-memory collections on signout
+          allLeadsRaw = [];
+          filteredLeads = [];
+          currentRenderedDocs = [];
        }
     });
 
@@ -1312,6 +1318,10 @@
           applyFilters();
        }, err => {
           console.error("Firestore onSnapshot error:", err);
+          if (err.code === 'permission-denied') {
+             alert("Database Permission Denied: Your account does not have administrator privileges in Firestore.");
+             auth.signOut();
+          }
        });
     }
 
