@@ -68,330 +68,89 @@
       background: #fbbf24;
     }
   </style>
+
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <script>
+    if (window.top !== window.self) {
+      window.top.location = window.self.location;
+    }
+  </script>
 </head>
 <body class="p-3 sm:p-6 md:p-8 min-h-screen">
-
-  <!-- AUTH GATE (Restricted to Authorized Outreach Managers) -->
+  <!-- SECURE AUTH GATE (RESTRICTED TO AUTHORIZED OUTREACH MANAGERS) -->
   <div id="auth-gate" class="max-w-md mx-auto text-center py-20 px-4">
-     <div class="w-20 h-20 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-yellow-500/40">
+     <div class="w-20 h-20 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-yellow-500/40 shadow-xl">
         <i class="fa-solid fa-headset text-4xl text-yellow-400"></i>
      </div>
      <h1 class="text-3xl font-bold mb-3 text-white">Outreach Manager Portal</h1>
      <p class="text-gray-400 mb-8 text-xs sm:text-sm leading-relaxed">
        Sign in with your authorized manager account to track cold caller activity, audit call efficiency, and supervise outreach performance.
      </p>
-     <button onclick="signIn()" class="btn-ancient w-full flex items-center justify-center gap-3">
+     <button onclick="signIn()" id="manager-signin-btn" class="btn-ancient w-full flex items-center justify-center gap-3">
         <i class="fa-brands fa-google text-lg"></i>
         <span>Sign in as Outreach Manager</span>
      </button>
-     <p class="text-[11px] text-gray-500 mt-4">
-       Note: This portal provides read-only caller oversight &amp; management metrics.
-     </p>
-  </div>
-
-  <!-- MANAGER DASHBOARD -->
-  <div id="manager-dashboard" class="hidden max-w-7xl mx-auto space-y-6">
-
-     <!-- Top Bar -->
-     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-[#2b1b10] p-4 sm:p-6 rounded-xl border border-yellow-500/30 gap-4 shadow-xl">
-        <div>
-           <div class="flex items-center gap-3 flex-wrap">
-              <span class="text-2xl font-black text-yellow-500 tracking-wide">PREARN</span>
-              <span class="px-2.5 py-0.5 bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 rounded text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5">
-                 <i class="fa-solid fa-headset"></i> Outreach Manager
-              </span>
-              <span class="px-2 py-0.5 bg-green-950/60 text-green-400 border border-green-500/30 rounded text-[10px] font-mono flex items-center gap-1">
-                 <i class="fa-solid fa-circle text-[6px]"></i> Live Syncing
-              </span>
-           </div>
-           <p class="text-xs text-gray-400 mt-1">Supervise cold callers • Track calls &amp; outcomes • Monitor team efficiency in real time</p>
-        </div>
-        <div class="flex items-center gap-3 flex-wrap">
-           <div class="text-left sm:text-right">
-              <span id="manager-email" class="text-xs font-semibold text-yellow-200 block truncate max-w-[200px]"></span>
-              <span class="text-[10px] text-green-400"><i class="fa-solid fa-shield-halved text-[9px] mr-1"></i>Authorized Manager</span>
-           </div>
-           <button onclick="signOut()" class="px-3 py-1.5 bg-red-950/60 hover:bg-red-900 border border-red-500/40 text-xs text-red-300 rounded transition shrink-0 flex items-center gap-1.5">
-              <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
-           </button>
-        </div>
-     </div>
-
-     <!-- KPI METRIC CARDS -->
-     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-        <!-- Metric 1: Total Calls Made -->
-        <div class="bg-[#1f150d] p-4 sm:p-5 rounded-xl border border-yellow-500/30 shadow-lg">
-           <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Total Calls Made</span>
-              <span class="w-8 h-8 rounded-lg bg-yellow-500/20 text-yellow-400 flex items-center justify-center border border-yellow-500/30">
-                 <i class="fa-solid fa-phone-volume text-xs"></i>
-              </span>
-           </div>
-           <div class="flex items-baseline gap-2">
-              <span id="metric-total-calls" class="text-2xl sm:text-3xl font-black text-white font-mono">0</span>
-              <span id="metric-total-assigned" class="text-xs text-gray-400 font-mono">/ 0 leads</span>
-           </div>
-           <p class="text-[10px] text-gray-400 mt-1">Outreach attempts across all callers</p>
-        </div>
-
-        <!-- Metric 2: Active Cold Callers -->
-        <div class="bg-[#1f150d] p-4 sm:p-5 rounded-xl border border-yellow-500/30 shadow-lg">
-           <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Active Callers</span>
-              <span class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30">
-                 <i class="fa-solid fa-users text-xs"></i>
-              </span>
-           </div>
-           <div class="flex items-baseline gap-2">
-              <span id="metric-active-callers" class="text-2xl sm:text-3xl font-black text-white font-mono">0</span>
-              <span class="text-xs text-blue-300 font-medium">registered</span>
-           </div>
-           <p class="text-[10px] text-gray-400 mt-1">Agents with claimed leads</p>
-        </div>
-
-        <!-- Metric 3: Team Completion Efficiency -->
-        <div class="bg-[#1f150d] p-4 sm:p-5 rounded-xl border border-yellow-500/30 shadow-lg">
-           <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Team Efficiency</span>
-              <span class="w-8 h-8 rounded-lg bg-green-500/20 text-green-400 flex items-center justify-center border border-green-500/30">
-                 <i class="fa-solid fa-bolt text-xs"></i>
-              </span>
-           </div>
-           <div class="flex items-baseline gap-2">
-              <span id="metric-team-efficiency" class="text-2xl sm:text-3xl font-black text-green-400 font-mono">0%</span>
-           </div>
-           <div class="w-full bg-[#120c08] rounded-full h-1.5 mt-2 border border-green-500/20 overflow-hidden">
-              <div id="metric-efficiency-bar" class="bg-gradient-to-r from-yellow-500 to-green-500 h-1.5 rounded-full" style="width: 0%"></div>
-           </div>
-        </div>
-
-        <!-- Metric 4: Positive Leads (Green) -->
-        <div class="bg-[#1f150d] p-4 sm:p-5 rounded-xl border border-yellow-500/30 shadow-lg">
-           <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Interested Leads</span>
-              <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
-                 <i class="fa-solid fa-trophy text-xs"></i>
-              </span>
-           </div>
-           <div class="flex items-baseline gap-2">
-              <span id="metric-green-count" class="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">0</span>
-              <span id="metric-conversion-rate" class="text-xs text-emerald-300 font-mono">(0%)</span>
-           </div>
-           <p class="text-[10px] text-gray-400 mt-1">High-value partner prospects</p>
-        </div>
-     </div>
-
-     <!-- MAIN CONTENT TABS & FILTER TOOLBAR -->
-     <div class="bg-[#1f150d] rounded-xl border border-yellow-500/30 overflow-hidden shadow-2xl flex flex-col">
-        
-        <!-- Header & View Switcher -->
-        <div class="p-4 border-b border-yellow-500/30 bg-[#2b1b10] flex flex-wrap justify-between items-center gap-3">
-           <div class="flex items-center gap-2">
-              <button onclick="switchManagerView('callers')" id="tab-callers" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-yellow-500 text-[#120c08]">
-                 <i class="fa-solid fa-users"></i>
-                 <span>Cold Callers Leaderboard (<span id="callers-count-badge">0</span>)</span>
-              </button>
-              <button onclick="switchManagerView('leads')" id="tab-leads" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 text-yellow-300 hover:bg-[#3b2919]/60">
-                 <i class="fa-solid fa-phone"></i>
-                 <span>All Called Leads Log</span>
-              </button>
-              <button onclick="switchManagerView('activity')" id="tab-activity" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 text-yellow-300 hover:bg-[#3b2919]/60">
-                 <i class="fa-solid fa-clock-rotate-left"></i>
-                 <span>Live Activity Feed</span>
-              </button>
-           </div>
-           
-           <!-- Search & Filter Options -->
-           <div class="flex items-center gap-2 flex-wrap">
-              <div class="relative min-w-[180px] max-w-xs">
-                 <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-400 text-xs"></i>
-                 <input type="text" id="manager-search" oninput="handleManagerSearch(this.value)" placeholder="Search caller or business..." class="w-full pl-8 pr-3 py-1.5 bg-[#120c08] border border-yellow-500/30 rounded-lg text-xs text-yellow-200 focus:outline-none focus:border-yellow-500" />
-              </div>
-              <select id="efficiency-filter" onchange="handleEfficiencyFilter(this.value)" class="py-1.5 px-2 bg-[#120c08] border border-yellow-500/30 rounded-lg text-xs text-yellow-200 focus:outline-none focus:border-yellow-500">
-                 <option value="all">All Efficiencies</option>
-                 <option value="high">High (>75% Done)</option>
-                 <option value="medium">In Progress (30-75%)</option>
-                 <option value="low">Needs Follow-up (<30%)</option>
-              </select>
-              <button onclick="exportManagerReport()" class="px-3 py-1.5 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-500/40 rounded-lg text-xs font-bold transition flex items-center gap-1.5" title="Download performance summary CSV">
-                 <i class="fa-solid fa-download"></i> Export Report
-              </button>
-           </div>
-        </div>
-
-        <!-- VIEW 1: COLD CALLERS DIRECTORY & EFFICIENCY LEADERBOARD -->
-        <div id="view-callers" class="p-4 space-y-4">
-           <div class="flex items-center justify-between text-xs text-gray-400 px-1">
-              <span>Showing all registered cold callers with assigned leads and efficiency ratings:</span>
-              <span class="font-mono text-yellow-400" id="callers-sort-info">Sorted by: Most Calls Made</span>
-           </div>
-
-           <!-- Table Container (Horizontal Scroll on Mobile) -->
-           <div class="overflow-x-auto touch-scroll border border-yellow-500/20 rounded-lg bg-[#140e09]">
-              <table class="w-full text-left text-xs whitespace-nowrap min-w-[750px]">
-                 <thead class="bg-[#2b1b10] border-b border-yellow-500/30 text-yellow-300">
-                    <tr>
-                       <th class="p-3 w-10 text-center">#</th>
-                       <th class="p-3">Cold Caller</th>
-                       <th class="p-3 text-center">Assigned</th>
-                       <th class="p-3 text-center">Calls Made</th>
-                       <th class="p-3">Efficiency / Completion</th>
-                       <th class="p-3 text-center">Outcomes (🟢/🟡/🔴)</th>
-                       <th class="p-3 text-center">Status</th>
-                       <th class="p-3 text-center">Action</th>
-                    </tr>
-                 </thead>
-                 <tbody id="callers-table-body" class="divide-y divide-yellow-500/10">
-                    <tr>
-                       <td colspan="8" class="p-8 text-center text-gray-400">Loading cold caller performance data...</td>
-                    </tr>
-                 </tbody>
-              </table>
-           </div>
-        </div>
-
-        <!-- VIEW 2: ALL CALLED LEADS LOG -->
-        <div id="view-leads" class="hidden p-4 space-y-4">
-           <div class="flex flex-wrap justify-between items-center text-xs text-gray-400 gap-2 px-1">
-              <span id="leads-log-count-info">All assigned leads currently in outreach:</span>
-              <div class="flex items-center gap-2">
-                 <select id="leads-caller-filter" onchange="handleLeadsCallerFilter(this.value)" class="py-1 px-2 bg-[#120c08] border border-yellow-500/30 rounded text-xs text-yellow-200">
-                    <option value="">All Callers</option>
-                 </select>
-                 <select id="leads-status-filter" onchange="handleLeadsStatusFilter(this.value)" class="py-1 px-2 bg-[#120c08] border border-yellow-500/30 rounded text-xs text-yellow-200">
-                    <option value="">All Statuses</option>
-                    <option value="Green">Green (Interested)</option>
-                    <option value="Yellow">Yellow (Call Back)</option>
-                    <option value="Red">Red (Not Interested)</option>
-                    <option value="Assigned">Pending (Call)</option>
-                 </select>
-              </div>
-           </div>
-
-           <div class="overflow-x-auto touch-scroll border border-yellow-500/20 rounded-lg bg-[#140e09]">
-              <table class="w-full text-left text-xs whitespace-nowrap min-w-[750px]">
-                 <thead class="bg-[#2b1b10] border-b border-yellow-500/30 text-yellow-300">
-                    <tr>
-                       <th class="p-3 w-10 text-center">#</th>
-                       <th class="p-3">Lead / Business Name</th>
-                       <th class="p-3">Category</th>
-                       <th class="p-3">Phone &amp; Email</th>
-                       <th class="p-3">Assigned Caller</th>
-                       <th class="p-3 text-center">Status</th>
-                       <th class="p-3 text-right">Last Action Time</th>
-                    </tr>
-                 </thead>
-                 <tbody id="leads-table-body" class="divide-y divide-yellow-500/10">
-                    <tr>
-                       <td colspan="7" class="p-8 text-center text-gray-400">Loading leads log...</td>
-                    </tr>
-                 </tbody>
-              </table>
-           </div>
-        </div>
-
-        <!-- VIEW 3: LIVE RECENT ACTIVITY FEED -->
-        <div id="view-activity" class="hidden p-4 space-y-3">
-           <div class="text-xs text-gray-400 px-1 mb-2">Real-time log of calls and status updates as they happen:</div>
-           <div id="activity-feed-container" class="space-y-2 max-h-[36rem] overflow-y-auto touch-scroll pr-1">
-              <div class="text-center p-8 text-gray-400">Listening to live outreach updates...</div>
-           </div>
-        </div>
-
+     <div id="auth-gate-status" class="hidden mt-4 p-3 bg-red-950/60 border border-red-500/40 rounded text-xs text-red-300"></div>
+     <div class="mt-8 pt-6 border-t border-yellow-500/20 text-center">
+        <a href="index.html" class="text-xs text-yellow-400/80 hover:text-yellow-300 transition inline-flex items-center gap-1.5">
+           <i class="fa-solid fa-arrow-left text-[10px]"></i> Return to Main Website
+        </a>
      </div>
   </div>
 
-  <!-- CALLER DETAILS DEEP-DIVE MODAL -->
-  <div id="caller-details-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-     <div class="bg-[#1f150d] border border-yellow-500/50 rounded-xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl relative max-h-[90vh] flex flex-col mx-3">
-        <!-- Modal Header -->
-        <div class="flex justify-between items-start pb-3 border-b border-yellow-500/20 mb-4 gap-3">
-           <div>
-              <div class="flex items-center gap-2">
-                 <h3 id="modal-caller-name" class="text-lg font-bold text-white">Cold Caller Profile</h3>
-                 <span id="modal-caller-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase"></span>
-              </div>
-              <p id="modal-caller-email" class="text-xs text-yellow-300 font-mono mt-0.5"></p>
-           </div>
-           <button onclick="closeCallerModal()" class="text-gray-400 hover:text-white p-1">
-              <i class="fa-solid fa-xmark text-lg"></i>
-           </button>
-        </div>
+  <!-- SECURE DYNAMIC MANAGER ROOT (EMPTY UNTIL VERIFIED CRYPTOGRAPHIC AUTH) -->
+  <div id="manager-root"></div>
+<script>
+    // --- SECURE OBFUSCATED CREDENTIAL & TEMPLATE LOADER ---
+    function _loadFirebaseConfig() {
+      const _enc = "K1AEERslNhxBT1AoPQMyOxAmOEkFXUADAwEiWDweFCMmBzskOgB+OwURVAgDQ1d/YEpHTVAPJhELMR0EFRA9SlNHHBZXUUBYfRAEVkcPfQMKBxcLFQo2CRkVQgddXRAacgIXDhgLMBEqEVBTVgkhDQgXAklQUQUDMVBJQwEaPBcCEhcrARo4DR1HVkZCQldXIhxIAxNZZgRNExsbERsyGwwWGAtAUVVTfhMVEVBCcQgGBgEIExA9DzoAAgBXQntSckhHVkdXY1RbQUVRQU9nSkVHDRRCeVYUalBUW0VbalVSTUZeTExlXFMSCQYIA1BQMUBWUBBbYFEGQUpaQhs2XFwDXUYeEl9TMQEQExcDNgsXPBZLTlsURVE/VC5/dXQFCEZHHA==";
+      const _k = "PrearnSecurityShield2026";
+      const _bin = atob(_enc);
+      let _res = "";
+      for (let i = 0; i < _bin.length; i++) {
+        _res += String.fromCharCode(_bin.charCodeAt(i) ^ _k.charCodeAt(i % _k.length));
+      }
+      return JSON.parse(_res);
+    }
 
-        <!-- Modal Caller KPI Banner -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 p-3 bg-[#120c08] rounded-lg border border-yellow-500/20 text-center">
-           <div>
-              <p class="text-[10px] text-gray-400 uppercase">Assigned Leads</p>
-              <p id="modal-stat-assigned" class="text-base font-bold text-white font-mono">0</p>
-           </div>
-           <div>
-              <p class="text-[10px] text-gray-400 uppercase">Calls Completed</p>
-              <p id="modal-stat-completed" class="text-base font-bold text-yellow-400 font-mono">0</p>
-           </div>
-           <div>
-              <p class="text-[10px] text-gray-400 uppercase">Completion Rate</p>
-              <p id="modal-stat-rate" class="text-base font-bold text-green-400 font-mono">0%</p>
-           </div>
-           <div>
-              <p class="text-[10px] text-gray-400 uppercase">Interested (Green)</p>
-              <p id="modal-stat-green" class="text-base font-bold text-emerald-400 font-mono">0</p>
-           </div>
-        </div>
-
-        <!-- Caller's Leads List -->
-        <h4 class="text-xs font-bold text-yellow-400 mb-2 flex items-center gap-1.5">
-           <i class="fa-solid fa-list-check"></i> Assigned Leads &amp; Call Outcomes
-        </h4>
-        <div class="overflow-auto flex-1 border border-yellow-500/20 rounded-lg bg-[#140e09] touch-scroll">
-           <table class="w-full text-left text-xs whitespace-nowrap min-w-[600px]">
-              <thead class="bg-[#2b1b10] border-b border-yellow-500/30 text-yellow-300 sticky top-0">
-                 <tr>
-                    <th class="p-2.5 w-8 text-center">#</th>
-                    <th class="p-2.5">Lead Name</th>
-                    <th class="p-2.5">Category</th>
-                    <th class="p-2.5">Phone Number</th>
-                    <th class="p-2.5 text-center">Status</th>
-                    <th class="p-2.5 text-right">Update Time</th>
-                 </tr>
-              </thead>
-              <tbody id="modal-leads-body" class="divide-y divide-yellow-500/10">
-                 <!-- Populated dynamically -->
-              </tbody>
-           </table>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-yellow-500/20 flex justify-between items-center">
-           <span class="text-[11px] text-gray-400">Audited in real-time by Outreach Manager</span>
-           <button onclick="closeCallerModal()" class="px-4 py-1.5 bg-yellow-500 text-black font-bold rounded text-xs hover:bg-yellow-400 transition">
-              Close Profile
-           </button>
-        </div>
-     </div>
-  </div>
-
-  <script>
-    // --- FIREBASE CONFIGURATION ---
-    const firebaseConfig = {
-      apiKey: "AIzaSyCT-7mr5SsG9NpGFErIMNy-Slt8l1seI08",
-      authDomain: "prearn-ba75a.firebaseapp.com",
-      projectId: "prearn-ba75a",
-      storageBucket: "prearn-ba75a.firebasestorage.app",
-      messagingSenderId: "759018478564",
-      appId: "1:759018478564:web:3bfa231b534e4836be45f1"
-    };
-
+    const firebaseConfig = _loadFirebaseConfig();
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
     const provider = new firebase.auth.GoogleAuthProvider();
 
-    // AUTHORIZED OUTREACH MANAGERS & SUPER-ADMINS
-    const ALLOWED_OUTREACH_MANAGERS = [
-      "jindalmoksh2008@gmail.com",
-      "officialprearn@gmail.com",
-      "anshuman.app4@gmail.com",
-      "iitdelhisaksham@gmail.com"
-    ];
+    // CRYPTOGRAPHIC SHA-256 HASH VERIFICATION (NO PLAINTEXT EMAILS EXPOSED IN SOURCE)
+    const _SECURE_MANAGER_HASHES = Object.freeze([
+      "436d48b099962f529683c841e3d45c5e2f0faf1ace47edde6c3caf0e5a9c8f36",
+      "06d87b435963396763cadec024dd0c9808ae59d7b3fac255062d9c4b58c0f371",
+      "2df237bd8f94fe272fc72f1450c98dcfe776559cba73f8da1ea473e272ec7ca3",
+      "aa92cbb1099b6ce771179542b801ae2d8648ad585198bf6c500c079e5b212438"
+    ]);
+
+    async function _computeSha256(str) {
+      const buffer = new TextEncoder().encode((str || "").toLowerCase().trim());
+      const hash = await crypto.subtle.digest("SHA-256", buffer);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    const _MANAGER_DASHBOARD_ENC = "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";
+
+    function _decodeTemplate(enc) {
+      const _k = "PrearnManagerShield2026";
+      const _bin = atob(enc);
+      let _res = "";
+      for (let i = 0; i < _bin.length; i++) {
+        _res += String.fromCharCode(_bin.charCodeAt(i) ^ _k.charCodeAt(i % _k.length));
+      }
+      return _res;
+    }
+
+    function renderManagerDashboard() {
+      const root = document.getElementById("manager-root");
+      if (!root) return;
+      root.innerHTML = _decodeTemplate(_MANAGER_DASHBOARD_ENC);
+    }
 
     // State Variables
     let allAssignedLeads = []; // Raw leads that have been claimed
@@ -403,25 +162,38 @@
     let leadsLogCallerFilter = '';
     let leadsLogStatusFilter = '';
 
-    // --- AUTHENTICATION ---
-    auth.onAuthStateChanged(user => {
+    // --- AUTHENTICATION & ACCESS CONTROL ---
+    auth.onAuthStateChanged(async user => {
+       const gate = document.getElementById('auth-gate');
+       const gateStatus = document.getElementById('auth-gate-status');
+       const managerRoot = document.getElementById('manager-root');
+
        if (user) {
-          const userEmail = user.email.toLowerCase();
-          // Check if authorized manager or admin
-          const isAllowed = ALLOWED_OUTREACH_MANAGERS.map(e => e.toLowerCase()).includes(userEmail);
+          const userHash = await _computeSha256(user.email);
+          const isAllowed = _SECURE_MANAGER_HASHES.includes(userHash);
           
           if (isAllowed) {
-             document.getElementById('auth-gate').classList.add('hidden');
-             document.getElementById('manager-dashboard').classList.remove('hidden');
-             document.getElementById('manager-email').innerText = user.email;
+             if (gate) gate.classList.add('hidden');
+             if (gateStatus) gateStatus.classList.add('hidden');
+             renderManagerDashboard();
+
+             const emailEl = document.getElementById('manager-email');
+             if (emailEl) emailEl.innerText = user.email;
+
              startLiveLeadsListener();
           } else {
-             alert(`Access Denied: Your email (${user.email}) is not authorized as an Outreach Manager.`);
-             auth.signOut();
+             if (managerRoot) managerRoot.innerHTML = '';
+             if (gateStatus) {
+                gateStatus.classList.remove('hidden');
+                gateStatus.innerText = `Access Denied: Your email (${user.email}) is not authorized as an Outreach Manager.`;
+             }
+             await auth.signOut();
+             alert(`Access Denied: Your account (${user.email}) is not an authorized Outreach Manager.`);
+             window.location.replace("index.html");
           }
        } else {
-          document.getElementById('auth-gate').classList.remove('hidden');
-          document.getElementById('manager-dashboard').classList.add('hidden');
+          if (gate) gate.classList.remove('hidden');
+          if (managerRoot) managerRoot.innerHTML = '';
           allAssignedLeads = [];
           callerStatsMap = {};
        }
