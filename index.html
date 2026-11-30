@@ -99,9 +99,34 @@
         pointer-events: none;
       }
 
-      .parchment-card:hover {
-        transform: translate(-4px, -4px);
-        box-shadow: 16px 16px 0px rgba(0, 0, 0, 0.4);
+      @media (hover: hover) {
+        .parchment-card:hover {
+          transform: translate(-4px, -4px);
+          box-shadow: 16px 16px 0px rgba(0, 0, 0, 0.4);
+        }
+      }
+
+      /* Touch-friendly scrolling & responsive helpers */
+      .touch-scroll {
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+        overscroll-behavior: contain;
+      }
+
+      /* Custom scrollbars */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1a120c;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #b8860b;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #fbbf24;
       }
 
       .ancient-logo {
@@ -287,50 +312,97 @@
 
     <!-- NAVBAR -->
     <nav
-      class="fixed top-0 w-full z-50 py-6 px-10 border-b border-yellow-500/20 bg-[#1c140c]/80 backdrop-blur-md"
+      class="fixed top-0 w-full z-50 py-4 px-4 sm:px-6 md:px-10 border-b border-yellow-500/20 bg-[#1c140c]/90 backdrop-blur-md"
     >
       <div class="max-w-7xl mx-auto flex justify-between items-center">
-        <div class="flex items-center space-x-4">
-          <span class="ancient-logo">प्र</span>
+        <a href="#" class="flex items-center space-x-3 sm:space-x-4">
+          <span class="ancient-logo text-2xl sm:text-3xl">प्र</span>
           <span
-            class="text-3xl font-black tracking-widest"
+            class="text-2xl sm:text-3xl font-black tracking-widest"
             style="color:#f9e0a6"
           >
             EARN
           </span>
-        </div>
-        <div class="hidden md:flex items-center space-x-12">
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <div class="hidden md:flex items-center space-x-8 lg:space-x-12">
           <a
             href="#about"
-            class="text-xs font-black uppercase tracking-[0.2em] transition-colors"
+            class="text-xs font-black uppercase tracking-[0.2em] transition-colors hover:text-yellow-400"
             style="color:#fde68a"
           >
             Philosophy
           </a>
           <a
+            href="#available-projects"
+            class="text-xs font-black uppercase tracking-[0.2em] transition-colors hover:text-yellow-400"
+            style="color:#fde68a"
+          >
+            Projects
+          </a>
+          <a
             href="#contests"
-            class="text-xs font-black uppercase tracking-[0.2em] transition-colors"
+            class="text-xs font-black uppercase tracking-[0.2em] transition-colors hover:text-yellow-400"
             style="color:#fde68a"
           >
             Battles
           </a>
           <div
-            class="btn-ancient shadow-lg flex items-center gap-2 opacity-60 cursor-not-allowed"
+            class="btn-ancient shadow-lg flex items-center gap-2 opacity-60 cursor-not-allowed text-xs py-2 px-4"
             style="background: linear-gradient(135deg, #4b341e, #26170d); color: #fde68a; box-shadow: none; border: 1px solid #fbbf24;"
           >
             <i class="fa-solid fa-lock"></i>
             Coming Soon
           </div>
         </div>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button
+          id="mobile-menu-btn"
+          onclick="toggleMobileMenu()"
+          class="md:hidden p-2 text-yellow-400 hover:text-yellow-300 focus:outline-none rounded border border-yellow-500/30"
+          aria-label="Toggle Navigation"
+        >
+          <i id="mobile-menu-icon" class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div
+        id="mobile-nav-dropdown"
+        class="hidden md:hidden pt-4 pb-2 border-t border-yellow-500/20 mt-3 space-y-2 text-left"
+      >
+        <a
+          href="#about"
+          onclick="toggleMobileMenu()"
+          class="block py-2.5 px-3 rounded text-xs font-bold uppercase tracking-wider text-yellow-200 hover:bg-yellow-500/10"
+        >
+          <i class="fa-solid fa-book-open mr-2 text-yellow-500"></i> Philosophy
+        </a>
+        <a
+          href="#available-projects"
+          onclick="toggleMobileMenu()"
+          class="block py-2.5 px-3 rounded text-xs font-bold uppercase tracking-wider text-yellow-200 hover:bg-yellow-500/10"
+        >
+          <i class="fa-solid fa-briefcase mr-2 text-yellow-500"></i> Available Projects
+        </a>
+        <a
+          href="#contests"
+          onclick="toggleMobileMenu()"
+          class="block py-2.5 px-3 rounded text-xs font-bold uppercase tracking-wider text-yellow-200 hover:bg-yellow-500/10"
+        >
+          <i class="fa-solid fa-fire mr-2 text-yellow-500"></i> Battles Arena
+        </a>
       </div>
     </nav>
 
     <!-- HERO -->
-    <section class="pt-48 pb-32 px-10 relative">
+    <section class="pt-36 sm:pt-44 md:pt-48 pb-20 sm:pb-28 md:pb-32 px-4 sm:px-6 md:px-10 relative overflow-hidden">
       <div class="max-w-7xl mx-auto text-center">
         <div
           data-aos="fade-down"
-          class="inline-flex items-center gap-3 px-6 py-2 border-2 mb-12 text-xs font-black uppercase tracking-[0.3em] bg-[#1f160c]/70"
+          class="inline-flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-2 border-2 mb-8 sm:mb-12 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] bg-[#1f160c]/70"
           style="border-color:#fbbf24;color:#fed7aa"
         >
           <i class="fa-solid fa-scroll"></i>
@@ -340,28 +412,28 @@
         <h1
           data-aos="fade-up"
           data-aos-delay="100"
-          class="text-7xl md:text-9xl font-black leading-none mb-6"
+          class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black leading-none mb-6 break-words"
           style="color:#fef3c7"
         >
           LEARN TO
-          <span class="text-ancient-gold italic">EARN</span>
+          <span class="text-ancient-gold italic block sm:inline">EARN</span>
         </h1>
 
         <div
           data-aos="fade-up"
           data-aos-delay="150"
-          class="flex items-center justify-center gap-3 mb-10 text-sm font-semibold tracking-[0.2em] uppercase"
+          class="flex items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-10 text-xs sm:text-sm font-semibold tracking-[0.15em] sm:tracking-[0.2em] uppercase text-center px-2"
           style="color:#fcd34d"
         >
-          <span class="h-px w-10" style="background:#f59e0b"></span>
+          <span class="h-px w-6 sm:w-10 shrink-0" style="background:#f59e0b"></span>
           <span>From Classroom to Combat Field of Skills</span>
-          <span class="h-px w-10" style="background:#f59e0b"></span>
+          <span class="h-px w-6 sm:w-10 shrink-0" style="background:#f59e0b"></span>
         </div>
 
         <p
           data-aos="fade-up"
           data-aos-delay="200"
-          class="text-xl max-w-2xl mx-auto mb-12 font-bold leading-relaxed border-l-4 pl-8 italic"
+          class="text-base sm:text-xl max-w-2xl mx-auto mb-10 sm:mb-12 font-bold leading-relaxed border-l-4 pl-4 sm:pl-8 italic text-left sm:text-center"
           style="color:#fde68a;border-color:#fbbf24"
         >
           "Where the fire of intelligence (प्र) meets the arrow of progress.
@@ -371,18 +443,18 @@
         <div
           data-aos="fade-up"
           data-aos-delay="250"
-          class="flex flex-col sm:flex-row justify-center items-center gap-8 mb-10"
+          class="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-8 mb-10 w-full max-w-md sm:max-w-none mx-auto"
         >
           <a
-            href="#contests"
-            class="btn-ancient text-xl px-12 py-6 rounded-none flex items-center gap-3"
+            href="#available-projects"
+            class="btn-ancient text-base sm:text-xl px-8 sm:px-12 py-4 sm:py-6 rounded-none flex items-center justify-center gap-3 w-full sm:w-auto"
           >
             <i class="fa-solid fa-fire"></i>
             Join the Battle
           </a>
           <a
             href="#about"
-            class="px-12 py-6 text-sm font-black uppercase tracking-widest flex items-center gap-3 transition-all"
+            class="px-8 sm:px-12 py-4 sm:py-6 text-xs sm:text-sm font-black uppercase tracking-widest flex items-center justify-center gap-3 transition-all w-full sm:w-auto text-center"
             style="border:3px solid #fbbf24;color:#fde68a"
           >
             <i class="fa-solid fa-book-open"></i>
@@ -393,18 +465,18 @@
         <div
           data-aos="fade-up"
           data-aos-delay="300"
-          class="flex items-center justify-center gap-6 text-xs uppercase tracking-[0.2em]"
+          class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-[11px] sm:text-xs uppercase tracking-[0.15em] sm:tracking-[0.2em]"
           style="color:#fde68a"
         >
-          <span class="inline-flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 sm:gap-2">
             <i class="fa-solid fa-trophy" style="color:#facc15"></i>
             Cash Rewards
           </span>
-          <span class="inline-flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 sm:gap-2">
             <i class="fa-solid fa-user-tie" style="color:#fbbf24"></i>
             Founder Eyes on You
           </span>
-          <span class="inline-flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 sm:gap-2">
             <i class="fa-solid fa-scroll" style="color:#f97316"></i>
             Proof-of-Work Portfolio
           </span>
@@ -420,66 +492,66 @@
     </section>
 
     <!-- ABOUT -->
-    <section id="about" class="py-24 px-10">
+    <section id="about" class="py-16 sm:py-24 px-4 sm:px-6 md:px-10">
       <div
-        class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-start"
+        class="max-w-7xl mx-auto grid md:grid-cols-2 gap-8 sm:gap-16 items-start"
       >
-        <div data-aos="fade-right" class="parchment-card p-10">
+        <div data-aos="fade-right" class="parchment-card p-6 sm:p-10">
           <span class="corner-glyph top-left">प्र</span>
           <span class="corner-glyph bottom-right">
             <i class="fa-solid fa-scroll"></i>
           </span>
           <h2
-            class="text-4xl font-black mb-6 flex items-center gap-3"
+            class="text-3xl sm:text-4xl font-black mb-6 flex items-center gap-3"
             style="color:#fef3c7"
           >
             <i class="fa-solid fa-book-open" style="color:#fbbf24"></i>
             What is PREARN?
           </h2>
           <div class="divider"></div>
-          <p class="text-lg leading-relaxed mb-4" style="color:#fde68a">
+          <p class="text-base sm:text-lg leading-relaxed mb-4" style="color:#fde68a">
             PREARN is not just another hackathon or internship portal. It is a
             proving ground where your skills are tested against real-world
             challenges and judged by companies, founders, and experts.
           </p>
-          <p class="text-lg leading-relaxed" style="color:#fde68a">
+          <p class="text-base sm:text-lg leading-relaxed" style="color:#fde68a">
             Every contest is a story. Every submission is a chapter. You don’t
             just earn money—you earn proof of work, recognition, and future
             opportunities.
           </p>
         </div>
 
-        <div data-aos="fade-left" class="space-y-8">
-          <div class="parchment-card p-8">
+        <div data-aos="fade-left" class="space-y-6 sm:space-y-8">
+          <div class="parchment-card p-6 sm:p-8">
             <span class="corner-glyph top-left">
               <i class="fa-solid fa-user-graduate"></i>
             </span>
             <h3
-              class="text-2xl font-bold mb-3 flex items-center gap-2"
+              class="text-xl sm:text-2xl font-bold mb-3 flex items-center gap-2"
               style="color:#fef3c7"
             >
               <i class="fa-solid fa-chalkboard-user" style="color:#fbbf24"></i>
               For Students &amp; Learners
             </h3>
-            <p class="leading-relaxed" style="color:#fde68a">
+            <p class="text-sm sm:text-base leading-relaxed" style="color:#fde68a">
               Turn your assignments and side projects into a portfolio that
               pays. Work on curated problems from real companies and get paid
               if you're among the top performers.
             </p>
           </div>
 
-          <div class="parchment-card p-8">
+          <div class="parchment-card p-6 sm:p-8">
             <span class="corner-glyph top-left">
               <i class="fa-solid fa-building-columns"></i>
             </span>
             <h3
-              class="text-2xl font-bold mb-3 flex items-center gap-2"
+              class="text-xl sm:text-2xl font-bold mb-3 flex items-center gap-2"
               style="color:#fef3c7"
             >
               <i class="fa-solid fa-city" style="color:#fbbf24"></i>
               For Startups &amp; Companies
             </h3>
-            <p class="leading-relaxed" style="color:#fde68a">
+            <p class="text-sm sm:text-base leading-relaxed" style="color:#fde68a">
               Post your real problems as structured battles. Get tens or
               hundreds of solution approaches, UI mocks, automations, campaigns,
               or code from motivated learners.
@@ -490,15 +562,15 @@
     </section>
 
     <!-- AVAILABLE PROJECTS -->
-    <section id="available-projects" class="py-24 px-10 relative">
+    <section id="available-projects" class="py-16 sm:py-24 px-4 sm:px-6 md:px-10 relative">
       <div class="max-w-7xl mx-auto">
-        <div class="text-center mb-16">
+        <div class="text-center mb-12 sm:mb-16">
           <h2
-            class="text-5xl font-black mb-4 flex items-center justify-center gap-4"
+            class="text-3xl sm:text-4xl md:text-5xl font-black mb-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
             style="color:#fef3c7"
           >
             <span
-              class="inline-flex h-12 w-12 items-center justify-center rounded-full border-2"
+              class="inline-flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2"
               style="background:#1f160c;border-color:#fbbf24"
             >
               <i class="fa-solid fa-briefcase" style="color:#f59e0b"></i>
@@ -506,7 +578,7 @@
             Available Project
           </h2>
           <div class="divider"></div>
-          <p class="text-lg max-w-2xl mx-auto" style="color:#fde68a">
+          <p class="text-base sm:text-lg max-w-2xl mx-auto" style="color:#fde68a">
             Current live bounties and challenges ready for you to conquer.
           </p>
         </div>
@@ -516,58 +588,58 @@
           <div id="business-outreach" class="parchment-card p-0 flex flex-col w-full text-left transition-all duration-300">
             <button
               onclick="toggleBusinessOutreach()"
-              class="w-full flex items-center justify-between p-6 sm:p-8 hover:bg-white/5 transition-colors"
+              class="w-full flex items-center justify-between p-4 sm:p-6 md:p-8 hover:bg-white/5 transition-colors gap-3"
             >
-              <div class="flex items-center gap-4">
-                <span class="h-12 w-12 rounded-full flex items-center justify-center border" style="background:#3b2919;border-color:#fbbf24">
+              <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <span class="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-full flex items-center justify-center border" style="background:#3b2919;border-color:#fbbf24">
                   <i class="fa-solid fa-handshake" style="color:#facc15"></i>
                 </span>
-                <div class="text-left">
-                  <p class="text-xs uppercase tracking-[0.25em]" style="color:#facc15">Active Task</p>
-                  <h3 class="text-2xl font-bold" style="color:#fef3c7">Business Outreach</h3>
+                <div class="text-left min-w-0">
+                  <p class="text-[10px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.25em]" style="color:#facc15">Active Task</p>
+                  <h3 class="text-lg sm:text-2xl font-bold truncate" style="color:#fef3c7">Business Outreach</h3>
                 </div>
               </div>
-              <i id="business-outreach-icon" class="fa-solid fa-chevron-down text-2xl transition-transform" style="color:#fbbf24"></i>
+              <i id="business-outreach-icon" class="fa-solid fa-chevron-down text-xl sm:text-2xl transition-transform shrink-0" style="color:#fbbf24"></i>
             </button>
 
             <!-- Expanded Content -->
-            <div id="business-outreach-content" class="hidden border-t border-yellow-500/20 p-6 sm:p-8">
+            <div id="business-outreach-content" class="hidden border-t border-yellow-500/20 p-4 sm:p-6 md:p-8">
               
               <!-- Public Preview Area -->
-              <div class="grid md:grid-cols-2 gap-10 items-start mb-8">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10 items-start mb-8">
                 <div>
-                  <h4 class="text-xl font-bold mb-3" style="color:#fef3c7">Task Preview</h4>
-                  <p class="text-base leading-relaxed mb-4" style="color:#fde68a">
+                  <h4 class="text-lg sm:text-xl font-bold mb-3" style="color:#fef3c7">Task Preview</h4>
+                  <p class="text-sm sm:text-base leading-relaxed mb-4" style="color:#fde68a">
                     This project involves reaching out to potential partners and businesses. You will need to identify key contacts, prepare a compelling pitch based on our guidelines, and initiate communication to build valuable relationships.
                   </p>
                   
-                  <div class="mt-4 mb-6 p-4 flex flex-col gap-1 border-l-2" style="border-color:#fbbf24; background:rgba(251,191,36,0.05)">
-                    <p class="text-xs uppercase tracking-[0.25em]" style="color:#facc15">Prasāda (Reward)</p>
-                    <p class="text-lg font-bold" style="color:#fef3c7">50% of the Profit</p>
+                  <div class="mt-4 mb-6 p-3 sm:p-4 flex flex-col gap-1 border-l-2" style="border-color:#fbbf24; background:rgba(251,191,36,0.05)">
+                    <p class="text-[10px] sm:text-xs uppercase tracking-[0.25em]" style="color:#facc15">Prasāda (Reward)</p>
+                    <p class="text-base sm:text-lg font-bold" style="color:#fef3c7">50% of the Profit</p>
                   </div>
 
                   <div class="mb-6 p-4 rounded bg-[#3b2919]/50 border border-yellow-500/30">
-                    <h5 class="text-sm font-bold mb-2" style="color:#facc15"><i class="fa-solid fa-file-pdf mr-2"></i>Resources Provided (Post-Login)</h5>
-                    <ul class="list-disc list-inside text-sm space-y-1" style="color:#fde68a">
+                    <h5 class="text-xs sm:text-sm font-bold mb-2" style="color:#facc15"><i class="fa-solid fa-file-pdf mr-2"></i>Resources Provided (Post-Login)</h5>
+                    <ul class="list-disc list-inside text-xs sm:text-sm space-y-1.5" style="color:#fde68a">
                       <li><strong>Outreach Strategy PDF:</strong> A detailed guide on who to target and how.</li>
-                      <li><strong>Email Templates PDF:</strong> High-converting templates you can use for initial contact.</li>
-                      <li><strong>Target Database:</strong> A Google Sheet containing initial leads and tracker.</li>
+                      <li><strong>Employee Handbook PDF:</strong> Professional playbook &amp; communication best practices.</li>
+                      <li><strong>Target Database:</strong> Realtime verified leads assigned directly to you.</li>
                       <li><strong>Submission Form:</strong> Google form to submit your progress and proof of work.</li>
                     </ul>
                   </div>
                 </div>
                 
-                <div class="space-y-4">
-                  <div class="text-sm font-semibold flex items-center justify-between" style="color:#fde68a">
-                    <div>
-                      <i class="fa-solid fa-video" style="color:#fbbf24;margin-right:0.5rem"></i>
-                      Briefing Video
+                <div class="space-y-3 sm:space-y-4">
+                  <div class="text-xs sm:text-sm font-semibold flex items-center justify-between" style="color:#fde68a">
+                    <div class="flex items-center gap-2">
+                      <i class="fa-solid fa-video" style="color:#fbbf24"></i>
+                      <span>Briefing Video</span>
                     </div>
-                    <a id="outreach-video-link" href="https://youtu.be/gTu3alArInM" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
+                    <a id="outreach-video-link" href="https://youtu.be/gTu3alArInM" target="_blank" rel="noopener noreferrer" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
                       <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
                     </a>
                   </div>
-                  <div class="relative w-full aspect-video border-2" style="border-color:#fbbf24;background:#000">
+                  <div class="relative w-full aspect-video border-2 rounded overflow-hidden" style="border-color:#fbbf24;background:#000">
                     <iframe
                       id="outreach-video-frame"
                       class="w-full h-full"
@@ -582,75 +654,106 @@
               </div>
 
               <!-- Auth Gate Banner -->
-              <div id="auth-gate-banner" class="text-center py-10 border border-yellow-500/50 rounded-lg bg-[#2b1b10] shadow-inner mb-6">
-                <i class="fa-solid fa-lock text-4xl mb-4" style="color:#f97316"></i>
-                <h4 class="text-xl font-bold mb-2" style="color:#fef3c7">Login Required</h4>
-                <p class="text-sm mb-6 max-w-md mx-auto" style="color:#fde68a">Sign in with your Google account to access the submission form, strategy PDFs, and the target database.</p>
-                <button onclick="signInWithGoogle()" class="btn-ancient flex items-center gap-3 mx-auto">
+              <div id="auth-gate-banner" class="text-center py-8 sm:py-10 px-4 border border-yellow-500/50 rounded-lg bg-[#2b1b10] shadow-inner mb-6">
+                <i class="fa-solid fa-lock text-3xl sm:text-4xl mb-3 sm:mb-4" style="color:#f97316"></i>
+                <h4 class="text-lg sm:text-xl font-bold mb-2" style="color:#fef3c7">Login Required</h4>
+                <p class="text-xs sm:text-sm mb-6 max-w-md mx-auto" style="color:#fde68a">Sign in with your Google account to access your assigned leads, strategy PDFs, and the submission form.</p>
+                <button onclick="signInWithGoogle()" class="btn-ancient flex items-center gap-3 mx-auto text-xs sm:text-sm">
                   <i class="fa-brands fa-google"></i>
                   Sign in with Google
                 </button>
               </div>
 
               <!-- Private Content (Hidden until login) -->
-              <div id="private-content" class="hidden space-y-10">
-                <div class="p-4 bg-green-900/30 border border-green-500/50 rounded flex items-center justify-between">
-                  <span class="text-green-400 font-bold"><i class="fa-solid fa-check-circle mr-2"></i>Authenticated: <span id="user-email-display" class="font-normal text-green-300"></span></span>
-                  <button onclick="signOutGoogle()" class="text-sm text-gray-400 hover:text-white underline">Sign Out</button>
+              <div id="private-content" class="hidden space-y-6">
+                <!-- User Authenticated Bar -->
+                <div class="p-3 sm:p-4 bg-green-900/30 border border-green-500/50 rounded-lg flex flex-wrap items-center justify-between gap-3">
+                  <span class="text-green-400 font-bold text-xs sm:text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <span>Authenticated: <span id="user-email-display" class="font-normal text-green-300 break-all"></span></span>
+                  </span>
+                  <button onclick="signOutGoogle()" class="text-xs sm:text-sm text-gray-400 hover:text-white underline">Sign Out</button>
                 </div>
-                
-                <div class="grid md:grid-cols-2 gap-8">
-                  <!-- PDFs -->
-                  <div class="space-y-6">
-                    <div>
-                      <div class="text-sm font-semibold mb-2 flex justify-between items-center" style="color:#fde68a">
-                        <div><i class="fa-solid fa-file-pdf" style="color:#fbbf24;margin-right:0.5rem"></i>Strategic Proposal</div>
-                        <a id="outreach-strategy-link" href="https://drive.google.com/file/d/1jhnejmo9vpYr69vAkQjol0D5eZ3FAdLb/view" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
+
+                <!-- Navigation Tabs for Outreach Workspace (Solves mobile iframe trapping & provides instant access) -->
+                <div class="flex border-b border-yellow-500/30 overflow-x-auto touch-scroll gap-1 pb-1">
+                   <button onclick="switchOutreachTab('leads')" id="tab-btn-leads" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg transition flex items-center gap-2 whitespace-nowrap bg-yellow-500 text-[#120c08]">
+                      <i class="fa-solid fa-address-book"></i>
+                      <span>Target Database (<span id="tab-leads-count">0</span>)</span>
+                   </button>
+                   <button onclick="switchOutreachTab('resources')" id="tab-btn-resources" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg transition flex items-center gap-2 whitespace-nowrap text-yellow-300 hover:bg-[#3b2919]/60">
+                      <i class="fa-solid fa-file-pdf"></i>
+                      <span>Strategy &amp; Handbook</span>
+                   </button>
+                   <button onclick="switchOutreachTab('form')" id="tab-btn-form" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg transition flex items-center gap-2 whitespace-nowrap text-yellow-300 hover:bg-[#3b2919]/60">
+                      <i class="fa-solid fa-clipboard-check"></i>
+                      <span>Submission Form</span>
+                   </button>
+                   <button onclick="switchOutreachTab('all')" id="tab-btn-all" class="hidden lg:flex px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg transition items-center gap-2 whitespace-nowrap text-yellow-300 hover:bg-[#3b2919]/60 ml-auto">
+                      <i class="fa-solid fa-table-cells-large"></i>
+                      <span>Split View (All)</span>
+                   </button>
+                </div>
+
+                <!-- TAB PANEL 1: TARGET DATABASE & CONTACTS -->
+                <div id="panel-leads" class="space-y-4">
+                  <div class="flex flex-wrap justify-between items-center gap-2">
+                     <div class="text-xs sm:text-sm font-semibold flex items-center gap-2" style="color:#fde68a">
+                        <i class="fa-solid fa-table text-yellow-400"></i>
+                        <span>Live Target Database (Your Outreach Contacts)</span>
+                     </div>
+                  </div>
+                  <div id="leads-container" class="border-2 rounded min-h-[16rem] bg-[#1f150d] relative flex flex-col overflow-hidden" style="border-color:#fbbf24;">
+                    <div class="text-center p-6 m-auto">
+                       <p class="text-sm" style="color:#fde68a">Loading database connection...</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB PANEL 2: STRATEGY & EMPLOYEE HANDBOOK -->
+                <div id="panel-resources" class="hidden space-y-6">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Strategic Proposal -->
+                    <div class="space-y-2">
+                      <div class="text-xs sm:text-sm font-semibold flex justify-between items-center" style="color:#fde68a">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-file-pdf text-red-400"></i>Strategic Proposal</div>
+                        <a id="outreach-strategy-link" href="https://drive.google.com/file/d/1jhnejmo9vpYr69vAkQjol0D5eZ3FAdLb/view" target="_blank" rel="noopener noreferrer" class="text-xs hover:underline flex items-center gap-1 text-yellow-400 font-semibold">
                           <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
                         </a>
                       </div>
-                      <div class="h-64 border-2 flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
+                      <div class="h-80 sm:h-96 border-2 rounded overflow-hidden flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
                         <iframe id="outreach-strategy-frame" src="https://drive.google.com/file/d/1jhnejmo9vpYr69vAkQjol0D5eZ3FAdLb/preview" class="w-full h-full" title="Strategic Proposal PDF"></iframe>
                       </div>
                     </div>
-                    <div>
-                      <div class="text-sm font-semibold mb-2 flex justify-between items-center" style="color:#fde68a">
-                        <div><i class="fa-solid fa-file-pdf" style="color:#fbbf24;margin-right:0.5rem"></i>Employee Handbook</div>
-                        <a id="outreach-handbook-link" href="https://drive.google.com/file/d/1vG-UqV_DAyz8ZAWr0obx4MmBkH2rVnbW/view" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
+
+                    <!-- Employee Handbook -->
+                    <div class="space-y-2">
+                      <div class="text-xs sm:text-sm font-semibold flex justify-between items-center" style="color:#fde68a">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-file-pdf text-amber-400"></i>Employee Handbook</div>
+                        <a id="outreach-handbook-link" href="https://drive.google.com/file/d/1vG-UqV_DAyz8ZAWr0obx4MmBkH2rVnbW/view" target="_blank" rel="noopener noreferrer" class="text-xs hover:underline flex items-center gap-1 text-yellow-400 font-semibold">
                           <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
                         </a>
                       </div>
-                      <div class="h-64 border-2 flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
+                      <div class="h-80 sm:h-96 border-2 rounded overflow-hidden flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
                         <iframe id="outreach-handbook-frame" src="https://drive.google.com/file/d/1vG-UqV_DAyz8ZAWr0obx4MmBkH2rVnbW/preview" class="w-full h-full" title="Employee Handbook PDF"></iframe>
                       </div>
                     </div>
                   </div>
-                  
-                  <!-- Form and Database -->
-                  <div class="space-y-6">
-                    <div>
-                      <div class="text-sm font-semibold mb-2 flex justify-between items-center" style="color:#fde68a">
-                         <div><i class="fa-solid fa-table" style="color:#fbbf24;margin-right:0.5rem"></i>Target Database (Live)</div>
-                      </div>
-                      <div id="leads-container" class="border-2 min-h-[16rem] bg-[#1f150d] relative flex flex-col" style="border-color:#fbbf24;">
-                        <div class="text-center p-6 m-auto">
-                           <p class="text-sm" style="color:#fde68a">Loading database connection...</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div>
-                      <div class="text-sm font-semibold mb-2 flex justify-between items-center" style="color:#fde68a">
-                        <div><i class="fa-solid fa-clipboard-list" style="color:#fbbf24;margin-right:0.5rem"></i>Submission Form</div>
-                        <a id="outreach-form-link" href="https://docs.google.com/forms/d/e/1FAIpQLScoo8qTHLSG2dS0suU91gxQLhTKGluH0y2kYixtrRoQVbrAPw/viewform" target="_blank" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
-                          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
-                        </a>
-                      </div>
-                      <div class="h-96 border-2 flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
-                        <iframe id="outreach-form-frame" src="https://docs.google.com/forms/d/e/1FAIpQLScoo8qTHLSG2dS0suU91gxQLhTKGluH0y2kYixtrRoQVbrAPw/viewform?embedded=true" class="w-full h-full" title="Submission Form"></iframe>
-                      </div>
-                    </div>
+                </div>
+
+                <!-- TAB PANEL 3: SUBMISSION FORM -->
+                <div id="panel-form" class="hidden space-y-3">
+                  <div class="text-xs sm:text-sm font-semibold flex justify-between items-center" style="color:#fde68a">
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-clipboard-list text-green-400"></i>Submission Form &amp; Proof of Work</div>
+                    <a id="outreach-form-link" href="https://docs.google.com/forms/d/e/1FAIpQLScoo8qTHLSG2dS0suU91gxQLhTKGluH0y2kYixtrRoQVbrAPw/viewform" target="_blank" rel="noopener noreferrer" class="text-xs hover:underline flex items-center gap-1 text-yellow-400 font-semibold">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
+                    </a>
+                  </div>
+                  <div class="h-[520px] sm:h-[650px] border-2 rounded overflow-hidden flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
+                    <iframe id="outreach-form-frame" src="https://docs.google.com/forms/d/e/1FAIpQLScoo8qTHLSG2dS0suU91gxQLhTKGluH0y2kYixtrRoQVbrAPw/viewform?embedded=true" class="w-full h-full" title="Submission Form"></iframe>
                   </div>
                 </div>
+
               </div>
               
             </div>
@@ -660,16 +763,16 @@
     </section>
 
     <!-- DEPARTMENTS ARENA -->
-    <section id="contests" class="py-24 px-10">
+    <section id="contests" class="py-16 sm:py-24 px-4 sm:px-6 md:px-10">
       <div class="max-w-7xl mx-auto">
         <!-- Heading -->
-        <div class="text-center mb-16">
+        <div class="text-center mb-12 sm:mb-16">
           <h2
-            class="text-5xl font-black mb-4 flex items-center justify-center gap-4"
+            class="text-3xl sm:text-4xl md:text-5xl font-black mb-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
             style="color:#fef3c7"
           >
             <span
-              class="inline-flex h-12 w-12 items-center justify-center rounded-full border-2"
+              class="inline-flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2"
               style="background:#1f160c;border-color:#fbbf24"
             >
               <i class="fa-solid fa-fire" style="color:#f59e0b"></i>
@@ -677,15 +780,15 @@
             Departments Arena
           </h2>
           <div class="divider"></div>
-          <p class="text-lg max-w-2xl mx-auto" style="color:#fde68a">
+          <p class="text-base sm:text-lg max-w-2xl mx-auto" style="color:#fde68a">
             Choose your field, enter the arena, and open a focused panel with
             details, video briefing, Google Form, and prasāda (prize) for each
             department.
           </p>
         </div>
 
-        <!-- Fields Grid -->
-        <div class="grid md:grid-cols-4 gap-8 mb-12">
+        <!-- Fields Grid: 1 col on mobile, 2 on tablet, 4 on desktop -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-12">
           <!-- Brainstorming -->
           <div
             class="parchment-card p-6 flex flex-col items-start gap-3 bg-gradient-to-br from-[#4b341e]/90 to-[#26170d]/95 relative pointer-events-none"
@@ -886,7 +989,7 @@
         <!-- Dynamic Arena Details Panel -->
         <div
           id="arena-details"
-          class="parchment-card p-10 mt-4 hidden bg-gradient-to-br from-[#3b2919]/95 to-[#1f150d]/95"
+          class="parchment-card p-4 sm:p-8 md:p-10 mt-4 hidden bg-gradient-to-br from-[#3b2919]/95 to-[#1f150d]/95"
           data-aos="fade-up"
         >
           <span class="corner-glyph top-left">
@@ -896,7 +999,7 @@
             <i class="fa-solid fa-moon"></i>
           </span>
 
-          <div class="grid md:grid-cols-2 gap-10 items-start">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10 items-start">
             <!-- Left: Text + Prize -->
             <div>
               <p
@@ -1106,6 +1209,52 @@
           content.classList.add("hidden");
           icon.style.transform = "rotate(0deg)";
         }
+      }
+
+      function toggleMobileMenu() {
+        const menu = document.getElementById('mobile-nav-dropdown');
+        const icon = document.getElementById('mobile-menu-icon');
+        if (!menu) return;
+        const isHidden = menu.classList.contains('hidden');
+        if (isHidden) {
+          menu.classList.remove('hidden');
+          if (icon) {
+            icon.classList.remove('fa-bars');
+            icon.classList.add('fa-xmark');
+          }
+        } else {
+          menu.classList.add('hidden');
+          if (icon) {
+            icon.classList.remove('fa-xmark');
+            icon.classList.add('fa-bars');
+          }
+        }
+      }
+
+      function switchOutreachTab(tabName) {
+        const tabs = ['leads', 'resources', 'form', 'all'];
+        tabs.forEach(t => {
+          const btn = document.getElementById('tab-btn-' + t);
+          const panel = document.getElementById('panel-' + t);
+          if (btn) {
+            if (t === tabName) {
+              btn.classList.add('bg-yellow-500', 'text-[#120c08]');
+              btn.classList.remove('text-yellow-300');
+            } else {
+              btn.classList.remove('bg-yellow-500', 'text-[#120c08]');
+              btn.classList.add('text-yellow-300');
+            }
+          }
+          if (panel) {
+            if (tabName === 'all') {
+              panel.classList.remove('hidden');
+            } else if (t === tabName) {
+              panel.classList.remove('hidden');
+            } else {
+              panel.classList.add('hidden');
+            }
+          }
+        });
       }
 
       // FIREBASE CONFIGURATION
@@ -1342,13 +1491,28 @@
         });
       }
 
+      let userLeadsViewMode = (typeof window !== 'undefined' && window.innerWidth < 768) ? 'cards' : 'table';
+
+      function setUserLeadsView(mode) {
+        userLeadsViewMode = mode;
+        if (currentLeadsSnapshotDocs) {
+          renderUserLeadsTable(currentLeadsSnapshotDocs);
+        }
+      }
+
       function renderUserLeadsTable(docs) {
         const container = document.getElementById('leads-container');
         if (!container) return;
 
+        // Update tab count badge
+        const tabBadge = document.getElementById('tab-leads-count');
+        if (tabBadge) {
+          tabBadge.textContent = docs ? docs.length : 0;
+        }
+
         if (!docs || docs.length === 0) {
           container.innerHTML = `
-            <div class="text-center p-8 m-auto">
+            <div class="text-center p-6 sm:p-8 m-auto">
               <div class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-3 border border-yellow-500/40">
                  <i class="fa-solid fa-folder-open text-yellow-400 text-lg"></i>
               </div>
@@ -1366,133 +1530,282 @@
           ? userAllowedColumns
           : ['name', 'category', 'phone', 'email'];
 
-        let headerHtml = '<th class="p-3 w-10 text-center">#</th>';
-        activeCols.forEach(col => {
-          headerHtml += `<th class="p-3 capitalize tracking-wider">${escapeHtml(formatColumnLabel(col))}</th>`;
-        });
-        headerHtml += '<th class="p-3 text-center">Status</th>';
-
-        let rowsHtml = '';
         let allCompleted = true;
         let rowNum = 1;
 
-        docs.forEach(doc => {
-          const data = doc.data() || {};
-          if (data.status === 'Assigned') allCompleted = false;
-
-          let selectColor = "bg-[#2b1b10] text-gray-300 border-gray-600";
-          if (data.status === 'Red') selectColor = "bg-red-900/50 text-red-300 border-red-500";
-          if (data.status === 'Yellow') selectColor = "bg-yellow-900/50 text-yellow-300 border-yellow-500";
-          if (data.status === 'Green') selectColor = "bg-green-900/50 text-green-300 border-green-500";
-
-          let cellsHtml = '';
-
-          activeCols.forEach(col => {
-            let val = data[col];
-            if (val === undefined || val === null || val === '') {
-              if (data.customFields && data.customFields[col] !== undefined) {
-                val = data.customFields[col];
-              } else if (col === 'name' && (data.Name || data.business_name || data.businessName)) {
-                val = data.Name || data.business_name || data.businessName;
-              } else if (col === 'phone' && (data.Phone || data.mobile || data.phoneNumber)) {
-                val = data.Phone || data.mobile || data.phoneNumber;
-              } else if (col === 'email' && (data.Email || data.mail || data.emailAddress)) {
-                val = data.Email || data.mail || data.emailAddress;
-              } else if (col === 'category' && (data.Category || data.industry || data.sector)) {
-                val = data.Category || data.industry || data.sector;
-              }
-            }
-
-            const strVal = (val !== undefined && val !== null) ? String(val).trim() : '';
-            const colLower = col.toLowerCase();
-
-            if ((colLower === 'phone' || colLower.includes('phone') || colLower.includes('mobile')) && strVal && strVal !== '-') {
-              cellsHtml += `
-                <td class="p-3">
-                  <div class="flex items-center gap-2">
-                    <a href="tel:${escapeHtml(strVal)}" class="text-yellow-400 hover:underline font-mono" title="Click to call">
-                      <i class="fa-solid fa-phone text-[9px] mr-1"></i>${escapeHtml(strVal)}
-                    </a>
-                    <button onclick="copyToClipboard('${escapeHtml(strVal)}')" class="text-gray-400 hover:text-white" title="Copy phone number">
-                      <i class="fa-regular fa-copy"></i>
-                    </button>
-                  </div>
-                </td>
-              `;
-            } else if ((colLower === 'email' || colLower.includes('email') || colLower.includes('mail')) && strVal && strVal !== '-') {
-              cellsHtml += `
-                <td class="p-3">
-                  <div class="flex items-center gap-2">
-                    <a href="mailto:${escapeHtml(strVal)}" class="text-yellow-300 hover:underline max-w-[140px] truncate inline-block" title="Click to email">
-                      <i class="fa-solid fa-envelope text-[9px] mr-1"></i>${escapeHtml(strVal)}
-                    </a>
-                    <button onclick="copyToClipboard('${escapeHtml(strVal)}')" class="text-gray-400 hover:text-white" title="Copy email address">
-                      <i class="fa-regular fa-copy"></i>
-                    </button>
-                  </div>
-                </td>
-              `;
-            } else if ((strVal.startsWith('http://') || strVal.startsWith('https://') || strVal.startsWith('www.')) && strVal !== '-') {
-              const targetUrl = strVal.startsWith('www.') ? `https://${strVal}` : strVal;
-              cellsHtml += `
-                <td class="p-3">
-                  <a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline inline-flex items-center gap-1 max-w-[140px] truncate" title="${escapeHtml(strVal)}">
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                    <span class="truncate">${escapeHtml(strVal.replace(/^https?:\/\//, ''))}</span>
-                  </a>
-                </td>
-              `;
-            } else if (colLower === 'category' && strVal && strVal !== '-') {
-              cellsHtml += `
-                <td class="p-3">
-                  <span class="text-[10px] text-yellow-500 bg-yellow-900/30 px-2 py-0.5 rounded border border-yellow-500/20 max-w-[140px] truncate inline-block" title="${escapeHtml(strVal)}">
-                    ${escapeHtml(strVal)}
-                  </span>
-                </td>
-              `;
-            } else if (colLower === 'name' && strVal) {
-              cellsHtml += `<td class="p-3 font-semibold text-white max-w-[160px] truncate" title="${escapeHtml(strVal)}">${escapeHtml(strVal)}</td>`;
-            } else {
-              const displayVal = strVal !== '' ? strVal : '-';
-              cellsHtml += `<td class="p-3 text-yellow-200/90 max-w-[150px] truncate" title="${escapeHtml(displayVal)}">${escapeHtml(displayVal)}</td>`;
-            }
-          });
-
-          rowsHtml += `
-            <tr class="border-b border-yellow-500/10 hover:bg-[#3b2919]/50 transition-colors">
-              <td class="p-3 text-gray-500 font-mono text-center">${rowNum++}</td>
-              ${cellsHtml}
-              <td class="p-3 text-center">
-                <select onchange="updateLeadStatus('${doc.id}', this.value)" class="text-xs p-1.5 rounded border focus:outline-none focus:ring-1 focus:ring-yellow-500 ${selectColor}">
-                   <option value="Assigned" ${data.status === 'Assigned' ? 'selected' : ''}>Pending (Call)</option>
-                   <option value="Red" ${data.status === 'Red' ? 'selected' : ''}>Red (Not Interested)</option>
-                   <option value="Yellow" ${data.status === 'Yellow' ? 'selected' : ''}>Yellow (Call Back)</option>
-                   <option value="Green" ${data.status === 'Green' ? 'selected' : ''}>Green (Interested)</option>
-                </select>
-              </td>
-            </tr>
-          `;
-        });
-
-        let fullHtml = `
-          <div class="flex justify-between items-center p-3 bg-[#2b1b10] border-b border-yellow-500/30">
+        // Top Toolbar with View Switcher & Request More Leads Button
+        const toolbarHtml = `
+          <div class="flex flex-wrap justify-between items-center p-3 bg-[#2b1b10] border-b border-yellow-500/30 gap-2 shrink-0">
              <div class="text-xs font-bold text-yellow-400 flex items-center gap-2">
-                <i class="fa-solid fa-list-check"></i>
+                <i class="fa-solid fa-address-book"></i>
                 <span>Your Active Leads (${docs.length})</span>
              </div>
-             <button onclick="requestLeads()" id="request-leads-btn" class="px-2.5 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-500/40 rounded text-[11px] transition font-bold flex items-center gap-1">
-                <i class="fa-solid fa-plus text-[9px]"></i> Get 20 More Leads
-             </button>
-          </div>
-          <div class="overflow-x-auto overflow-y-auto w-full h-full" style="max-height: 24rem;">
-            <table class="w-full text-left text-xs whitespace-nowrap" style="color:#fde68a">
-              <thead class="sticky top-0 bg-[#3b2919] border-b border-yellow-500/30 z-10">
-                <tr>${headerHtml}</tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
+             <div class="flex items-center gap-2">
+                <!-- Mobile / Desktop View Mode Switcher -->
+                <div class="inline-flex rounded border border-yellow-500/40 p-0.5 bg-[#1a120c]">
+                   <button type="button" onclick="setUserLeadsView('cards')" class="px-2.5 py-1 rounded text-[11px] font-bold transition flex items-center gap-1.5 ${userLeadsViewMode === 'cards' ? 'bg-yellow-500 text-[#120c08] shadow' : 'text-yellow-400 hover:text-white'}" title="Card view - optimal for phones & tablets">
+                      <i class="fa-solid fa-id-card"></i> <span>Cards</span>
+                   </button>
+                   <button type="button" onclick="setUserLeadsView('table')" class="px-2.5 py-1 rounded text-[11px] font-bold transition flex items-center gap-1.5 ${userLeadsViewMode === 'table' ? 'bg-yellow-500 text-[#120c08] shadow' : 'text-yellow-400 hover:text-white'}" title="Table view - spreadsheet format">
+                      <i class="fa-solid fa-table-list"></i> <span>Table</span>
+                   </button>
+                </div>
+                <button onclick="requestLeads()" id="request-leads-btn" class="px-2.5 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-500/40 rounded text-[11px] transition font-bold flex items-center gap-1">
+                   <i class="fa-solid fa-plus text-[9px]"></i> <span>+20 Leads</span>
+                </button>
+             </div>
           </div>
         `;
+
+        let contentHtml = '';
+
+        if (userLeadsViewMode === 'cards') {
+          // RESPONSIVE CARDS VIEW - Perfect for mobile & tablet screens
+          let cardsHtml = '';
+          docs.forEach(doc => {
+            const data = doc.data() || {};
+            if (data.status === 'Assigned') allCompleted = false;
+
+            let selectColor = "bg-[#2b1b10] text-gray-300 border-gray-600";
+            if (data.status === 'Red') selectColor = "bg-red-900/50 text-red-300 border-red-500";
+            if (data.status === 'Yellow') selectColor = "bg-yellow-900/50 text-yellow-300 border-yellow-500";
+            if (data.status === 'Green') selectColor = "bg-green-900/50 text-green-300 border-green-500";
+
+            // Extract main values
+            let nameVal = data.name || data.Name || data.business_name || data.businessName || '';
+            let phoneVal = data.phone || data.Phone || data.mobile || data.phoneNumber || '';
+            let emailVal = data.email || data.Email || data.mail || data.emailAddress || '';
+            let categoryVal = data.category || data.Category || data.industry || data.sector || '';
+
+            // Check custom fields
+            if (data.customFields) {
+              if (!nameVal && data.customFields.name) nameVal = data.customFields.name;
+              if (!phoneVal && data.customFields.phone) phoneVal = data.customFields.phone;
+              if (!emailVal && data.customFields.email) emailVal = data.customFields.email;
+              if (!categoryVal && data.customFields.category) categoryVal = data.customFields.category;
+            }
+
+            // Custom columns tags (other allowed columns)
+            let extraTagsHtml = '';
+            activeCols.forEach(col => {
+              const colL = col.toLowerCase();
+              if (['name', 'phone', 'email', 'category'].includes(colL)) return;
+              let val = data[col];
+              if (!val && data.customFields && data.customFields[col]) val = data.customFields[col];
+              if (val) {
+                const str = String(val).trim();
+                if (str.startsWith('http://') || str.startsWith('https://') || str.startsWith('www.')) {
+                  const url = str.startsWith('www.') ? `https://${str}` : str;
+                  extraTagsHtml += `
+                    <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] text-blue-400 hover:underline max-w-[200px] truncate bg-blue-900/20 px-2 py-0.5 rounded border border-blue-500/20">
+                      <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i> ${escapeHtml(str.replace(/^https?:\/\//, ''))}
+                    </a>
+                  `;
+                } else {
+                  extraTagsHtml += `
+                    <span class="inline-flex items-center gap-1 text-[11px] text-gray-300 bg-[#1f150d] px-2 py-0.5 rounded border border-yellow-500/20">
+                      <strong class="text-yellow-400 font-medium">${escapeHtml(formatColumnLabel(col))}:</strong> ${escapeHtml(str)}
+                    </span>
+                  `;
+                }
+              }
+            });
+
+            cardsHtml += `
+              <div class="p-3.5 bg-[#24180e] rounded-lg border border-yellow-500/30 hover:border-yellow-500/50 transition shadow space-y-2.5">
+                <!-- Header: #, Category, Status -->
+                <div class="flex items-start justify-between gap-2">
+                   <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2 mb-1 flex-wrap">
+                         <span class="text-[10px] font-mono text-gray-400 bg-yellow-900/40 px-1.5 py-0.5 rounded border border-yellow-500/20">#${rowNum++}</span>
+                         ${categoryVal ? `<span class="text-[10px] text-yellow-400 bg-yellow-900/30 px-2 py-0.5 rounded border border-yellow-500/20 font-medium">${escapeHtml(categoryVal)}</span>` : ''}
+                      </div>
+                      <h4 class="text-sm sm:text-base font-bold text-white break-words">${escapeHtml(nameVal || 'Lead Contact')}</h4>
+                   </div>
+                   <div class="shrink-0">
+                      <select onchange="updateLeadStatus('${doc.id}', this.value)" class="text-xs p-1.5 rounded border focus:outline-none focus:ring-1 focus:ring-yellow-500 ${selectColor}">
+                         <option value="Assigned" ${data.status === 'Assigned' ? 'selected' : ''}>Pending (Call)</option>
+                         <option value="Red" ${data.status === 'Red' ? 'selected' : ''}>Red (Not Interested)</option>
+                         <option value="Yellow" ${data.status === 'Yellow' ? 'selected' : ''}>Yellow (Call Back)</option>
+                         <option value="Green" ${data.status === 'Green' ? 'selected' : ''}>Green (Interested)</option>
+                      </select>
+                   </div>
+                </div>
+
+                <!-- Contacts: Big Touchable Call & Email Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-yellow-500/10">
+                   ${phoneVal && phoneVal !== '-' ? `
+                      <div class="flex items-center justify-between p-2 rounded bg-[#1a120c] border border-yellow-500/20">
+                         <a href="tel:${escapeHtml(phoneVal)}" class="flex items-center gap-2 text-xs font-mono font-bold text-yellow-400 hover:text-yellow-300 min-w-0 truncate" title="Tap to call directly">
+                            <span class="w-6 h-6 rounded-full bg-green-900/50 text-green-400 border border-green-500/40 flex items-center justify-center shrink-0">
+                               <i class="fa-solid fa-phone text-[10px]"></i>
+                            </span>
+                            <span class="truncate">${escapeHtml(phoneVal)}</span>
+                         </a>
+                         <button onclick="copyToClipboard('${escapeHtml(phoneVal)}')" class="p-1.5 text-gray-400 hover:text-white rounded shrink-0 ml-1" title="Copy phone number">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                         </button>
+                      </div>
+                   ` : `
+                      <div class="flex items-center gap-2 p-2 rounded bg-[#1a120c]/40 text-gray-500 text-xs">
+                         <i class="fa-solid fa-phone-slash text-[10px]"></i> No phone number
+                      </div>
+                   `}
+
+                   ${emailVal && emailVal !== '-' ? `
+                      <div class="flex items-center justify-between p-2 rounded bg-[#1a120c] border border-yellow-500/20">
+                         <a href="mailto:${escapeHtml(emailVal)}" class="flex items-center gap-2 text-xs font-medium text-yellow-300 hover:text-yellow-200 min-w-0 truncate" title="Tap to email">
+                            <span class="w-6 h-6 rounded-full bg-blue-900/50 text-blue-400 border border-blue-500/40 flex items-center justify-center shrink-0">
+                               <i class="fa-solid fa-envelope text-[10px]"></i>
+                            </span>
+                            <span class="truncate">${escapeHtml(emailVal)}</span>
+                         </a>
+                         <button onclick="copyToClipboard('${escapeHtml(emailVal)}')" class="p-1.5 text-gray-400 hover:text-white rounded shrink-0 ml-1" title="Copy email address">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                         </button>
+                      </div>
+                   ` : `
+                      <div class="flex items-center gap-2 p-2 rounded bg-[#1a120c]/40 text-gray-500 text-xs">
+                         <i class="fa-regular fa-envelope text-[10px]"></i> No email address
+                      </div>
+                   `}
+                </div>
+
+                ${extraTagsHtml ? `<div class="flex flex-wrap gap-1.5 pt-1">${extraTagsHtml}</div>` : ''}
+              </div>
+            `;
+          });
+
+          contentHtml = `
+            <div class="space-y-3 p-3 max-h-[30rem] overflow-y-auto touch-scroll">
+              ${cardsHtml}
+            </div>
+          `;
+
+        } else {
+          // SPREADSHEET TABLE VIEW - WITH HORIZONTAL SWIPE HELPER & SMOOTH TOUCH SCROLL
+          let headerHtml = '<th class="p-3 w-10 text-center">#</th>';
+          activeCols.forEach(col => {
+            headerHtml += `<th class="p-3 capitalize tracking-wider">${escapeHtml(formatColumnLabel(col))}</th>`;
+          });
+          headerHtml += '<th class="p-3 text-center">Status</th>';
+
+          let rowsHtml = '';
+          docs.forEach(doc => {
+            const data = doc.data() || {};
+            if (data.status === 'Assigned') allCompleted = false;
+
+            let selectColor = "bg-[#2b1b10] text-gray-300 border-gray-600";
+            if (data.status === 'Red') selectColor = "bg-red-900/50 text-red-300 border-red-500";
+            if (data.status === 'Yellow') selectColor = "bg-yellow-900/50 text-yellow-300 border-yellow-500";
+            if (data.status === 'Green') selectColor = "bg-green-900/50 text-green-300 border-green-500";
+
+            let cellsHtml = '';
+
+            activeCols.forEach(col => {
+              let val = data[col];
+              if (val === undefined || val === null || val === '') {
+                if (data.customFields && data.customFields[col] !== undefined) {
+                  val = data.customFields[col];
+                } else if (col === 'name' && (data.Name || data.business_name || data.businessName)) {
+                  val = data.Name || data.business_name || data.businessName;
+                } else if (col === 'phone' && (data.Phone || data.mobile || data.phoneNumber)) {
+                  val = data.Phone || data.mobile || data.phoneNumber;
+                } else if (col === 'email' && (data.Email || data.mail || data.emailAddress)) {
+                  val = data.Email || data.mail || data.emailAddress;
+                } else if (col === 'category' && (data.Category || data.industry || data.sector)) {
+                  val = data.Category || data.industry || data.sector;
+                }
+              }
+
+              const strVal = (val !== undefined && val !== null) ? String(val).trim() : '';
+              const colLower = col.toLowerCase();
+
+              if ((colLower === 'phone' || colLower.includes('phone') || colLower.includes('mobile')) && strVal && strVal !== '-') {
+                cellsHtml += `
+                  <td class="p-3">
+                    <div class="flex items-center gap-2">
+                      <a href="tel:${escapeHtml(strVal)}" class="text-yellow-400 hover:underline font-mono" title="Click to call">
+                        <i class="fa-solid fa-phone text-[9px] mr-1"></i>${escapeHtml(strVal)}
+                      </a>
+                      <button onclick="copyToClipboard('${escapeHtml(strVal)}')" class="text-gray-400 hover:text-white" title="Copy phone number">
+                        <i class="fa-regular fa-copy"></i>
+                      </button>
+                    </div>
+                  </td>
+                `;
+              } else if ((colLower === 'email' || colLower.includes('email') || colLower.includes('mail')) && strVal && strVal !== '-') {
+                cellsHtml += `
+                  <td class="p-3">
+                    <div class="flex items-center gap-2">
+                      <a href="mailto:${escapeHtml(strVal)}" class="text-yellow-300 hover:underline max-w-[140px] truncate inline-block" title="Click to email">
+                        <i class="fa-solid fa-envelope text-[9px] mr-1"></i>${escapeHtml(strVal)}
+                      </a>
+                      <button onclick="copyToClipboard('${escapeHtml(strVal)}')" class="text-gray-400 hover:text-white" title="Copy email address">
+                        <i class="fa-regular fa-copy"></i>
+                      </button>
+                    </div>
+                  </td>
+                `;
+              } else if ((strVal.startsWith('http://') || strVal.startsWith('https://') || strVal.startsWith('www.')) && strVal !== '-') {
+                const targetUrl = strVal.startsWith('www.') ? `https://${strVal}` : strVal;
+                cellsHtml += `
+                  <td class="p-3">
+                    <a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline inline-flex items-center gap-1 max-w-[140px] truncate" title="${escapeHtml(strVal)}">
+                      <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                      <span class="truncate">${escapeHtml(strVal.replace(/^https?:\/\//, ''))}</span>
+                    </a>
+                  </td>
+                `;
+              } else if (colLower === 'category' && strVal && strVal !== '-') {
+                cellsHtml += `
+                  <td class="p-3">
+                    <span class="text-[10px] text-yellow-500 bg-yellow-900/30 px-2 py-0.5 rounded border border-yellow-500/20 max-w-[140px] truncate inline-block" title="${escapeHtml(strVal)}">
+                      ${escapeHtml(strVal)}
+                    </span>
+                  </td>
+                `;
+              } else if (colLower === 'name' && strVal) {
+                cellsHtml += `<td class="p-3 font-semibold text-white max-w-[160px] truncate" title="${escapeHtml(strVal)}">${escapeHtml(strVal)}</td>`;
+              } else {
+                const displayVal = strVal !== '' ? strVal : '-';
+                cellsHtml += `<td class="p-3 text-yellow-200/90 max-w-[150px] truncate" title="${escapeHtml(displayVal)}">${escapeHtml(displayVal)}</td>`;
+              }
+            });
+
+            rowsHtml += `
+              <tr class="border-b border-yellow-500/10 hover:bg-[#3b2919]/50 transition-colors">
+                <td class="p-3 text-gray-500 font-mono text-center">${rowNum++}</td>
+                ${cellsHtml}
+                <td class="p-3 text-center">
+                  <select onchange="updateLeadStatus('${doc.id}', this.value)" class="text-xs p-1.5 rounded border focus:outline-none focus:ring-1 focus:ring-yellow-500 ${selectColor}">
+                     <option value="Assigned" ${data.status === 'Assigned' ? 'selected' : ''}>Pending (Call)</option>
+                     <option value="Red" ${data.status === 'Red' ? 'selected' : ''}>Red (Not Interested)</option>
+                     <option value="Yellow" ${data.status === 'Yellow' ? 'selected' : ''}>Yellow (Call Back)</option>
+                     <option value="Green" ${data.status === 'Green' ? 'selected' : ''}>Green (Interested)</option>
+                  </select>
+                </td>
+              </tr>
+            `;
+          });
+
+          contentHtml = `
+            <div class="px-3 py-1.5 bg-yellow-950/40 text-[10px] text-yellow-300 border-b border-yellow-500/20 flex items-center justify-between">
+               <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrows-left-right text-yellow-400"></i> Swipe left/right to view all columns</span>
+               <span class="text-gray-400 font-mono">${activeCols.length} columns</span>
+            </div>
+            <div class="overflow-x-auto overflow-y-auto w-full touch-scroll" style="max-height: 28rem;">
+              <table class="w-full text-left text-xs whitespace-nowrap min-w-[650px]" style="color:#fde68a">
+                <thead class="sticky top-0 bg-[#3b2919] border-b border-yellow-500/30 z-10">
+                  <tr>${headerHtml}</tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        let fullHtml = toolbarHtml + contentHtml;
 
         if (allCompleted) {
           fullHtml += `
@@ -1595,7 +1908,7 @@
     
     <!-- PROMOTIONAL POPUP MODAL -->
     <div id="promo-popup" class="fixed inset-0 bg-black/80 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm transition-opacity duration-300 opacity-0">
-       <div class="bg-gradient-to-b from-[#2b1b10] to-[#120c08] border-2 border-yellow-500/50 rounded-2xl max-w-lg w-full p-8 shadow-2xl relative transform transition-transform duration-300 scale-95" id="promo-popup-content">
+       <div class="bg-gradient-to-b from-[#2b1b10] to-[#120c08] border-2 border-yellow-500/50 rounded-2xl max-w-lg w-full p-5 sm:p-8 shadow-2xl relative transform transition-transform duration-300 scale-95 mx-4 max-h-[90vh] overflow-y-auto" id="promo-popup-content">
           <button onclick="closePromoPopup()" class="absolute top-4 right-4 text-gray-400 hover:text-white transition">
              <i class="fa-solid fa-xmark text-2xl"></i>
           </button>
