@@ -1,0 +1,103 @@
+/* Prearnothon — background/shader.js (classic script; shares global scope, load order set in js/loader.js) */
+'use strict';
+
+/* ---------- A.6 liquid-wave shader (palette: Black-Gold → Black-Amber) ---------- */
+function createBackgroundShader() {
+  const vertexShader = `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `;
+
+  const fragmentShader = `
+    varying vec2 vUv;
+    uniform float uTime;
+    uniform vec2 uResolution;
+    uniform vec2 uMouse;
+    uniform float uScroll;
+
+    void main() {
+      vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution.xy) / uResolution.y;
+      float aspect = uResolution.x / uResolution.y;
+
+      float time = uTime * 0.08;
+      float scroll = uScroll;
+
+      float angle1 = 0.6;
+      float angle2 = -0.7;
+      float angle3 = 1.2;
+
+      float freq1 = 2.4;
+      float freq2 = 3.2;
+      float freq3 = 4.0;
+
+      vec2 warpedUv = uv;
+      float scrollDeform = scroll * 5.0;
+
+      warpedUv.x += sin(uv.y * 2.5 + time * 0.2 + scrollDeform) * 0.35;
+      warpedUv.y += cos(uv.x * 2.5 - time * 0.15 - scrollDeform * 0.8) * 0.35;
+
+      warpedUv.x += sin(uv.y * 1.2 - time * 0.1 - scrollDeform * 1.5) * 0.25;
+      warpedUv.y += cos(uv.x * 1.2 + time * 0.18 + scrollDeform * 1.2) * 0.25;
+
+      vec2 scrollDrift = vec2(scroll * 0.04, -scroll * 0.02);
+      vec2 mouseShift  = vec2(uMouse.x * aspect * 0.05, uMouse.y * 0.05);
+      warpedUv += scrollDrift + mouseShift;
+
+      vec2 dir1 = vec2(cos(angle1), sin(angle1));
+      vec2 dir2 = vec2(cos(angle2), sin(angle2));
+      vec2 dir3 = vec2(cos(angle3), sin(angle3));
+
+      float w1 = sin(dot(warpedUv, dir1) * freq1 + time * 1.0);
+      float w2 = cos(dot(warpedUv, dir2) * freq2 - time * 1.4 + w1 * 0.4);
+      float w3 = sin(dot(warpedUv, dir3) * freq3 + time * 1.8 + w2 * 0.5);
+
+      float waveField = w1 * 0.50 + w2 * 0.35 + w3 * 0.15;
+
+      float wideSheen     = pow(max(0.0, 1.0 - abs(waveField - 0.10)), 2.5);
+      float crispSpecular = pow(max(0.0, 1.0 - abs(waveField - 0.15)), 8.0);
+      float crest = wideSheen * 0.5 + crispSpecular * 0.9;
+
+      // TOP (scroll 0.0): CINEMATIC BLACK × LUXURY METALLIC GOLD
+      vec3 c0_shadow = vec3(0.004, 0.003, 0.001);
+      vec3 c0_wave1  = vec3(0.055, 0.042, 0.010);
+      vec3 c0_wave2  = vec3(0.028, 0.021, 0.005);
+      vec3 c0_crest  = vec3(0.420, 0.320, 0.075);
+
+      // BOTTOM (scroll 1.0): DEEP BROWN-BLACK × WARM CHAMPAGNE AMBER
+      vec3 c1_shadow = vec3(0.005, 0.003, 0.001);
+      vec3 c1_wave1  = vec3(0.062, 0.038, 0.010);
+      vec3 c1_wave2  = vec3(0.032, 0.019, 0.005);
+      vec3 c1_crest  = vec3(0.460, 0.290, 0.068);
+
+      float t = smoothstep(0.0, 1.0, scroll);
+      vec3 colShadow = mix(c0_shadow, c1_shadow, t);
+      vec3 colWave1  = mix(c0_wave1,  c1_wave1,  t);
+      vec3 colWave2  = mix(c0_wave2,  c1_wave2,  t);
+      vec3 colCrest  = mix(c0_crest,  c1_crest,  t);
+
+      vec3 color = colShadow;
+      color = mix(color, colWave2, smoothstep(-0.6, 0.2, waveField));
+      color = mix(color, colWave1, smoothstep( 0.0, 0.8, waveField));
+      color += colCrest * crest * 0.92;
+
+      float vignette = 1.0 - dot(uv, uv) * 0.16;
+      color *= max(0.0, vignette);
+
+      gl_FragColor = vec4(color, 1.0);
+    }
+  `;
+
+  bgMaterial = new THREE.ShaderMaterial({
+    vertexShader, fragmentShader,
+    uniforms: shaderUniforms,
+    depthWrite: false, depthTest: false
+  });
+
+  const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), bgMaterial);
+  bgMesh.position.set(0.0, 0.0, -8.0);
+  bgMesh.renderOrder = -10;
+  camera.add(bgMesh);
+}
