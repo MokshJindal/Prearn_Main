@@ -9,3 +9,5 @@
 .wm.static .ch{animation:wmsheen 7s linear infinite;animation-delay:calc(var(--i)*-180ms)}
 .wm.mega .pre .ch{background-image:linear-gradient(110deg,var(--text) 0%,var(--yellow-soft) 28%,var(--yellow) 50%,var(--yellow-soft) 72%,var(--text) 100%)}
 .wm.mega .thon .ch{opacity:.9}
+#o-mover{position:absolute;top:0;left:0;z-index:18;pointer-events:none;will-change:transform,opacity}
+#o-wheel,#o-wheel svg{width:100%;height:100%;display:block}

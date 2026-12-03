@@ -9,8 +9,9 @@ function tpStep(scroll) {
 }
 function resolveKey(k) {
   if (k.slot) {
-    const r = slotRects[k.slot] || (slotEls[k.slot] && slotEls[k.slot].getBoundingClientRect());
-    if (!r) return { x: vw * .5, y: vh * .5, s: 1, o: k.o };
+    const el = slotEls[k.slot];
+    const r = el ? el.getBoundingClientRect() : slotRects[k.slot];
+    if (!r || !r.height) return { x: vw * .5, y: vh * .5, s: 1, o: k.o };
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: k.s === 'fit' ? (r.height / BASE) * 1.08 : k.s, o: k.o };
   }
   if (k.tl !== undefined) return { ...tlPoint(k.tl), s: k.s, o: k.o };
