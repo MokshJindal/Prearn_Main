@@ -1,265 +1,2131 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#050505">
-<title>Prearnothon — DTU Delhi · 30–31 Jan 2027 | by Prearn</title>
-<meta name="description" content="Prearnothon is a two-day flagship competition for founders, strategists, product builders and AI/ML innovators at DTU Delhi, 30–31 January 2027. ₹50 Lakh prize pool. Free registration.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Prearnothon — DTU Delhi · 30–31 Jan 2027 | by Prearn">
-<meta property="og:description" content="Two days of founder, strategy, product and AI/ML challenges at Delhi Technological University. ₹50 Lakh prize pool. Free registration.">
-<meta property="og:url" content="https://www.prearn.com">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Prearnothon — DTU Delhi · 30–31 Jan 2027">
-<meta name="twitter:description" content="₹50 Lakh prize pool. Free registration. Two days at DTU Delhi.">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script type="importmap">
-{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
-</script>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>PREARN | Don't Just Learn. Earn.</title>
 
-<link rel="stylesheet" href="css/base/variables.css">
-<link rel="stylesheet" href="css/base/reset-and-layers.css">
-<link rel="stylesheet" href="css/base/shine-and-buttons.css">
-<link rel="stylesheet" href="css/components/card.css">
-<link rel="stylesheet" href="css/base/typography.css">
-<link rel="stylesheet" href="css/components/wordmark.css">
-<link rel="stylesheet" href="css/components/navbar.css">
-<link rel="stylesheet" href="css/scenes/_scene-base.css">
-<link rel="stylesheet" href="css/scenes/hero.css">
-<link rel="stylesheet" href="css/scenes/about.css">
-<link rel="stylesheet" href="css/scenes/tracks-carousel.css">
-<link rel="stylesheet" href="css/scenes/timeline.css">
-<link rel="stylesheet" href="css/scenes/prizes.css">
-<link rel="stylesheet" href="css/scenes/faq.css">
-<link rel="stylesheet" href="css/scenes/mega.css">
-<link rel="stylesheet" href="css/scenes/outro.css">
-<link rel="stylesheet" href="css/responsive.css">
-</head>
-<body>
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
 
-<main id="foreground-stage">
+    <!-- Icons -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
 
-  <!-- NAVBAR -->
-  <header class="nav" id="nav">
-    <a class="brand" href="#top" data-jump="top" aria-label="Prearn — back to top">
-      <span class="brand-wheel" data-wheel="yellow" role="img" aria-label="Prearn wheel mark"></span>PREARN<small>organiser</small>
-    </a>
-    <nav class="navlinks" aria-label="Primary" id="navlinks">
-      <span class="lamp" id="lamp"></span>
-      <a href="#tracks" data-jump="tracks" data-nav="tracks">Tracks</a>
-      <a href="#prizes" data-jump="prizes" data-nav="prizes">Prizes</a>
-      <a href="#faqs" data-jump="faqs" data-nav="faqs">FAQs</a>
-      <a href="#contact" data-jump="contact" data-nav="contact">Contact</a>
-    </nav>
-    <div class="navright">
-      <a class="btn btn-primary btn-sm mag" href="https://www.prearn.com" target="_blank" rel="noopener">Register <span aria-hidden="true">↗</span></a>
-      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><span></span><span></span></button>
-    </div>
-  </header>
+    <!-- AOS Animations -->
+    <link
+      href="https://unpkg.com/aos@2.3.1/dist/aos.css"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 
-  <div class="sheet" id="sheet" aria-hidden="true">
-    <nav aria-label="Mobile">
-      <a href="#tracks" data-jump="tracks">Tracks</a>
-      <a href="#prizes" data-jump="prizes">Prizes</a>
-      <a href="#faqs" data-jump="faqs">FAQs</a>
-      <a href="#contact" data-jump="contact">Contact</a>
-    </nav>
-    <a class="btn btn-primary btn-lg" href="https://www.prearn.com" target="_blank" rel="noopener">Register <span aria-hidden="true">↗</span></a>
-  </div>
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
 
-  <!-- SCENE 1: HERO -->
-  <section class="scene" data-scene="hero" aria-label="Prearnothon — home">
-    <div class="hero-aura" aria-hidden="true"></div>
-    <h1 class="wm" id="hero-wm"><span class="pre">PREARN</span><span class="oslot" data-o-slot="hero"></span><span class="thon">THON</span></h1>
-    <div class="pills">
-      <span class="pill"><i></i>DTU DELHI</span>
-      <span class="pill glow"><i></i>COMING SOON · JAN 2027</span>
-      <span class="pill"><i></i>₹50 LAKH PRIZE POOL</span>
-    </div>
-    <p class="sub hero-sub">Two days of founder, strategy, product and AI/ML challenges at Delhi Technological University.</p>
-    <div class="hero-cta ia">
-      <a class="btn btn-primary btn-lg mag" href="https://www.prearn.com" target="_blank" rel="noopener">Register now <span aria-hidden="true">↗</span></a>
-      <a class="btn btn-ghost btn-lg" href="#tracks" data-jump="tracks">Explore tracks</a>
-    </div>
-  </section>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Marchen&family=Space+Grotesk:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap");
 
-  <!-- SCENE 2: ABOUT + NUMBERS -->
-  <section class="scene" data-scene="about" aria-label="About Prearnothon">
-    <span class="tag">About Prearnothon</span>
-    <h2 class="h2" data-words>Built for <em class="shine">founders, strategists, builders</em> &amp; innovators.</h2>
-    <p class="sub cut">Early-stage founders, consulting &amp; strategy minds, product builders, and AI/ML &amp; tech innovators tackle real-world challenges over two days.</p>
-    <div class="grid3">
-      <article class="card tilt ia" data-tilt="8"><div class="mono">01 // COMPETE</div><h3>Four flagship pillars</h3><p>Live corporate cases, working prototypes, first-principles problem solving and venture pitches.</p></article>
-      <article class="card tilt ia" data-tilt="8"><div class="mono">02 // CONNECT</div><h3>Founders, mentors &amp; builders</h3><p>Find co-founders, get live product feedback and connect with peers and industry operators.</p></article>
-      <article class="card tilt ia" data-tilt="8"><div class="mono">03 // GET RECOGNISED</div><h3>Showcase &amp; certificates</h3><p>Selected teams present on the main stage. Official certificates for all attendees.</p></article>
-    </div>
-    <div class="nums">
-      <div class="num"><b class="shine"><span data-count="2">0</span> days</b><span class="cap">Programme length</span></div>
-      <div class="num"><b class="shine"><span data-count="5000">0</span>+</b><span class="cap">Online registrations</span></div>
-      <div class="num"><b class="shine">~<span data-count="1000">0</span></b><span class="cap">On-site attendees</span></div>
-      <div class="num"><b class="shine">₹<span data-count="50">0</span> Lakh</b><span class="cap">Total prize pool</span></div>
-      <div class="num"><b class="shine">~<span data-count="50000">0</span>+</b><span class="cap">Network followers</span></div>
-    </div>
-    <p class="note">On-site attendance depends on campus capacity.</p>
-  </section>
+      /* Logo-inspired palette: leather brown + gold + warm orange */
+      :root {
+        --primary: #b8860b; /* warm gold */
+        --accent: #f97316; /* amber/orange for highlights */
+        --bg: #2b2116; /* deep leather brown background */
+      }
 
-  <!-- SCENE 3: TRACKS -->
-  <section class="scene" data-scene="tracks" aria-label="Tracks">
-    <span class="tag">Tracks</span>
-    <h2 class="h2" data-words>Four flagship pillars. Three <em class="shine">shared experiences.</em></h2>
-    <p class="sub cut">Built for execution — pick your arena.</p>
-    <div class="stage3d ia" id="stage3d" aria-roledescription="carousel" aria-label="Prearnothon tracks">
-      <div class="floor"></div>
-      <div class="ring" id="ring"></div>
-    </div>
-    <div class="ctrl ia">
-      <button class="arrow" id="prev" aria-label="Previous card">‹</button>
-      <div class="count" id="count" aria-live="polite">01 / 07</div>
-      <button class="arrow" id="next" aria-label="Next card">›</button>
-    </div>
-    <p class="note">Registration and competitions are free. The optional AI workshop or lab may carry a fee.</p>
-  </section>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: #2b2116; /* darker, like logo background */
+        color: #fef3c7; /* soft warm light text */
+        overflow-x: hidden;
+        margin: 0;
+      }
 
-  <!-- SCENE 4: TIMELINE -->
-  <section class="scene" data-scene="timeline" aria-label="Timeline">
-    <span class="tag">Timeline</span>
-    <h2 class="h2" data-words>From registration to the <em class="shine">Grand Showcase.</em></h2>
-    <p class="sub cut">Screening connects 5,000+ online registrations with approximately 1,000 campus invitations.</p>
-    <div class="tl" id="tl">
-      <div class="tl-line" id="tl-line"><div class="tl-fill" id="tl-fill"></div></div>
-      <div class="tl-node"><i class="tl-dot"></i><div class="mono">01 // REGISTRATION</div><h3>5,000+ online registrations</h3><p>Applicants enter through www.prearn.com.</p></div>
-      <div class="tl-node"><i class="tl-dot"></i><div class="mono">02 // ONLINE SCREENING</div><h3>Aptitude screening</h3><p>A short online screening evaluates baseline analytical, business or technical aptitude before campus invitations go out.</p></div>
-      <div class="tl-node"><i class="tl-dot"></i><div class="mono">03 // CAMPUS INVITATION</div><h3>~1,000 invited attendees</h3><p>On-site attendance depends on campus capacity.</p></div>
-      <div class="tl-node"><i class="tl-dot"></i><div class="mono">04 // GRAND SHOWCASE</div><h3>Awards &amp; certificates</h3><p>₹50 Lakh total prize pool and official certificates for attendees.</p></div>
-    </div>
-    <div class="days">
-      <article class="card ia"><div class="mono">DAY 01 · 30 JAN 2027</div><h3>Delhi Technological University, Delhi</h3><p>Flagship competitions, founder sessions, workshops, showcases and networking.</p><div class="mono dim" style="margin-top:8px">Detailed schedule: announcing soon</div></article>
-      <article class="card ia"><div class="mono">DAY 02 · 31 JAN 2027</div><h3>Delhi Technological University, Delhi</h3><p>Grand Showcase &amp; Awards on the central stage.</p><div class="mono dim" style="margin-top:8px">Detailed schedule: announcing soon</div></article>
-    </div>
-  </section>
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Space Grotesk", sans-serif;
+      }
 
-  <!-- SCENE 5: PRIZES -->
-  <section class="scene" data-scene="prizes" aria-label="Prize pool">
-    <div class="halo"></div>
-    <span class="tag">Prize Pool</span>
-    <div class="bignum" aria-label="₹50 Lakh"><span class="shine">₹<span data-count="50">0</span></span><span class="lakh shine">Lakh</span></div>
-    <div class="mono" style="margin-top:2px">₹50,00,000 TOTAL PRIZE POOL</div>
-    <p class="sub cut" style="margin-top:8px">This edition of Prearnothon features a ₹50,00,000 (₹50 Lakh) total prize pool. Prearn will announce awards by pillar separately. All attendees receive official certificates.</p>
-    <div class="pillars">
-      <article class="card ia"><h3>Strategy &amp; Consulting</h3><div class="mono">PILLAR AWARDS — TO BE ANNOUNCED</div></article>
-      <article class="card ia"><h3>Product, AI/ML &amp; Build</h3><div class="mono">PILLAR AWARDS — TO BE ANNOUNCED</div></article>
-      <article class="card ia"><h3>Ideathon</h3><div class="mono">PILLAR AWARDS — TO BE ANNOUNCED</div></article>
-      <article class="card ia"><h3>Venture &amp; Pitch Arena</h3><div class="mono">PILLAR AWARDS — TO BE ANNOUNCED</div></article>
-    </div>
-    <div class="chiprow">
-      <span class="vchip"><b>✓</b> Official certificates for all attendees</span>
-      <span class="vchip"><b>✓</b> Free registration &amp; competitions</span>
-    </div>
-  </section>
+      .veda-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background:
+          radial-gradient(circle at top, #3b2919 0%, #1a120c 55%, #120c08 100%),
+          url("https://www.transparenttextures.com/patterns/leather.png");
+        background-size: cover;
+      }
 
-  <!-- SCENE 6: FAQs -->
-  <section class="scene" data-scene="faqs" aria-label="Frequently asked questions">
-    <span class="tag">FAQs</span>
-    <h2 class="h2" data-words>Questions, <em class="shine">answered.</em></h2>
-    <div class="faq ia" id="faq">
-      <div class="col">
-        <article class="card qa"><button class="q" aria-expanded="false"><span>Who can participate?</span><i class="plus"></i></button><div class="a"><div><p>Student founders, consulting &amp; strategy talent, product builders, and AI/ML &amp; tech innovators.</p></div></div></article>
-        <article class="card qa"><button class="q" aria-expanded="false"><span>Is it free to register?</span><i class="plus"></i></button><div class="a"><div><p>Yes. Registration and competitions are free. The optional AI workshop or lab may carry a fee.</p></div></div></article>
-        <article class="card qa"><button class="q" aria-expanded="false"><span>How are attendees selected?</span><i class="plus"></i></button><div class="a"><div><p>Applicants register online at www.prearn.com. A short online screening evaluates baseline analytical, business or technical aptitude before campus invitations go out.</p></div></div></article>
-        <article class="card qa"><button class="q" aria-expanded="false"><span>When and where is it?</span><i class="plus"></i></button><div class="a"><div><p>30–31 January 2027 at Delhi Technological University (DTU), Delhi.</p></div></div></article>
+      .veda-bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url("https://img.freepik.com/free-vector/circuit-board-pattern-background_53876-115291.jpg");
+        opacity: 0.06;
+        mix-blend-mode: soft-light;
+        pointer-events: none;
+      }
+
+      .parchment-card {
+        background: radial-gradient(circle at top, #3f2f19 0%, #24180e 55%);
+        backdrop-filter: blur(10px);
+        border: 2px solid #b8860b;
+        box-shadow: 12px 12px 0px rgba(0, 0, 0, 0.35);
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .parchment-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at top left,
+          rgba(255, 255, 255, 0.09),
+          transparent 60%
+        );
+        pointer-events: none;
+      }
+
+      @media (hover: hover) {
+        .parchment-card:hover {
+          transform: translate(-4px, -4px);
+          box-shadow: 16px 16px 0px rgba(0, 0, 0, 0.4);
+        }
+      }
+
+      /* Touch-friendly scrolling & responsive helpers */
+      .touch-scroll {
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+        overscroll-behavior: contain;
+      }
+
+      /* Custom scrollbars */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1a120c;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #b8860b;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #fbbf24;
+      }
+
+      .ancient-logo {
+        font-size: 3rem;
+        font-weight: 900;
+        color: #fbbf24; /* bright gold glyph */
+        text-shadow: 0 0 12px rgba(0, 0, 0, 0.7);
+        display: inline-block;
+        position: relative;
+      }
+
+      .ancient-logo::after {
+        content: "प्र";
+        position: absolute;
+        top: -10px;
+        left: 0;
+        font-size: 4rem;
+        color: #f59e0b;
+        opacity: 0.15;
+        pointer-events: none;
+      }
+
+      .btn-ancient {
+        background: linear-gradient(135deg, #b8860b, #f97316);
+        color: #111827;
+        border-radius: 6px;
+        font-weight: 800;
+        padding: 12px 24px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+        box-shadow: 0 0 24px rgba(250, 204, 21, 0.35);
+      }
+
+      .btn-ancient:hover {
+        background: linear-gradient(135deg, #fbbf24, #f97316);
+        transform: scale(1.05) translateY(-1px);
+        box-shadow: 0 0 32px rgba(250, 204, 21, 0.5);
+      }
+
+      .text-ancient-gold {
+        background: linear-gradient(135deg, #fbbf24 0%, #f97316 40%, #f97316 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .divider {
+        height: 3px;
+        background: repeating-linear-gradient(
+          90deg,
+          #b8860b,
+          #b8860b 12px,
+          transparent 12px,
+          transparent 24px
+        );
+        width: 110px;
+        margin: 20px auto;
+      }
+
+      .scroll-indicator {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        font-size: 10px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: #fbbf24;
+      }
+
+      .scroll-indicator .mouse {
+        height: 32px;
+        width: 20px;
+        border-radius: 999px;
+        border: 2px solid #fbbf24;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .scroll-indicator .wheel {
+        height: 6px;
+        width: 3px;
+        border-radius: 999px;
+        background: #fbbf24;
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        animation: wheelMove 1.2s infinite;
+      }
+
+      @keyframes wheelMove {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 0);
+        }
+        30% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, 14px);
+        }
+      }
+
+      /* Premium Coming Soon Effect */
+      .coming-soon-glass {
+        position: absolute;
+        inset: 0;
+        background: rgba(20, 10, 5, 0.7);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: inherit;
+        overflow: hidden;
+      }
+      
+      .coming-soon-glass::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, rgba(251,191,36,0.15) 0%, transparent 60%);
+        animation: pulseCloud 4s infinite alternate ease-in-out;
+      }
+
+      .coming-soon-text {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.1rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.25em;
+        color: #fde68a;
+        text-align: center;
+        text-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+        background: linear-gradient(90deg, transparent, rgba(251,191,36,0.2), transparent);
+        padding: 12px 0;
+        width: 100%;
+        position: relative;
+        z-index: 21;
+        animation: pulseGlow 2s infinite alternate;
+      }
+
+      @keyframes pulseGlow {
+        0% { text-shadow: 0 0 10px rgba(251,191,36,0.4); }
+        100% { text-shadow: 0 0 25px rgba(251,191,36,1), 0 0 40px rgba(249,115,22,0.6); }
+      }
+      
+      @keyframes pulseCloud {
+        0% { opacity: 0.5; transform: scale(1); }
+        100% { opacity: 1; transform: scale(1.2); }
+      }
+
+      .corner-glyph {
+        position: absolute;
+        font-size: 48px;
+        opacity: 0.12;
+        color: #f97316;
+        pointer-events: none;
+      }
+
+      .corner-glyph.top-left {
+        top: -10px;
+        left: -4px;
+      }
+
+      .corner-glyph.bottom-right {
+        bottom: -14px;
+        right: 4px;
+        transform: rotate(-12deg);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="veda-bg"></div>
+
+    <!-- NAVBAR -->
+    <nav
+      class="fixed top-0 w-full z-50 py-4 px-4 sm:px-6 md:px-10 border-b border-yellow-500/20 bg-[#1c140c]/90 backdrop-blur-md"
+    >
+      <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <a href="#" class="flex items-center space-x-3 sm:space-x-4">
+          <span class="ancient-logo text-2xl sm:text-3xl">प्र</span>
+          <span
+            class="text-2xl sm:text-3xl font-black tracking-widest"
+            style="color:#f9e0a6"
+          >
+            EARN
+          </span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <div class="hidden md:flex items-center space-x-8 lg:space-x-12">
+          <a
+            href="#about"
+            class="text-xs font-black uppercase tracking-[0.2em] transition-colors hover:text-yellow-400"
+            style="color:#fde68a"
+          >
+            Philosophy
+          </a>
+          <a
+            href="#available-projects"
+            class="text-xs font-black uppercase tracking-[0.2em] transition-colors hover:text-yellow-400"
+            style="color:#fde68a"
+          >
+            Projects
+          </a>
+          <a
+            href="#contests"
+            class="text-xs font-black uppercase tracking-[0.2em] transition-colors hover:text-yellow-400"
+            style="color:#fde68a"
+          >
+            Battles
+          </a>
+          <div
+            class="btn-ancient shadow-lg flex items-center gap-2 opacity-60 cursor-not-allowed text-xs py-2 px-4"
+            style="background: linear-gradient(135deg, #4b341e, #26170d); color: #fde68a; box-shadow: none; border: 1px solid #fbbf24;"
+          >
+            <i class="fa-solid fa-lock"></i>
+            Coming Soon
+          </div>
+        </div>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button
+          id="mobile-menu-btn"
+          onclick="toggleMobileMenu()"
+          class="md:hidden p-2 text-yellow-400 hover:text-yellow-300 focus:outline-none rounded border border-yellow-500/30"
+          aria-label="Toggle Navigation"
+        >
+          <i id="mobile-menu-icon" class="fa-solid fa-bars text-lg"></i>
+        </button>
       </div>
-      <div class="col">
-        <article class="card qa"><button class="q" aria-expanded="false"><span>How many people attend on campus?</span><i class="plus"></i></button><div class="a"><div><p>Approximately 1,000 attendees, subject to campus capacity. 5,000+ have registered online.</p></div></div></article>
-        <article class="card qa"><button class="q" aria-expanded="false"><span>What is the prize pool?</span><i class="plus"></i></button><div class="a"><div><p>₹50,00,000 (₹50 Lakh) in total. Prearn will announce awards by pillar separately. All attendees receive official certificates.</p></div></div></article>
-        <article class="card qa"><button class="q" aria-expanded="false"><span>What happens to my data?</span><i class="plus"></i></button><div class="a"><div><p>Prearn collects and holds the details you provide through registration and screening. The registration notice explains what is collected, how it is stored and how it is used. Participants choose whether to share contact details for follow-ups.</p></div></div></article>
+
+      <!-- Mobile Dropdown Menu -->
+      <div
+        id="mobile-nav-dropdown"
+        class="hidden md:hidden pt-4 pb-2 border-t border-yellow-500/20 mt-3 space-y-2 text-left"
+      >
+        <a
+          href="#about"
+          onclick="toggleMobileMenu()"
+          class="block py-2.5 px-3 rounded text-xs font-bold uppercase tracking-wider text-yellow-200 hover:bg-yellow-500/10"
+        >
+          <i class="fa-solid fa-book-open mr-2 text-yellow-500"></i> Philosophy
+        </a>
+        <a
+          href="#available-projects"
+          onclick="toggleMobileMenu()"
+          class="block py-2.5 px-3 rounded text-xs font-bold uppercase tracking-wider text-yellow-200 hover:bg-yellow-500/10"
+        >
+          <i class="fa-solid fa-briefcase mr-2 text-yellow-500"></i> Available Projects
+        </a>
+        <a
+          href="#contests"
+          onclick="toggleMobileMenu()"
+          class="block py-2.5 px-3 rounded text-xs font-bold uppercase tracking-wider text-yellow-200 hover:bg-yellow-500/10"
+        >
+          <i class="fa-solid fa-fire mr-2 text-yellow-500"></i> Battles Arena
+        </a>
       </div>
-    </div>
-  </section>
+    </nav>
 
-  <!-- SCENE 8: MEGA WORDMARK -->
-  <section class="scene mega" data-scene="mega" aria-label="Prearnothon">
-    <div class="mglow"></div>
-    <div class="marq" aria-hidden="true"><div class="marq-in" id="marq"></div></div>
-    <div class="wm mega static" id="mega-wm"><span class="pre">PREARN</span><span class="oslot" data-o-slot="mega"></span><span class="thon">THON</span></div>
-    <div class="mega-cap">A PREARN EVENT</div>
-  </section>
+    <!-- HERO -->
+    <section class="pt-36 sm:pt-44 md:pt-48 pb-20 sm:pb-28 md:pb-32 px-4 sm:px-6 md:px-10 relative overflow-hidden">
+      <div class="max-w-7xl mx-auto text-center">
+        <div
+          data-aos="fade-down"
+          class="inline-flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-2 border-2 mb-8 sm:mb-12 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] bg-[#1f160c]/70"
+          style="border-color:#fbbf24;color:#fed7aa"
+        >
+          <i class="fa-solid fa-scroll"></i>
+          Ancient Skill • Modern Reward
+        </div>
 
-  <!-- SCENE 9: OUTRO -->
-  <section class="scene" data-scene="outro" aria-label="Contact" id="contact">
-    <div class="ocard card is-active tilt ia" data-tilt="6">
-      <div>
-        <div class="wm sm static" aria-label="Prearnothon"><span class="pre">PREARN</span><span class="oslot" data-o-slot="outro"></span><span class="thon">THON</span></div>
-        <p class="info two">Two days of competitions, founder sessions and showcases at DTU Delhi — 30–31 January 2027.</p>
-        <p class="info">₹50 Lakh prize pool · Free registration · Official certificates for all attendees.</p>
-        <a class="btn btn-primary btn-lg mag" href="https://www.prearn.com" target="_blank" rel="noopener">Register now <span aria-hidden="true">↗</span></a>
-        <div>
-          <a class="loc" href="https://www.google.com/maps/search/?api=1&amp;query=Delhi+Technological+University" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>
-            Delhi Technological University (DTU), Delhi
+        <h1
+          data-aos="fade-up"
+          data-aos-delay="100"
+          class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black leading-none mb-6 break-words"
+          style="color:#fef3c7"
+        >
+          LEARN TO
+          <span class="text-ancient-gold italic block sm:inline">EARN</span>
+        </h1>
+
+        <div
+          data-aos="fade-up"
+          data-aos-delay="150"
+          class="flex items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-10 text-xs sm:text-sm font-semibold tracking-[0.15em] sm:tracking-[0.2em] uppercase text-center px-2"
+          style="color:#fcd34d"
+        >
+          <span class="h-px w-6 sm:w-10 shrink-0" style="background:#f59e0b"></span>
+          <span>From Classroom to Combat Field of Skills</span>
+          <span class="h-px w-6 sm:w-10 shrink-0" style="background:#f59e0b"></span>
+        </div>
+
+        <p
+          data-aos="fade-up"
+          data-aos-delay="200"
+          class="text-base sm:text-xl max-w-2xl mx-auto mb-10 sm:mb-12 font-bold leading-relaxed border-l-4 pl-4 sm:pl-8 italic text-left sm:text-center"
+          style="color:#fde68a;border-color:#fbbf24"
+        >
+          "Where the fire of intelligence (प्र) meets the arrow of progress.
+          Prove your worth in the open contest."
+        </p>
+
+        <div
+          data-aos="fade-up"
+          data-aos-delay="250"
+          class="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-8 mb-10 w-full max-w-md sm:max-w-none mx-auto"
+        >
+          <a
+            href="#available-projects"
+            class="btn-ancient text-base sm:text-xl px-8 sm:px-12 py-4 sm:py-6 rounded-none flex items-center justify-center gap-3 w-full sm:w-auto"
+          >
+            <i class="fa-solid fa-fire"></i>
+            Join the Battle
+          </a>
+          <a
+            href="#about"
+            class="px-8 sm:px-12 py-4 sm:py-6 text-xs sm:text-sm font-black uppercase tracking-widest flex items-center justify-center gap-3 transition-all w-full sm:w-auto text-center"
+            style="border:3px solid #fbbf24;color:#fde68a"
+          >
+            <i class="fa-solid fa-book-open"></i>
+            The "प्र" Vision
           </a>
         </div>
-      </div>
-      <div>
-        <h4>Explore</h4>
-        <div class="xl-list">
-          <a class="xl" href="#tracks" data-jump="tracks">Tracks <span aria-hidden="true">↗</span></a>
-          <a class="xl" href="#prizes" data-jump="prizes">Prizes <span aria-hidden="true">↗</span></a>
-          <a class="xl" href="#faqs" data-jump="faqs">FAQs <span aria-hidden="true">↗</span></a>
-          <a class="xl" href="#top" data-jump="top">Top <span aria-hidden="true">↑</span></a>
+
+        <div
+          data-aos="fade-up"
+          data-aos-delay="300"
+          class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-[11px] sm:text-xs uppercase tracking-[0.15em] sm:tracking-[0.2em]"
+          style="color:#fde68a"
+        >
+          <span class="inline-flex items-center gap-1.5 sm:gap-2">
+            <i class="fa-solid fa-trophy" style="color:#facc15"></i>
+            Cash Rewards
+          </span>
+          <span class="inline-flex items-center gap-1.5 sm:gap-2">
+            <i class="fa-solid fa-user-tie" style="color:#fbbf24"></i>
+            Founder Eyes on You
+          </span>
+          <span class="inline-flex items-center gap-1.5 sm:gap-2">
+            <i class="fa-solid fa-scroll" style="color:#f97316"></i>
+            Proof-of-Work Portfolio
+          </span>
         </div>
-        <h4>Get in touch</h4>
-        <div class="row"><div><span class="lab">Saksham</span><a href="mailto:saksham@prearn.com">saksham@prearn.com</a></div><button class="copy" data-copy="saksham@prearn.com" aria-label="Copy Saksham's email">copy</button></div>
-        <div class="row"><div><span class="lab">Moksh</span><a href="mailto:moksh@prearn.com">moksh@prearn.com</a></div><button class="copy" data-copy="moksh@prearn.com" aria-label="Copy Moksh's email">copy</button></div>
-        <div class="row"><div><span class="lab">Instagram &amp; YouTube</span><span class="val">@saksham1067</span></div><button class="copy" data-copy="@saksham1067" aria-label="Copy handle">copy</button></div>
-        <div class="row"><div><span class="lab">Website</span><a href="https://www.prearn.com" target="_blank" rel="noopener">www.prearn.com</a></div><button class="copy" data-copy="www.prearn.com" aria-label="Copy website">copy</button></div>
+      </div>
+
+      <div class="scroll-indicator">
+        <div class="mouse">
+          <div class="wheel"></div>
+        </div>
+        <span>Scroll</span>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="py-16 sm:py-24 px-4 sm:px-6 md:px-10">
+      <div
+        class="max-w-7xl mx-auto grid md:grid-cols-2 gap-8 sm:gap-16 items-start"
+      >
+        <div data-aos="fade-right" class="parchment-card p-6 sm:p-10">
+          <span class="corner-glyph top-left">प्र</span>
+          <span class="corner-glyph bottom-right">
+            <i class="fa-solid fa-scroll"></i>
+          </span>
+          <h2
+            class="text-3xl sm:text-4xl font-black mb-6 flex items-center gap-3"
+            style="color:#fef3c7"
+          >
+            <i class="fa-solid fa-book-open" style="color:#fbbf24"></i>
+            What is PREARN?
+          </h2>
+          <div class="divider"></div>
+          <p class="text-base sm:text-lg leading-relaxed mb-4" style="color:#fde68a">
+            PREARN is not just another hackathon or internship portal. It is a
+            proving ground where your skills are tested against real-world
+            challenges and judged by companies, founders, and experts.
+          </p>
+          <p class="text-base sm:text-lg leading-relaxed" style="color:#fde68a">
+            Every contest is a story. Every submission is a chapter. You don’t
+            just earn money—you earn proof of work, recognition, and future
+            opportunities.
+          </p>
+        </div>
+
+        <div data-aos="fade-left" class="space-y-6 sm:space-y-8">
+          <div class="parchment-card p-6 sm:p-8">
+            <span class="corner-glyph top-left">
+              <i class="fa-solid fa-user-graduate"></i>
+            </span>
+            <h3
+              class="text-xl sm:text-2xl font-bold mb-3 flex items-center gap-2"
+              style="color:#fef3c7"
+            >
+              <i class="fa-solid fa-chalkboard-user" style="color:#fbbf24"></i>
+              For Students &amp; Learners
+            </h3>
+            <p class="text-sm sm:text-base leading-relaxed" style="color:#fde68a">
+              Turn your assignments and side projects into a portfolio that
+              pays. Work on curated problems from real companies and get paid
+              if you're among the top performers.
+            </p>
+          </div>
+
+          <div class="parchment-card p-6 sm:p-8">
+            <span class="corner-glyph top-left">
+              <i class="fa-solid fa-building-columns"></i>
+            </span>
+            <h3
+              class="text-xl sm:text-2xl font-bold mb-3 flex items-center gap-2"
+              style="color:#fef3c7"
+            >
+              <i class="fa-solid fa-city" style="color:#fbbf24"></i>
+              For Startups &amp; Companies
+            </h3>
+            <p class="text-sm sm:text-base leading-relaxed" style="color:#fde68a">
+              Post your real problems as structured battles. Get tens or
+              hundreds of solution approaches, UI mocks, automations, campaigns,
+              or code from motivated learners.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AVAILABLE PROJECTS -->
+    <section id="available-projects" class="py-16 sm:py-24 px-4 sm:px-6 md:px-10 relative">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12 sm:mb-16">
+          <h2
+            class="text-3xl sm:text-4xl md:text-5xl font-black mb-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
+            style="color:#fef3c7"
+          >
+            <span
+              class="inline-flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2"
+              style="background:#1f160c;border-color:#fbbf24"
+            >
+              <i class="fa-solid fa-briefcase" style="color:#f59e0b"></i>
+            </span>
+            Available Project
+          </h2>
+          <div class="divider"></div>
+          <p class="text-base sm:text-lg max-w-2xl mx-auto" style="color:#fde68a">
+            Current live bounties and challenges ready for you to conquer.
+          </p>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Business Outreach Expandable Card -->
+          <div id="business-outreach" class="parchment-card p-0 flex flex-col w-full text-left transition-all duration-300">
+            <button
+              onclick="toggleBusinessOutreach()"
+              class="w-full flex items-center justify-between p-4 sm:p-6 md:p-8 hover:bg-white/5 transition-colors gap-3"
+            >
+              <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <span class="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-full flex items-center justify-center border" style="background:#3b2919;border-color:#fbbf24">
+                  <i class="fa-solid fa-handshake" style="color:#facc15"></i>
+                </span>
+                <div class="text-left min-w-0">
+                  <p class="text-[10px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.25em]" style="color:#facc15">Active Task</p>
+                  <h3 class="text-lg sm:text-2xl font-bold truncate" style="color:#fef3c7">Business Outreach</h3>
+                </div>
+              </div>
+              <i id="business-outreach-icon" class="fa-solid fa-chevron-down text-xl sm:text-2xl transition-transform shrink-0" style="color:#fbbf24"></i>
+            </button>
+
+            <!-- Expanded Content -->
+            <div id="business-outreach-content" class="hidden border-t border-yellow-500/20 p-4 sm:p-6 md:p-8">
+              
+              <!-- Public Preview Area -->
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10 items-start mb-8">
+                <div>
+                  <h4 class="text-lg sm:text-xl font-bold mb-3" style="color:#fef3c7">Task Preview</h4>
+                  <p class="text-sm sm:text-base leading-relaxed mb-4" style="color:#fde68a">
+                    This project involves reaching out to potential partners and businesses. You will need to identify key contacts, prepare a compelling pitch based on our guidelines, and initiate communication to build valuable relationships.
+                  </p>
+                  
+                  <div class="mt-4 mb-6 p-3 sm:p-4 flex flex-col gap-1 border-l-2" style="border-color:#fbbf24; background:rgba(251,191,36,0.05)">
+                    <p class="text-[10px] sm:text-xs uppercase tracking-[0.25em]" style="color:#facc15">Prasāda (Reward)</p>
+                    <p class="text-base sm:text-lg font-bold" style="color:#fef3c7">10-30% of commission</p>
+                  </div>
+
+                  <div class="mb-6 p-4 rounded bg-[#3b2919]/50 border border-yellow-500/30">
+                    <h5 class="text-xs sm:text-sm font-bold mb-2" style="color:#facc15"><i class="fa-solid fa-file-pdf mr-2"></i>Resources Provided (Post-Login)</h5>
+                    <ul class="list-disc list-inside text-xs sm:text-sm space-y-1.5" style="color:#fde68a">
+                      <li><strong>Outreach Strategy PDF:</strong> A detailed guide on who to target and how.</li>
+                      <li><strong>Employee Handbook PDF:</strong> Professional playbook &amp; communication best practices.</li>
+                      <li><strong>Target Database:</strong> Realtime verified leads assigned directly to you.</li>
+                      <li><strong>Submission Form:</strong> Google form to submit your progress and proof of work.</li>
+                    </ul>
+                  </div>
+                </div>
+                
+                <div class="space-y-3 sm:space-y-4">
+                  <div class="text-xs sm:text-sm font-semibold flex items-center justify-between" style="color:#fde68a">
+                    <div class="flex items-center gap-2">
+                      <i class="fa-solid fa-video" style="color:#fbbf24"></i>
+                      <span>Briefing Video</span>
+                    </div>
+                    <a id="outreach-video-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs hover:underline flex items-center gap-1" style="color:#fbbf24">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
+                    </a>
+                  </div>
+                  <div class="relative w-full aspect-video border-2 rounded overflow-hidden" style="border-color:#fbbf24;background:#000">
+                    <iframe
+                      id="outreach-video-frame"
+                      class="w-full h-full"
+                      src="about:blank"
+                      title="Business Outreach Briefing"
+                      frameborder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowfullscreen
+                    ></iframe>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Auth Gate Banner -->
+              <div id="auth-gate-banner" class="text-center py-8 sm:py-10 px-4 border border-yellow-500/50 rounded-lg bg-[#2b1b10] shadow-inner mb-6">
+                <i class="fa-solid fa-lock text-3xl sm:text-4xl mb-3 sm:mb-4" style="color:#f97316"></i>
+                <h4 class="text-lg sm:text-xl font-bold mb-2" style="color:#fef3c7">Login Required</h4>
+                <p class="text-xs sm:text-sm mb-6 max-w-md mx-auto" style="color:#fde68a">Sign in with your Google account to access your assigned leads, strategy PDFs, and the submission form.</p>
+                <button onclick="signInWithGoogle()" class="btn-ancient flex items-center gap-3 mx-auto text-xs sm:text-sm">
+                  <i class="fa-brands fa-google"></i>
+                  Sign in with Google
+                </button>
+              </div>
+
+              <!-- Private Content (Hidden until login) -->
+              <div id="private-content" class="hidden space-y-6">
+                <!-- User Authenticated Bar -->
+                <div class="p-3 sm:p-4 bg-green-900/30 border border-green-500/50 rounded-lg flex flex-wrap items-center justify-between gap-3">
+                  <span class="text-green-400 font-bold text-xs sm:text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <span>Authenticated: <span id="user-email-display" class="font-normal text-green-300 break-all"></span></span>
+                  </span>
+                  <button onclick="signOutGoogle()" class="text-xs sm:text-sm text-gray-400 hover:text-white underline">Sign Out</button>
+                </div>
+
+                <!-- Navigation Tabs for Outreach Workspace (Solves mobile iframe trapping & provides instant access) -->
+                <div class="flex border-b border-yellow-500/30 overflow-x-auto touch-scroll gap-1 pb-1">
+                   <button onclick="switchOutreachTab('leads')" id="tab-btn-leads" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg transition flex items-center gap-2 whitespace-nowrap bg-yellow-500 text-[#120c08]">
+                      <i class="fa-solid fa-address-book"></i>
+                      <span>Target Database (<span id="tab-leads-count">0</span>)</span>
+                   </button>
+                   <button onclick="switchOutreachTab('resources')" id="tab-btn-resources" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg transition flex items-center gap-2 whitespace-nowrap text-yellow-300 hover:bg-[#3b2919]/60">
+                      <i class="fa-solid fa-file-pdf"></i>
+                      <span>Strategy &amp; Handbook</span>
+                   </button>
+                   <button onclick="switchOutreachTab('form')" id="tab-btn-form" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg transition flex items-center gap-2 whitespace-nowrap text-yellow-300 hover:bg-[#3b2919]/60">
+                      <i class="fa-solid fa-clipboard-check"></i>
+                      <span>Submission Form</span>
+                   </button>
+                   <button onclick="switchOutreachTab('all')" id="tab-btn-all" class="hidden lg:flex px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-t-lg transition items-center gap-2 whitespace-nowrap text-yellow-300 hover:bg-[#3b2919]/60 ml-auto">
+                      <i class="fa-solid fa-table-cells-large"></i>
+                      <span>Split View (All)</span>
+                   </button>
+                </div>
+
+                <!-- TAB PANEL 1: TARGET DATABASE & CONTACTS -->
+                <div id="panel-leads" class="space-y-4">
+                  <div class="flex flex-wrap justify-between items-center gap-2">
+                     <div class="text-xs sm:text-sm font-semibold flex items-center gap-2" style="color:#fde68a">
+                        <i class="fa-solid fa-table text-yellow-400"></i>
+                        <span>Live Target Database (Your Outreach Contacts)</span>
+                     </div>
+                  </div>
+                  <div id="leads-container" class="border-2 rounded min-h-[16rem] bg-[#1f150d] relative flex flex-col overflow-hidden" style="border-color:#fbbf24;">
+                    <div class="text-center p-6 m-auto">
+                       <p class="text-sm" style="color:#fde68a">Loading database connection...</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB PANEL 2: STRATEGY & EMPLOYEE HANDBOOK -->
+                <div id="panel-resources" class="hidden space-y-6">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Strategic Proposal -->
+                    <div class="space-y-2">
+                      <div class="text-xs sm:text-sm font-semibold flex justify-between items-center" style="color:#fde68a">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-file-pdf text-red-400"></i>Strategic Proposal</div>
+                        <a id="outreach-strategy-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs hover:underline flex items-center gap-1 text-yellow-400 font-semibold">
+                          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
+                        </a>
+                      </div>
+                      <div class="h-80 sm:h-96 border-2 rounded overflow-hidden flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
+                        <iframe id="outreach-strategy-frame" src="about:blank" class="w-full h-full" title="Strategic Proposal PDF"></iframe>
+                      </div>
+                    </div>
+
+                    <!-- Employee Handbook -->
+                    <div class="space-y-2">
+                      <div class="text-xs sm:text-sm font-semibold flex justify-between items-center" style="color:#fde68a">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-file-pdf text-amber-400"></i>Employee Handbook</div>
+                        <a id="outreach-handbook-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs hover:underline flex items-center gap-1 text-yellow-400 font-semibold">
+                          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
+                        </a>
+                      </div>
+                      <div class="h-80 sm:h-96 border-2 rounded overflow-hidden flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
+                        <iframe id="outreach-handbook-frame" src="about:blank" class="w-full h-full" title="Employee Handbook PDF"></iframe>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB PANEL 3: SUBMISSION FORM -->
+                <div id="panel-form" class="hidden space-y-3">
+                  <div class="text-xs sm:text-sm font-semibold flex justify-between items-center" style="color:#fde68a">
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-clipboard-list text-green-400"></i>Submission Form &amp; Proof of Work</div>
+                    <a id="outreach-form-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs hover:underline flex items-center gap-1 text-yellow-400 font-semibold">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
+                    </a>
+                  </div>
+                  <div class="h-[520px] sm:h-[650px] border-2 rounded overflow-hidden flex items-center justify-center bg-[#1f150d]" style="border-color:#fbbf24;">
+                    <iframe id="outreach-form-frame" src="about:blank" class="w-full h-full" title="Submission Form"></iframe>
+                  </div>
+                </div>
+
+              </div>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEPARTMENTS ARENA -->
+    <section id="contests" class="py-16 sm:py-24 px-4 sm:px-6 md:px-10">
+      <div class="max-w-7xl mx-auto">
+        <!-- Heading -->
+        <div class="text-center mb-12 sm:mb-16">
+          <h2
+            class="text-3xl sm:text-4xl md:text-5xl font-black mb-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
+            style="color:#fef3c7"
+          >
+            <span
+              class="inline-flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2"
+              style="background:#1f160c;border-color:#fbbf24"
+            >
+              <i class="fa-solid fa-fire" style="color:#f59e0b"></i>
+            </span>
+            Departments Arena
+          </h2>
+          <div class="divider"></div>
+          <p class="text-base sm:text-lg max-w-2xl mx-auto" style="color:#fde68a">
+            Choose your field, enter the arena, and open a focused panel with
+            details, video briefing, Google Form, and prasāda (prize) for each
+            department.
+          </p>
+        </div>
+
+        <!-- Fields Grid: 1 col on mobile, 2 on tablet, 4 on desktop -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-12">
+          <!-- Brainstorming -->
+          <div
+            class="parchment-card p-6 flex flex-col items-start gap-3 bg-gradient-to-br from-[#4b341e]/90 to-[#26170d]/95 relative pointer-events-none"
+            data-aos="zoom-in-up"
+          >
+            <div class="coming-soon-glass">
+              <span class="coming-soon-text">Coming Soon</span>
+            </div>
+            <span class="corner-glyph top-left">
+              <i class="fa-solid fa-brain"></i>
+            </span>
+            <span class="corner-glyph bottom-right">
+              <i class="fa-solid fa-lightbulb"></i>
+            </span>
+            <div class="flex items-center gap-3 mb-2">
+              <span
+                class="h-9 w-9 rounded-full flex items-center justify-center border"
+                style="background:#3b2919;border-color:#fbbf24"
+              >
+                <i class="fa-solid fa-lightbulb" style="color:#facc15"></i>
+              </span>
+              <div class="text-left">
+                <p
+                  class="text-xs uppercase tracking-[0.25em]"
+                  style="color:#facc15"
+                >
+                  Field
+                </p>
+                <h3 class="text-xl font-bold" style="color:#fef3c7">
+                  Brainstorming
+                </h3>
+              </div>
+            </div>
+            <p class="text-sm leading-relaxed" style="color:#fde68a">
+              Idea manthan: problem statements, raw concepts, and high‑tempo
+              ideation rounds.
+            </p>
+            <p
+              class="mt-2 text-xs font-semibold"
+              style="color:#fbbf24"
+            >
+              Prasāda: ₹3,000 + goodies
+            </p>
+          </div>
+
+          <!-- Editing -->
+          <div
+            class="parchment-card p-6 flex flex-col items-start gap-3 bg-gradient-to-br from-[#4b341e]/90 to-[#26170d]/95 relative pointer-events-none"
+            data-aos="zoom-in-up"
+            data-aos-delay="80"
+          >
+            <div class="coming-soon-glass">
+              <span class="coming-soon-text">Coming Soon</span>
+            </div>
+            <span class="corner-glyph top-left">
+              <i class="fa-solid fa-pen-fancy"></i>
+            </span>
+            <span class="corner-glyph bottom-right">
+              <i class="fa-solid fa-scissors"></i>
+            </span>
+            <div class="flex items-center gap-3 mb-2">
+              <span
+                class="h-9 w-9 rounded-full flex items-center justify-center border"
+                style="background:#3b2919;border-color:#fbbf24"
+              >
+                <i class="fa-solid fa-pen-to-square" style="color:#facc15"></i>
+              </span>
+              <div class="text-left">
+                <p
+                  class="text-xs uppercase tracking-[0.25em]"
+                  style="color:#facc15"
+                >
+                  Field
+                </p>
+                <h3 class="text-xl font-bold" style="color:#fef3c7">
+                  Editing
+                </h3>
+              </div>
+            </div>
+            <p class="text-sm leading-relaxed" style="color:#fde68a">
+              Shilp for words, visuals, or videos: polish, trims, refinements,
+              and aesthetic judgment.
+            </p>
+            <p
+              class="mt-2 text-xs font-semibold"
+              style="color:#fbbf24"
+            >
+              Prasāda: ₹3,000 + goodies
+            </p>
+          </div>
+
+          <!-- Research -->
+          <div
+            class="parchment-card p-6 flex flex-col items-start gap-3 bg-gradient-to-br from-[#4b341e]/90 to-[#26170d]/95 relative pointer-events-none"
+            data-aos="zoom-in-up"
+            data-aos-delay="160"
+          >
+            <div class="coming-soon-glass">
+              <span class="coming-soon-text">Coming Soon</span>
+            </div>
+            <span class="corner-glyph top-left">
+              <i class="fa-solid fa-book"></i>
+            </span>
+            <span class="corner-glyph bottom-right">
+              <i class="fa-solid fa-scroll"></i>
+            </span>
+            <div class="flex items-center gap-3 mb-2">
+              <span
+                class="h-9 w-9 rounded-full flex items-center justify-center border"
+                style="background:#3b2919;border-color:#fbbf24"
+              >
+                <i
+                  class="fa-solid fa-magnifying-glass"
+                  style="color:#facc15"
+                ></i>
+              </span>
+              <div class="text-left">
+                <p
+                  class="text-xs uppercase tracking-[0.25em]"
+                  style="color:#facc15"
+                >
+                  Field
+                </p>
+                <h3 class="text-xl font-bold" style="color:#fef3c7">
+                  Research
+                </h3>
+              </div>
+            </div>
+            <p class="text-sm leading-relaxed" style="color:#fde68a">
+              Tattva‑style deep dives: sources, data, references, and structured
+              arguments.
+            </p>
+            <p
+              class="mt-2 text-xs font-semibold"
+              style="color:#fbbf24"
+            >
+              Prasāda: ₹3,000 + goodies
+            </p>
+          </div>
+
+          <!-- Web Development -->
+          <div
+            class="parchment-card p-6 flex flex-col items-start gap-3 bg-gradient-to-br from-[#4b341e]/90 to-[#26170d]/95 relative pointer-events-none"
+            data-aos="zoom-in-up"
+            data-aos-delay="240"
+          >
+            <div class="coming-soon-glass">
+              <span class="coming-soon-text">Coming Soon</span>
+            </div>
+            <span class="corner-glyph top-left">
+              <i class="fa-solid fa-code"></i>
+            </span>
+            <span class="corner-glyph bottom-right">
+              <i class="fa-solid fa-terminal"></i>
+            </span>
+            <div class="flex items-center gap-3 mb-2">
+              <span
+                class="h-9 w-9 rounded-full flex items-center justify-center border"
+                style="background:#3b2919;border-color:#fbbf24"
+              >
+                <i class="fa-solid fa-code" style="color:#facc15"></i>
+              </span>
+              <div class="text-left">
+                <p
+                  class="text-xs uppercase tracking-[0.25em]"
+                  style="color:#facc15"
+                >
+                  Field
+                </p>
+                <h3 class="text-xl font-bold" style="color:#fef3c7">
+                  Web Development
+                </h3>
+              </div>
+            </div>
+            <p class="text-sm leading-relaxed" style="color:#fde68a">
+              Yantra building: frontend, backend, or fullstack – ship usable,
+              deployable experiences.
+            </p>
+            <p
+              class="mt-2 text-xs font-semibold"
+              style="color:#fbbf24"
+            >
+              Prasāda: ₹3,000 + goodies
+            </p>
+          </div>
+        </div>
+
+        <!-- Enter Arena CTA -->
+        <div class="text-center mb-10">
+          <button
+            class="btn-ancient text-lg px-10 py-4 inline-flex items-center gap-3 opacity-50 cursor-not-allowed"
+          >
+            <i class="fa-solid fa-swords"></i>
+            Arena Opening Soon
+          </button>
+        </div>
+
+        <!-- Dynamic Arena Details Panel -->
+        <div
+          id="arena-details"
+          class="parchment-card p-4 sm:p-8 md:p-10 mt-4 hidden bg-gradient-to-br from-[#3b2919]/95 to-[#1f150d]/95"
+          data-aos="fade-up"
+        >
+          <span class="corner-glyph top-left">
+            <i class="fa-solid fa-sun"></i>
+          </span>
+          <span class="corner-glyph bottom-right">
+            <i class="fa-solid fa-moon"></i>
+          </span>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10 items-start">
+            <!-- Left: Text + Prize -->
+            <div>
+              <p
+                id="arena-badge"
+                class="inline-flex items-center gap-2 px-4 py-1 text-xs font-black uppercase tracking-[0.25em]"
+                style="border:1px solid #fbbf24;background:#3b2919;color:#facc15"
+              >
+                Field: Brainstorming
+              </p>
+              <h3
+                class="text-3xl font-black mt-5 mb-3"
+                id="arena-title"
+                style="color:#fef3c7"
+              >
+                Brainstorming Arena
+              </h3>
+              <p
+                id="arena-desc"
+                class="text-sm md:text-base leading-relaxed mb-6"
+                style="color:#fde68a"
+              >
+                Engage in guided manthan – structured idea rounds with prompts
+                inspired by real founders and product problems.
+              </p>
+
+              <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                <div
+                  class="p-4 flex flex-col gap-1"
+                  style="border:2px solid #fbbf24;background:#362514"
+                >
+                  <p
+                    class="text-xs uppercase tracking-[0.25em]"
+                    style="color:#facc15"
+                  >
+                    Prasāda (Prize)
+                  </p>
+                  <p
+                    id="arena-prize"
+                    class="text-lg font-bold"
+                    style="color:#fef3c7"
+                  >
+                    ₹3,000 + curated goodies
+                  </p>
+                </div>
+                <div
+                  class="p-4 flex flex-col gap-1"
+                  style="border:2px solid #fbbf24;background:#2b1b10"
+                >
+                  <p
+                    class="text-xs uppercase tracking-[0.25em]"
+                    style="color:#facc15"
+                  >
+                    Mode & Format
+                  </p>
+                  <p
+                    id="arena-format"
+                    class="text-sm"
+                    style="color:#fde68a"
+                  >
+                    Online; prompts released in phases. Solo or team, as
+                    mentioned in the Google Form.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Video + Google Form -->
+            <div class="space-y-4">
+              <div
+                class="text-sm font-semibold"
+                style="color:#fde68a"
+              >
+                <i class="fa-solid fa-video" style="color:#fbbf24;margin-right:0.5rem"></i>
+                Arena Briefing Video / Drive
+              </div>
+              <div
+                class="relative w-full aspect-video border-2"
+                style="border-color:#fbbf24;background:#000"
+              >
+                <iframe
+                  id="arena-video"
+                  class="w-full h-full"
+                  src="about:blank"
+                  title="Arena intro"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+
+              <div
+                class="text-sm font-semibold mt-4"
+                style="color:#fde68a"
+              >
+                <i class="fa-solid fa-scroll" style="color:#fbbf24;margin-right:0.5rem"></i>
+                Official Google Form (Registration & Submission)
+              </div>
+              <div
+                class="h-72 overflow-hidden"
+                style="border:2px solid #fbbf24;background:#1f150d"
+              >
+                <iframe
+                  id="arena-form"
+                  src="about:blank"
+                  class="w-full h-full"
+                  frameborder="0"
+                  marginheight="0"
+                  marginwidth="0"
+                ></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <!-- FOOTER WITH PRIVACY & TERMS -->
+    <footer class="mt-16 py-8 border-t border-yellow-500/20 bg-[#160d07] text-center text-xs text-yellow-200/60">
+      <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span class="font-['Space_Grotesk'] font-bold text-yellow-400 tracking-wider">PREARN</span>
+          <span>&copy; 2026 Prearn Platform. All rights reserved.</span>
+        </div>
+        <div class="flex items-center gap-4 text-xs font-semibold">
+          <button type="button" onclick="openPrivacyModal()" class="hover:text-yellow-400 transition underline underline-offset-4">Privacy Policy</button>
+          <span>&bull;</span>
+          <button type="button" onclick="openTermsModal()" class="hover:text-yellow-400 transition underline underline-offset-4">Terms of Service</button>
+          <span>&bull;</span>
+          <a href="mailto:officialprearn@gmail.com" class="hover:text-yellow-400 transition">Security Disclosure</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- LEGAL / PRIVACY MODAL -->
+    <div id="legal-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+      <div class="bg-[#24170e] border border-yellow-500/40 rounded-xl max-w-2xl w-full p-6 max-h-[85vh] overflow-y-auto text-left shadow-2xl">
+        <div class="flex items-center justify-between border-b border-yellow-500/20 pb-3 mb-4">
+          <h3 id="legal-modal-title" class="text-lg font-bold text-yellow-400 font-['Space_Grotesk']">Privacy Policy</h3>
+          <button type="button" onclick="closeLegalModal()" class="text-gray-400 hover:text-white p-1 text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="legal-modal-body" class="text-xs text-yellow-100/80 leading-relaxed space-y-3 font-sans">
+        </div>
+        <div class="mt-6 pt-3 border-t border-yellow-500/20 text-right">
+          <button type="button" onclick="closeLegalModal()" class="btn-ancient text-xs py-2 px-5">Close</button>
+        </div>
       </div>
     </div>
-    <div class="copyright">© 2027 Prearn · Prearnothon at DTU, Delhi</div>
-  </section>
 
-  <!-- THE MOVING ORANGE O -->
-  <div id="o-mover" aria-hidden="true"><div data-wheel="orange" id="o-wheel"></div></div>
+    <script>
+      AOS.init({
+        once: true,
+        duration: 700,
+        easing: "ease-out-quart"
+      });
 
-  <div class="hint" id="hint" aria-hidden="true">Scroll to explore<i></i></div>
-</main>
+      const fieldConfig = {
+        brainstorming: {
+          badge: "Field: Brainstorming",
+          title: "Brainstorming Arena",
+          desc:
+            "Guided manthan with structured prompts to solve real problems through ideas, flows, and frameworks.",
+          prize: "₹3,000 + curated goodies",
+          format:
+            "Online; timed idea rounds, solo or small teams. Exact rules in the Google Form.",
+          video: "https://www.youtube.com/embed/dQw4w9WgXcQ", // TODO: replace
+          form:
+            "https://docs.google.com/forms/d/e/FORM_ID/viewform?embedded=true" // TODO: replace
+        },
+        editing: {
+          badge: "Field: Editing",
+          title: "Editing Arena",
+          desc:
+            "Polish content, visuals, or edits for campaigns, reels, decks, or pages with shilpī-level attention.",
+          prize: "₹3,000 + curated goodies",
+          format:
+            "Online; submit files/links via the Google Form. Evaluated on clarity, aesthetics, and precision.",
+          video: "https://www.youtube.com/embed/dQw4w9WgXcQ", // TODO: replace
+          form:
+            "https://docs.google.com/forms/d/e/FORM_ID/viewform?embedded=true" // TODO: replace
+        },
+        research: {
+          badge: "Field: Research",
+          title: "Research Arena",
+          desc:
+            "Go deep into sources, data, and arguments. Deliver structured briefs, reports, or insight docs.",
+          prize: "₹3,000 + curated goodies",
+          format:
+            "Online; written submissions with references. Details and format inside the Google Form.",
+          video: "https://www.youtube.com/embed/dQw4w9WgXcQ", // TODO: replace
+          form:
+            "https://docs.google.com/forms/d/e/FORM_ID/viewform?embedded=true" // TODO: replace
+        },
+        webdev: {
+          badge: "Field: Web Development",
+          title: "Web Development Arena",
+          desc:
+            "Ship live yantras: landing pages, tools, or mini-apps with clean UX and solid code.",
+          prize: "₹3,000 + curated goodies",
+          format:
+            "Online; GitHub repo + deploy link via Google Form. Judged on UX, performance, and code quality.",
+          video: "https://www.youtube.com/embed/dQw4w9WgXcQ", // TODO: replace
+          form:
+            "https://docs.google.com/forms/d/e/FORM_ID/viewform?embedded=true" // TODO: replace
+        }
+      };
 
-<div class="scroll-indicator" aria-hidden="true"><div class="scroll-indicator-fill" id="scroll-fill"></div></div>
-<canvas id="webgl" aria-hidden="true"></canvas>
-<div class="cglow" id="cglow" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
+      let currentField = "brainstorming";
 
-<div class="sr-only">
-  <h1>Prearnothon — by Prearn, at Delhi Technological University (DTU), Delhi · 30–31 January 2027</h1>
-  <p>Coming soon · Jan 2027. A two-day flagship competition for student founders, consulting and strategy talent, product builders and AI/ML and tech innovators. ₹50,00,000 (₹50 Lakh) total prize pool, official certificates for all attendees. Registration and competitions are free; the optional AI workshop or lab may carry a fee. 5,000+ online registrations; approximately 1,000 on-site attendees, subject to campus capacity; ~50,000+ network followers.</p>
-  <h2>Tracks</h2>
-  <ul>
-    <li>Strategy &amp; Consulting — live corporate cases, costed recommendations and commercial pitches.</li>
-    <li>Product, AI/ML &amp; Build — a problem brief turned into a functional prototype or AI workflow.</li>
-    <li>Ideathon — first-principles problem solving and a first-user experiment.</li>
-    <li>Venture &amp; Pitch Arena — early-stage ventures pitch prototypes, traction and 30-day launch plans.</li>
-    <li>Shared experiences: Founder &amp; Industry Sessions; Networking &amp; Founder Match; Grand Showcase &amp; Awards.</li>
-  </ul>
-  <h2>Timeline</h2>
-  <p>Registration at www.prearn.com, online aptitude screening, campus invitation for approximately 1,000 attendees, Grand Showcase with awards and certificates. Day 1 is 30 Jan 2027 and Day 2 is 31 Jan 2027 at DTU, Delhi. Detailed schedule: announcing soon.</p>
-  <h2>Prizes</h2>
-  <p>₹50 Lakh total prize pool. Pillar awards to be announced.</p>
-  <h2>Contact</h2>
-  <p>Saksham — saksham@prearn.com. Moksh — moksh@prearn.com. Instagram and YouTube @saksham1067. Website www.prearn.com. Register at https://www.prearn.com.</p>
-</div>
-<noscript>
-  <div style="position:fixed;inset:0;z-index:100;background:#050505;color:#F5F1E8;padding:40px 24px;overflow:auto;font-family:system-ui,sans-serif;line-height:1.6">
-    <h1 style="color:#E9B949">Prearnothon — DTU Delhi · 30–31 Jan 2027</h1>
-    <p>Two days of founder, strategy, product and AI/ML challenges at Delhi Technological University. ₹50 Lakh prize pool. Free registration. Coming soon · Jan 2027.</p>
-    <p><a style="color:#E9B949" href="https://www.prearn.com">Register at www.prearn.com</a> · saksham@prearn.com · moksh@prearn.com</p>
-    <p>This site's animations need JavaScript enabled.</p>
-  </div>
-</noscript>
+      function updateArenaPanel(cfg) {
+        document.getElementById("arena-badge").textContent = cfg.badge;
+        document.getElementById("arena-title").textContent = cfg.title;
+        document.getElementById("arena-desc").textContent = cfg.desc;
+        document.getElementById("arena-prize").textContent = cfg.prize;
+        document.getElementById("arena-format").textContent = cfg.format;
+        document.getElementById("arena-video").src = cfg.video;
+        document.getElementById("arena-form").src = cfg.form;
 
-<script src="js/loader.js" defer></script>
-</body>
+        const panel = document.getElementById("arena-details");
+        panel.classList.remove("hidden");
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function selectField(key) {
+        currentField = key;
+        updateArenaPanel(fieldConfig[key]);
+      }
+
+      function openArena() {
+        updateArenaPanel(fieldConfig[currentField]);
+      }
+      function toggleBusinessOutreach() {
+        const content = document.getElementById("business-outreach-content");
+        const icon = document.getElementById("business-outreach-icon");
+        
+        if (content.classList.contains("hidden")) {
+          content.classList.remove("hidden");
+          icon.style.transform = "rotate(180deg)";
+        } else {
+          content.classList.add("hidden");
+          icon.style.transform = "rotate(0deg)";
+        }
+      }
+
+      function toggleMobileMenu() {
+        const menu = document.getElementById('mobile-nav-dropdown');
+        const icon = document.getElementById('mobile-menu-icon');
+        if (!menu) return;
+        const isHidden = menu.classList.contains('hidden');
+        if (isHidden) {
+          menu.classList.remove('hidden');
+          if (icon) {
+            icon.classList.remove('fa-bars');
+            icon.classList.add('fa-xmark');
+          }
+        } else {
+          menu.classList.add('hidden');
+          if (icon) {
+            icon.classList.remove('fa-xmark');
+            icon.classList.add('fa-bars');
+          }
+        }
+      }
+
+      function openPrivacyModal() {
+        const modal = document.getElementById('legal-modal');
+        const title = document.getElementById('legal-modal-title');
+        const body = document.getElementById('legal-modal-body');
+        if (!modal || !title || !body) return;
+        title.innerText = "Privacy Policy";
+        body.innerHTML = `
+          <p><strong>1. Information Collection:</strong> Prearn collects contact information provided during Google Authentication (name, email) solely for account identity, lead assignment, and platform accountability.</p>
+          <p><strong>2. Business Outreach Data:</strong> Prospective client contacts and phone numbers provided for cold calling are handled under strict confidentiality and are not sold, shared, or distributed to third parties.</p>
+          <p><strong>3. Security:</strong> All database operations are secured via Firebase Authentication and server-enforced Firestore Security Rules with role-based access control.</p>
+          <p><strong>4. Data Retention & Deletion:</strong> Users may request the deletion of their caller profile or associated logs by contacting our security team at <a href="mailto:officialprearn@gmail.com" class="text-yellow-400 underline">officialprearn@gmail.com</a>.</p>
+        `;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function openTermsModal() {
+        const modal = document.getElementById('legal-modal');
+        const title = document.getElementById('legal-modal-title');
+        const body = document.getElementById('legal-modal-body');
+        if (!modal || !title || !body) return;
+        title.innerText = "Terms of Service";
+        body.innerHTML = `
+          <p><strong>1. Outreach Conduct:</strong> Authorized callers must interact professionally and adhere to applicable telemarketing guidelines and communication ethics.</p>
+          <p><strong>2. Lead Integrity:</strong> Assigned leads are for personal outreach use only. Scraping, unauthorized bulk exporting, or automated harvesting of database contacts is strictly prohibited and subject to account suspension.</p>
+          <p><strong>3. Commission & Rewards:</strong> Prasada commissions and task rewards are credited per verified deal completion and approved submission verification.</p>
+        `;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeLegalModal() {
+        const modal = document.getElementById('legal-modal');
+        if (modal) {
+          modal.classList.remove('flex');
+          modal.classList.add('hidden');
+        }
+      }
+
+      function switchOutreachTab(tabName) {
+        const tabs = ['leads', 'resources', 'form', 'all'];
+        tabs.forEach(t => {
+          const btn = document.getElementById('tab-btn-' + t);
+          const panel = document.getElementById('panel-' + t);
+          if (btn) {
+            if (t === tabName) {
+              btn.classList.add('bg-yellow-500', 'text-[#120c08]');
+              btn.classList.remove('text-yellow-300');
+            } else {
+              btn.classList.remove('bg-yellow-500', 'text-[#120c08]');
+              btn.classList.add('text-yellow-300');
+            }
+          }
+          if (panel) {
+            if (tabName === 'all') {
+              panel.classList.remove('hidden');
+            } else if (t === tabName) {
+              panel.classList.remove('hidden');
+            } else {
+              panel.classList.add('hidden');
+            }
+          }
+        });
+      }
+
+      // SECURE FIREBASE CREDENTIAL LOADER (OBFUSCATED AT RUNTIME)
+      function _loadFirebaseConfig() {
+        const _enc = "K1AEERslNhxBT1AoPQMyOxAmOEkFXUADAwEiWDweFCMmBzskOgB+OwURVAgDQ1d/YEpHTVAPJhELMR0EFRA9SlNHHBZXUUBYfRAEVkcPfQMKBxcLFQo2CRkVQgddXRAacgIXDhgLMBEqEVBTVgkhDQgXAklQUQUDMVBJQwEaPBcCEhcrARo4DR1HVkZCQldXIhxIAxNZZgRNExsbERsyGwwWGAtAUVVTfhMVEVBCcQgGBgEIExA9DzoAAgBXQntSckhHVkdXY1RbQUVRQU9nSkVHDRRCeVYUalBUW0VbalVSTUZeTExlXFMSCQYIA1BQMUBWUBBbYFEGQUpaQhs2XFwDXUYeEl9TMQEQExcDNgsXPBZLTlsURVE/VC5/dXQFCEZHHA==";
+        const _k = "PrearnSecurityShield2026";
+        const _bin = atob(_enc);
+        let _res = "";
+        for (let i = 0; i < _bin.length; i++) {
+          _res += String.fromCharCode(_bin.charCodeAt(i) ^ _k.charCodeAt(i % _k.length));
+        }
+        return JSON.parse(_res);
+      }
+
+      const firebaseConfig = _loadFirebaseConfig();
+
+      // Initialize Firebase
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+      const provider = new firebase.auth.GoogleAuthProvider();
+
+      // SECURE OBFUSCATED DEFAULT OUTREACH CONFIG
+      function _loadDefaultOutreachConfig() {
+        const _enc = "K1ATCBYLICAGHkdbQQAnHBkWVksdSV1DJAdLAxdBKCEBQQQNIhoaBiRHQEZBREBXJBcCGCIKKSAGHkdbQQAnHBkWVksdVEBfJhdLBh0BKBkRXAYODkc1AQUAQwAdAVhePhcPDB1XOQUtAFNYFSk4OQMKAFR2BVdsYzQkBT4MYAMdFxJDT0o7CQcBDgtdW2JSNicXDVBUbR0ABhUSWUd8DBsMGgEcV11ZNx4ATxEBIloSGwkETAx8WR8iQTFDZm1yEQsfWSgvGAdEHQcZVyU+KgItXhZkXlBhfwQMBAVMY1cHBwcMChsgAQYLKgtAXWdEPFBfQxoaOwUHSEpOBwcwG0cCAwtVXFcYMx0IThQBPRgHXQFOBkdiLigsHDV+Y1FZP0oUNToiHDJGFjZREB0GUVgCFDV+WGZ9Fx4QKUIXfR4tGx0VETo8OT8HHiViRx1AORcSBx0cIlcJ";
+        const _k = "PrearnOutreachShield2026";
+        const _bin = atob(_enc);
+        let _res = "";
+        for (let i = 0; i < _bin.length; i++) {
+          _res += String.fromCharCode(_bin.charCodeAt(i) ^ _k.charCodeAt(i % _k.length));
+        }
+        return JSON.parse(_res);
+      }
+
+      const defaultOutreachConfig = _loadDefaultOutreachConfig();
+
+      function formatYouTubeEmbedUrl(url) {
+        if (!url) return '';
+        const trimmed = url.trim();
+        if (trimmed.includes('youtube.com/embed/')) return trimmed;
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+        const match = trimmed.match(regExp);
+        if (match && match[2].length === 11) {
+          return `https://www.youtube.com/embed/${match[2]}?rel=0`;
+        }
+        return trimmed;
+      }
+
+      function formatYouTubeWatchUrl(url) {
+        if (!url) return '';
+        const trimmed = url.trim();
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+        const match = trimmed.match(regExp);
+        if (match && match[2].length === 11) {
+          return `https://www.youtube.com/watch?v=${match[2]}`;
+        }
+        return trimmed;
+      }
+
+      function formatDriveUrl(url, mode) {
+        if (!url) return '';
+        const trimmed = url.trim();
+        const driveMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (driveMatch && driveMatch[1]) {
+          const fileId = driveMatch[1];
+          if (mode === 'preview') {
+            return `https://drive.google.com/file/d/${fileId}/preview`;
+          }
+          return `https://drive.google.com/file/d/${fileId}/view`;
+        }
+        return trimmed;
+      }
+
+      function formatFormUrl(url, mode) {
+        if (!url) return '';
+        const trimmed = url.trim();
+        if (trimmed.includes('docs.google.com/forms')) {
+          if (mode === 'embed') {
+            if (!trimmed.includes('embedded=true')) {
+              return trimmed + (trimmed.includes('?') ? '&embedded=true' : '?embedded=true');
+            }
+          } else {
+            return trimmed.replace(/[?&]embedded=true/, '');
+          }
+        }
+        return trimmed;
+      }
+
+      let latestOutreachConfig = defaultOutreachConfig;
+
+      function applyOutreachConfig(cfg) {
+        if (!cfg) return;
+        latestOutreachConfig = cfg;
+        const video = cfg.videoUrl || defaultOutreachConfig.videoUrl;
+        const strategy = cfg.strategyPdfUrl || defaultOutreachConfig.strategyPdfUrl;
+        const handbook = cfg.handbookPdfUrl || defaultOutreachConfig.handbookPdfUrl;
+        const form = cfg.submissionFormUrl || defaultOutreachConfig.submissionFormUrl;
+
+        const videoFrame = document.getElementById('outreach-video-frame');
+        const videoLink = document.getElementById('outreach-video-link');
+        if (videoFrame) videoFrame.src = formatYouTubeEmbedUrl(video);
+        if (videoLink) videoLink.href = formatYouTubeWatchUrl(video);
+
+        if (currentUser) {
+          const strategyFrame = document.getElementById('outreach-strategy-frame');
+          const strategyLink = document.getElementById('outreach-strategy-link');
+          if (strategyFrame) strategyFrame.src = formatDriveUrl(strategy, 'preview');
+          if (strategyLink) strategyLink.href = formatDriveUrl(strategy, 'view');
+
+          const handbookFrame = document.getElementById('outreach-handbook-frame');
+          const handbookLink = document.getElementById('outreach-handbook-link');
+          if (handbookFrame) handbookFrame.src = formatDriveUrl(handbook, 'preview');
+          if (handbookLink) handbookLink.href = formatDriveUrl(handbook, 'view');
+
+          const formFrame = document.getElementById('outreach-form-frame');
+          const formLink = document.getElementById('outreach-form-link');
+          if (formFrame) formFrame.src = formatFormUrl(form, 'embed');
+          if (formLink) formLink.href = formatFormUrl(form, 'view');
+        }
+      }
+
+      // Realtime listener for Outreach Task configuration
+      db.collection('config').doc('business_outreach').onSnapshot(doc => {
+        if (doc.exists) {
+          applyOutreachConfig(doc.data());
+        } else {
+          applyOutreachConfig(defaultOutreachConfig);
+        }
+      }, err => {
+        console.warn("Outreach config listener error, using defaults:", err);
+        applyOutreachConfig(defaultOutreachConfig);
+      });
+
+      let currentUser = null;
+
+      // Listen to Auth State Changes
+      auth.onAuthStateChanged(async (user) => {
+        const authBanner = document.getElementById("auth-gate-banner");
+        const privateContent = document.getElementById("private-content");
+        
+        if (user) {
+          // CHECK BAN STATUS
+          try {
+             const banDoc = await db.collection('banned_users').doc(user.email.toLowerCase()).get();
+             if (banDoc.exists) {
+                alert("Access Denied: Your account has been suspended by the administrator.");
+                await auth.signOut();
+                return;
+             }
+          } catch (e) {
+             console.error("Error checking ban status", e);
+          }
+
+          currentUser = user;
+          if(authBanner) authBanner.classList.add("hidden");
+          if(privateContent) privateContent.classList.remove("hidden");
+          const emailDisplay = document.getElementById("user-email-display");
+          if(emailDisplay) emailDisplay.innerText = user.email;
+          applyOutreachConfig(latestOutreachConfig);
+          loadMyLeads();
+        } else {
+          currentUser = null;
+          if(authBanner) authBanner.classList.remove("hidden");
+          if(privateContent) privateContent.classList.add("hidden");
+          document.getElementById('leads-container').innerHTML = '';
+          ['outreach-strategy-frame', 'outreach-handbook-frame', 'outreach-form-frame'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.src = 'about:blank';
+          });
+          ['outreach-strategy-link', 'outreach-handbook-link', 'outreach-form-link'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.href = '#';
+          });
+        }
+      });
+
+      let lastLeadsRequestTime = 0;
+      const LEADS_REQUEST_COOLDOWN_MS = 10000; // 10s client debounce
+
+      async function requestLeads() {
+        if (!currentUser) return;
+        const now = Date.now();
+        if (now - lastLeadsRequestTime < LEADS_REQUEST_COOLDOWN_MS) {
+          const waitSec = Math.ceil((LEADS_REQUEST_COOLDOWN_MS - (now - lastLeadsRequestTime)) / 1000);
+          alert(`Rate Limit: Please wait ${waitSec}s before requesting more leads.`);
+          return;
+        }
+
+        const btn = document.getElementById('request-leads-btn');
+        if (btn) {
+          btn.disabled = true;
+          btn.innerText = "Requesting...";
+        }
+
+        try {
+          const snapshot = await db.collection('leads')
+                                  .where('status', '==', 'Unassigned')
+                                  .limit(20)
+                                  .get();
+          
+          if (snapshot.empty) {
+             alert("No more unassigned leads available in the database.");
+             if (btn) {
+               btn.innerText = "Request Leads";
+               btn.disabled = false;
+             }
+             return;
+          }
+
+          lastLeadsRequestTime = Date.now();
+          const batch = db.batch();
+          snapshot.docs.forEach(doc => {
+             batch.update(doc.ref, { 
+                status: 'Assigned',
+                assignedTo: currentUser.email.toLowerCase(),
+                assignedName: currentUser.displayName || currentUser.email.split('@')[0],
+                assignedAt: firebase.firestore.FieldValue.serverTimestamp()
+             });
+          });
+
+          await batch.commit();
+          // The onSnapshot listener will automatically refresh the UI!
+        } catch (e) {
+          console.error("Error requesting leads", e);
+          if (e.code === 'permission-denied') {
+             alert("Access Denied: You do not have permission to claim leads or your account may be restricted.");
+          } else {
+             alert("Error requesting leads. Please ensure the database is initialized.");
+          }
+          if (btn) {
+             btn.innerText = "Request Leads";
+             btn.disabled = false;
+          }
+        }
+      }
+
+      let userAllowedColumns = ['name', 'category', 'phone', 'email'];
+      let currentLeadsSnapshotDocs = [];
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isSafeUrl(url) {
+        if (!url) return false;
+        try {
+          const parsed = new URL(url, window.location.origin);
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function formatColumnLabel(key) {
+        if (!key) return "";
+        return key
+          .replace(/_/g, ' ')
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/\b\w/g, l => l.toUpperCase())
+          .trim();
+      }
+
+      // Sync allowed columns configured by Admin in real-time
+      if (typeof db !== 'undefined' && db) {
+        db.collection('config').doc('table_settings').onSnapshot(doc => {
+          if (doc.exists && doc.data().allowedColumns && Array.isArray(doc.data().allowedColumns)) {
+            userAllowedColumns = doc.data().allowedColumns;
+            if (currentLeadsSnapshotDocs && currentLeadsSnapshotDocs.length > 0) {
+              renderUserLeadsTable(currentLeadsSnapshotDocs);
+            }
+          }
+        }, err => {
+          console.warn("Could not listen to table_settings config:", err);
+        });
+      }
+
+      let userLeadsViewMode = (typeof window !== 'undefined' && window.innerWidth < 768) ? 'cards' : 'table';
+
+      function setUserLeadsView(mode) {
+        userLeadsViewMode = mode;
+        if (currentLeadsSnapshotDocs) {
+          renderUserLeadsTable(currentLeadsSnapshotDocs);
+        }
+      }
+
+      function renderUserLeadsTable(docs) {
+        const container = document.getElementById('leads-container');
+        if (!container) return;
+
+        // Update tab count badge
+        const tabBadge = document.getElementById('tab-leads-count');
+        if (tabBadge) {
+          tabBadge.textContent = docs ? docs.length : 0;
+        }
+
+        if (!docs || docs.length === 0) {
+          container.innerHTML = `
+            <div class="text-center p-6 sm:p-8 m-auto">
+              <div class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-3 border border-yellow-500/40">
+                 <i class="fa-solid fa-folder-open text-yellow-400 text-lg"></i>
+              </div>
+              <p class="mb-1 text-sm font-bold text-yellow-300">No active leads assigned.</p>
+              <p class="mb-4 text-xs text-gray-400">Claim 20 leads from the newly uploaded database to start outreach.</p>
+              <button id="request-leads-btn" onclick="requestLeads()" class="btn-ancient text-xs py-2.5 px-5">
+                 <i class="fa-solid fa-bolt mr-1"></i> Request 20 Leads
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        const activeCols = (userAllowedColumns && userAllowedColumns.length > 0)
+          ? userAllowedColumns
+          : ['name', 'category', 'phone', 'email'];
+
+        let allCompleted = true;
+        let rowNum = 1;
+
+        // Top Toolbar with View Switcher & Request More Leads Button
+        const toolbarHtml = `
+          <div class="flex flex-wrap justify-between items-center p-3 bg-[#2b1b10] border-b border-yellow-500/30 gap-2 shrink-0">
+             <div class="text-xs font-bold text-yellow-400 flex items-center gap-2">
+                <i class="fa-solid fa-address-book"></i>
+                <span>Your Active Leads (${docs.length})</span>
+             </div>
+             <div class="flex items-center gap-2">
+                <!-- Mobile / Desktop View Mode Switcher -->
+                <div class="inline-flex rounded border border-yellow-500/40 p-0.5 bg-[#1a120c]">
+                   <button type="button" onclick="setUserLeadsView('cards')" class="px-2.5 py-1 rounded text-[11px] font-bold transition flex items-center gap-1.5 ${userLeadsViewMode === 'cards' ? 'bg-yellow-500 text-[#120c08] shadow' : 'text-yellow-400 hover:text-white'}" title="Card view - optimal for phones & tablets">
+                      <i class="fa-solid fa-id-card"></i> <span>Cards</span>
+                   </button>
+                   <button type="button" onclick="setUserLeadsView('table')" class="px-2.5 py-1 rounded text-[11px] font-bold transition flex items-center gap-1.5 ${userLeadsViewMode === 'table' ? 'bg-yellow-500 text-[#120c08] shadow' : 'text-yellow-400 hover:text-white'}" title="Table view - spreadsheet format">
+                      <i class="fa-solid fa-table-list"></i> <span>Table</span>
+                   </button>
+                </div>
+                <button onclick="requestLeads()" id="request-leads-btn" class="px-2.5 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-500/40 rounded text-[11px] transition font-bold flex items-center gap-1">
+                   <i class="fa-solid fa-plus text-[9px]"></i> <span>+20 Leads</span>
+                </button>
+             </div>
+          </div>
+        `;
+
+        let contentHtml = '';
+
+        if (userLeadsViewMode === 'cards') {
+          // RESPONSIVE CARDS VIEW - Perfect for mobile & tablet screens
+          let cardsHtml = '';
+          docs.forEach(doc => {
+            const data = doc.data() || {};
+            if (data.status === 'Assigned') allCompleted = false;
+
+            let selectColor = "bg-[#2b1b10] text-gray-300 border-gray-600";
+            if (data.status === 'Red') selectColor = "bg-red-900/50 text-red-300 border-red-500";
+            if (data.status === 'Yellow') selectColor = "bg-yellow-900/50 text-yellow-300 border-yellow-500";
+            if (data.status === 'Green') selectColor = "bg-green-900/50 text-green-300 border-green-500";
+
+            // Extract main values
+            let nameVal = data.name || data.Name || data.business_name || data.businessName || '';
+            let phoneVal = data.phone || data.Phone || data.mobile || data.phoneNumber || '';
+            let emailVal = data.email || data.Email || data.mail || data.emailAddress || '';
+            let categoryVal = data.category || data.Category || data.industry || data.sector || '';
+
+            // Check custom fields
+            if (data.customFields) {
+              if (!nameVal && data.customFields.name) nameVal = data.customFields.name;
+              if (!phoneVal && data.customFields.phone) phoneVal = data.customFields.phone;
+              if (!emailVal && data.customFields.email) emailVal = data.customFields.email;
+              if (!categoryVal && data.customFields.category) categoryVal = data.customFields.category;
+            }
+
+            // Custom columns tags (other allowed columns)
+            let extraTagsHtml = '';
+            activeCols.forEach(col => {
+              const colL = col.toLowerCase();
+              if (['name', 'phone', 'email', 'category'].includes(colL)) return;
+              let val = data[col];
+              if (!val && data.customFields && data.customFields[col]) val = data.customFields[col];
+              if (val) {
+                const str = String(val).trim();
+                if (str.startsWith('http://') || str.startsWith('https://') || str.startsWith('www.')) {
+                  const url = str.startsWith('www.') ? `https://${str}` : str;
+                  if (isSafeUrl(url)) {
+                    extraTagsHtml += `
+                      <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] text-blue-400 hover:underline max-w-[200px] truncate bg-blue-900/20 px-2 py-0.5 rounded border border-blue-500/20">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i> ${escapeHtml(str.replace(/^https?:\/\//, ''))}
+                      </a>
+                    `;
+                  } else {
+                    extraTagsHtml += `
+                      <span class="inline-flex items-center gap-1 text-[11px] text-gray-300 bg-[#1f150d] px-2 py-0.5 rounded border border-yellow-500/20">
+                        <strong class="text-yellow-400 font-medium">${escapeHtml(formatColumnLabel(col))}:</strong> ${escapeHtml(str)}
+                      </span>
+                    `;
+                  }
+                } else {
+                  extraTagsHtml += `
+                    <span class="inline-flex items-center gap-1 text-[11px] text-gray-300 bg-[#1f150d] px-2 py-0.5 rounded border border-yellow-500/20">
+                      <strong class="text-yellow-400 font-medium">${escapeHtml(formatColumnLabel(col))}:</strong> ${escapeHtml(str)}
+                    </span>
+                  `;
+                }
+              }
+            });
+
+            cardsHtml += `
+              <div class="p-3.5 bg-[#24180e] rounded-lg border border-yellow-500/30 hover:border-yellow-500/50 transition shadow space-y-2.5">
+                <!-- Header: #, Category, Status -->
+                <div class="flex items-start justify-between gap-2">
+                   <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2 mb-1 flex-wrap">
+                         <span class="text-[10px] font-mono text-gray-400 bg-yellow-900/40 px-1.5 py-0.5 rounded border border-yellow-500/20">#${rowNum++}</span>
+                         ${categoryVal ? `<span class="text-[10px] text-yellow-400 bg-yellow-900/30 px-2 py-0.5 rounded border border-yellow-500/20 font-medium">${escapeHtml(categoryVal)}</span>` : ''}
+                      </div>
+                      <h4 class="text-sm sm:text-base font-bold text-white break-words">${escapeHtml(nameVal || 'Lead Contact')}</h4>
+                   </div>
+                   <div class="shrink-0">
+                      <select onchange="updateLeadStatus('${doc.id}', this.value)" class="text-xs p-1.5 rounded border focus:outline-none focus:ring-1 focus:ring-yellow-500 ${selectColor}">
+                         <option value="Assigned" ${data.status === 'Assigned' ? 'selected' : ''}>Pending (Call)</option>
+                         <option value="Red" ${data.status === 'Red' ? 'selected' : ''}>Red (Not Interested)</option>
+                         <option value="Yellow" ${data.status === 'Yellow' ? 'selected' : ''}>Yellow (Call Back)</option>
+                         <option value="Green" ${data.status === 'Green' ? 'selected' : ''}>Green (Interested)</option>
+                      </select>
+                   </div>
+                </div>
+
+                <!-- Contacts: Big Touchable Call & Email Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-yellow-500/10">
+                   ${phoneVal && phoneVal !== '-' ? `
+                      <div class="flex items-center justify-between p-2 rounded bg-[#1a120c] border border-yellow-500/20">
+                         <a href="tel:${escapeHtml(phoneVal)}" onclick="trackCall('${doc.id}')" class="flex items-center gap-2 text-xs font-mono font-bold text-yellow-400 hover:text-yellow-300 min-w-0 truncate" title="Tap to call directly">
+                            <span class="w-6 h-6 rounded-full bg-green-900/50 text-green-400 border border-green-500/40 flex items-center justify-center shrink-0">
+                               <i class="fa-solid fa-phone text-[10px]"></i>
+                            </span>
+                            <span class="truncate">${escapeHtml(phoneVal)}</span>
+                         </a>
+                         <button onclick="copyToClipboard('${escapeHtml(phoneVal)}')" class="p-1.5 text-gray-400 hover:text-white rounded shrink-0 ml-1" title="Copy phone number">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                         </button>
+                      </div>
+                   ` : `
+                      <div class="flex items-center gap-2 p-2 rounded bg-[#1a120c]/40 text-gray-500 text-xs">
+                         <i class="fa-solid fa-phone-slash text-[10px]"></i> No phone number
+                      </div>
+                   `}
+
+                   ${emailVal && emailVal !== '-' ? `
+                      <div class="flex items-center justify-between p-2 rounded bg-[#1a120c] border border-yellow-500/20">
+                         <a href="mailto:${escapeHtml(emailVal)}" class="flex items-center gap-2 text-xs font-medium text-yellow-300 hover:text-yellow-200 min-w-0 truncate" title="Tap to email">
+                            <span class="w-6 h-6 rounded-full bg-blue-900/50 text-blue-400 border border-blue-500/40 flex items-center justify-center shrink-0">
+                               <i class="fa-solid fa-envelope text-[10px]"></i>
+                            </span>
+                            <span class="truncate">${escapeHtml(emailVal)}</span>
+                         </a>
+                         <button onclick="copyToClipboard('${escapeHtml(emailVal)}')" class="p-1.5 text-gray-400 hover:text-white rounded shrink-0 ml-1" title="Copy email address">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                         </button>
+                      </div>
+                   ` : `
+                      <div class="flex items-center gap-2 p-2 rounded bg-[#1a120c]/40 text-gray-500 text-xs">
+                         <i class="fa-regular fa-envelope text-[10px]"></i> No email address
+                      </div>
+                   `}
+                </div>
+
+                ${extraTagsHtml ? `<div class="flex flex-wrap gap-1.5 pt-1">${extraTagsHtml}</div>` : ''}
+              </div>
+            `;
+          });
+
+          contentHtml = `
+            <div class="space-y-3 p-3 max-h-[30rem] overflow-y-auto touch-scroll">
+              ${cardsHtml}
+            </div>
+          `;
+
+        } else {
+          // SPREADSHEET TABLE VIEW - WITH HORIZONTAL SWIPE HELPER & SMOOTH TOUCH SCROLL
+          let headerHtml = '<th class="p-3 w-10 text-center">#</th>';
+          activeCols.forEach(col => {
+            headerHtml += `<th class="p-3 capitalize tracking-wider">${escapeHtml(formatColumnLabel(col))}</th>`;
+          });
+          headerHtml += '<th class="p-3 text-center">Status</th>';
+
+          let rowsHtml = '';
+          docs.forEach(doc => {
+            const data = doc.data() || {};
+            if (data.status === 'Assigned') allCompleted = false;
+
+            let selectColor = "bg-[#2b1b10] text-gray-300 border-gray-600";
+            if (data.status === 'Red') selectColor = "bg-red-900/50 text-red-300 border-red-500";
+            if (data.status === 'Yellow') selectColor = "bg-yellow-900/50 text-yellow-300 border-yellow-500";
+            if (data.status === 'Green') selectColor = "bg-green-900/50 text-green-300 border-green-500";
+
+            let cellsHtml = '';
+
+            activeCols.forEach(col => {
+              let val = data[col];
+              if (val === undefined || val === null || val === '') {
+                if (data.customFields && data.customFields[col] !== undefined) {
+                  val = data.customFields[col];
+                } else if (col === 'name' && (data.Name || data.business_name || data.businessName)) {
+                  val = data.Name || data.business_name || data.businessName;
+                } else if (col === 'phone' && (data.Phone || data.mobile || data.phoneNumber)) {
+                  val = data.Phone || data.mobile || data.phoneNumber;
+                } else if (col === 'email' && (data.Email || data.mail || data.emailAddress)) {
+                  val = data.Email || data.mail || data.emailAddress;
+                } else if (col === 'category' && (data.Category || data.industry || data.sector)) {
+                  val = data.Category || data.industry || data.sector;
+                }
+              }
+
+              const strVal = (val !== undefined && val !== null) ? String(val).trim() : '';
+              const colLower = col.toLowerCase();
+
+              if ((colLower === 'phone' || colLower.includes('phone') || colLower.includes('mobile')) && strVal && strVal !== '-') {
+                cellsHtml += `
+                  <td class="p-3">
+                    <div class="flex items-center gap-2">
+                      <a href="tel:${escapeHtml(strVal)}" onclick="trackCall('${doc.id}')" class="text-yellow-400 hover:underline font-mono" title="Click to call">
+                        <i class="fa-solid fa-phone text-[9px] mr-1"></i>${escapeHtml(strVal)}
+                      </a>
+                      <button onclick="copyToClipboard('${escapeHtml(strVal)}')" class="text-gray-400 hover:text-white" title="Copy phone number">
+                        <i class="fa-regular fa-copy"></i>
+                      </button>
+                    </div>
+                  </td>
+                `;
+              } else if ((colLower === 'email' || colLower.includes('email') || colLower.includes('mail')) && strVal && strVal !== '-') {
+                cellsHtml += `
+                  <td class="p-3">
+                    <div class="flex items-center gap-2">
+                      <a href="mailto:${escapeHtml(strVal)}" class="text-yellow-300 hover:underline max-w-[140px] truncate inline-block" title="Click to email">
+                        <i class="fa-solid fa-envelope text-[9px] mr-1"></i>${escapeHtml(strVal)}
+                      </a>
+                      <button onclick="copyToClipboard('${escapeHtml(strVal)}')" class="text-gray-400 hover:text-white" title="Copy email address">
+                        <i class="fa-regular fa-copy"></i>
+                      </button>
+                    </div>
+                  </td>
+                `;
+              } else if ((strVal.startsWith('http://') || strVal.startsWith('https://') || strVal.startsWith('www.')) && strVal !== '-') {
+                const targetUrl = strVal.startsWith('www.') ? `https://${strVal}` : strVal;
+                if (isSafeUrl(targetUrl)) {
+                  cellsHtml += `
+                    <td class="p-3">
+                      <a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline inline-flex items-center gap-1 max-w-[140px] truncate" title="${escapeHtml(strVal)}">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                        <span class="truncate">${escapeHtml(strVal.replace(/^https?:\/\//, ''))}</span>
+                      </a>
+                    </td>
+                  `;
+                } else {
+                  cellsHtml += `<td class="p-3 text-yellow-200/90 max-w-[150px] truncate" title="${escapeHtml(strVal)}">${escapeHtml(strVal)}</td>`;
+                }
+              } else if (colLower === 'category' && strVal && strVal !== '-') {
+                cellsHtml += `
+                  <td class="p-3">
+                    <span class="text-[10px] text-yellow-500 bg-yellow-900/30 px-2 py-0.5 rounded border border-yellow-500/20 max-w-[140px] truncate inline-block" title="${escapeHtml(strVal)}">
+                      ${escapeHtml(strVal)}
+                    </span>
+                  </td>
+                `;
+              } else if (colLower === 'name' && strVal) {
+                cellsHtml += `<td class="p-3 font-semibold text-white max-w-[160px] truncate" title="${escapeHtml(strVal)}">${escapeHtml(strVal)}</td>`;
+              } else {
+                const displayVal = strVal !== '' ? strVal : '-';
+                cellsHtml += `<td class="p-3 text-yellow-200/90 max-w-[150px] truncate" title="${escapeHtml(displayVal)}">${escapeHtml(displayVal)}</td>`;
+              }
+            });
+
+            rowsHtml += `
+              <tr class="border-b border-yellow-500/10 hover:bg-[#3b2919]/50 transition-colors">
+                <td class="p-3 text-gray-500 font-mono text-center">${rowNum++}</td>
+                ${cellsHtml}
+                <td class="p-3 text-center">
+                  <select onchange="updateLeadStatus('${doc.id}', this.value)" class="text-xs p-1.5 rounded border focus:outline-none focus:ring-1 focus:ring-yellow-500 ${selectColor}">
+                     <option value="Assigned" ${data.status === 'Assigned' ? 'selected' : ''}>Pending (Call)</option>
+                     <option value="Red" ${data.status === 'Red' ? 'selected' : ''}>Red (Not Interested)</option>
+                     <option value="Yellow" ${data.status === 'Yellow' ? 'selected' : ''}>Yellow (Call Back)</option>
+                     <option value="Green" ${data.status === 'Green' ? 'selected' : ''}>Green (Interested)</option>
+                  </select>
+                </td>
+              </tr>
+            `;
+          });
+
+          contentHtml = `
+            <div class="px-3 py-1.5 bg-yellow-950/40 text-[10px] text-yellow-300 border-b border-yellow-500/20 flex items-center justify-between">
+               <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrows-left-right text-yellow-400"></i> Swipe left/right to view all columns</span>
+               <span class="text-gray-400 font-mono">${activeCols.length} columns</span>
+            </div>
+            <div class="overflow-x-auto overflow-y-auto w-full touch-scroll" style="max-height: 28rem;">
+              <table class="w-full text-left text-xs whitespace-nowrap min-w-[650px]" style="color:#fde68a">
+                <thead class="sticky top-0 bg-[#3b2919] border-b border-yellow-500/30 z-10">
+                  <tr>${headerHtml}</tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        let fullHtml = toolbarHtml + contentHtml;
+
+        if (allCompleted) {
+          fullHtml += `
+            <div class="text-center bg-[#2b1b10] border-t border-yellow-500/30 p-4 shrink-0">
+               <p class="text-xs text-green-400 mb-3 font-bold"><i class="fa-solid fa-check-circle mr-1"></i> Great job! You have marked all your leads.</p>
+               <button id="request-leads-btn" onclick="requestLeads()" class="btn-ancient text-xs py-2 px-4">Request 20 MORE Leads</button>
+            </div>
+          `;
+        }
+
+        container.innerHTML = fullHtml;
+      }
+
+      function loadMyLeads() {
+         if (!currentUser) return;
+         const container = document.getElementById('leads-container');
+         container.innerHTML = '<div class="text-center p-4 text-gray-400 m-auto">Syncing database...</div>';
+
+         db.collection('leads')
+           .where('assignedTo', '==', currentUser.email)
+           .onSnapshot(snapshot => {
+              currentLeadsSnapshotDocs = snapshot.docs || [];
+              renderUserLeadsTable(currentLeadsSnapshotDocs);
+           }, err => {
+              console.error("Firestore error:", err);
+              if (err.message && err.message.includes('requires an index')) {
+                 container.innerHTML = `<div class="p-4 text-red-400 text-sm">Database index required. Please contact admin.</div>`;
+              }
+           });
+      }
+
+      function copyToClipboard(text) {
+         if (!navigator.clipboard) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+         } else {
+            navigator.clipboard.writeText(text);
+         }
+         alert(`Copied: ${text}`);
+      }
+
+      window.updateLeadStatus = function(docId, newStatus) {
+         const payload = {
+            status: newStatus,
+            lastStatusUpdate: firebase.firestore.FieldValue.serverTimestamp()
+         };
+         if (currentUser) {
+            payload.updatedBy = currentUser.email;
+            payload.updatedByName = currentUser.displayName || currentUser.email.split('@')[0];
+         }
+         db.collection('leads').doc(docId).update(payload).catch(err => {
+            console.error("Update failed", err);
+            alert("Failed to save status. Please check connection.");
+         });
+      }
+
+      window.trackCall = function(docId) {
+         const payload = {
+            lastCallTime: firebase.firestore.FieldValue.serverTimestamp(),
+            callClickCount: firebase.firestore.FieldValue.increment(1)
+         };
+         if (currentUser) {
+            payload.lastCallerEmail = currentUser.email;
+            payload.lastCallerName = currentUser.displayName || currentUser.email.split('@')[0];
+         }
+         db.collection('leads').doc(docId).update(payload).catch(err => {
+            console.warn("Could not record call timestamp:", err);
+         });
+      }
+
+      function signInWithGoogle() {
+        const btn = document.querySelector('button[onclick="signInWithGoogle()"]');
+        if (btn) {
+           btn.disabled = true;
+           btn.innerHTML = '<i class="fa-brands fa-google"></i> Opening...';
+        }
+
+        auth.signInWithPopup(provider)
+          .then((result) => {
+            console.log("Logged in successfully!", result.user.displayName);
+            if (btn) {
+               btn.disabled = false;
+               btn.innerHTML = '<i class="fa-brands fa-google"></i> Sign in with Google';
+            }
+          })
+          .catch((error) => {
+            if (btn) {
+               btn.disabled = false;
+               btn.innerHTML = '<i class="fa-brands fa-google"></i> Sign in with Google';
+            }
+            
+            // Ignore popup closed by user or cancelled popup requests (usually from double clicking)
+            if (error.code === 'auth/cancelled-popup-request' || error.code === 'auth/popup-closed-by-user') {
+               console.warn("Popup closed or cancelled:", error.message);
+               return; 
+            }
+
+            // Check if it's a dummy config error or real error
+            if (error.code === 'auth/invalid-api-key' || error.message.includes('API key not valid')) {
+               alert("Firebase configuration is missing or invalid. Please update the firebaseConfig object in the code with real keys to enable login.");
+            } else {
+               console.error("Login failed:", error.message);
+               alert("Login failed: " + error.message);
+            }
+          });
+      }
+
+      function signOutGoogle() {
+        auth.signOut().then(() => {
+          console.log("Logged out.");
+        }).catch((error) => {
+          console.error("Logout error:", error);
+        });
+      }
+    </script>
+    
+    <!-- PROMOTIONAL POPUP MODAL -->
+    <div id="promo-popup" class="fixed inset-0 bg-black/80 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+       <div class="bg-gradient-to-b from-[#2b1b10] to-[#120c08] border-2 border-yellow-500/50 rounded-2xl max-w-lg w-full p-5 sm:p-8 shadow-2xl relative transform transition-transform duration-300 scale-95 mx-4 max-h-[90vh] overflow-y-auto" id="promo-popup-content">
+          <button onclick="closePromoPopup()" class="absolute top-4 right-4 text-gray-400 hover:text-white transition">
+             <i class="fa-solid fa-xmark text-2xl"></i>
+          </button>
+          
+          <div class="text-center mb-6">
+             <div class="w-16 h-16 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-yellow-500/50">
+                <i class="fa-solid fa-rocket text-yellow-400 text-3xl"></i>
+             </div>
+             <h2 class="text-3xl font-bold text-white mb-2 tracking-wide font-cinzel">New Project Live!</h2>
+             <h3 class="text-xl text-yellow-500 font-bold tracking-widest uppercase">Business Outreach</h3>
+          </div>
+          
+          <p class="text-gray-300 text-center mb-8">
+             A brand new earning opportunity has arrived. Get access to the target database, exclusive strategies, and start closing deals immediately.
+          </p>
+          
+          <button onclick="goToOutreachProject()" class="w-full py-4 bg-gradient-to-r from-yellow-600 to-yellow-500 hover:from-yellow-500 hover:to-yellow-400 text-[#120c08] font-bold rounded-lg text-lg uppercase tracking-wider shadow-[0_0_15px_rgba(234,179,8,0.5)] transition transform hover:-translate-y-1">
+             Start Earning Now <i class="fa-solid fa-arrow-right ml-2"></i>
+          </button>
+       </div>
+    </div>
+
+    <script>
+       // Logic to show popup once per session
+       document.addEventListener("DOMContentLoaded", () => {
+          if (!sessionStorage.getItem('promoSeen')) {
+             setTimeout(() => {
+                const popup = document.getElementById('promo-popup');
+                const content = document.getElementById('promo-popup-content');
+                popup.classList.remove('hidden');
+                popup.classList.add('flex');
+                // Trigger animation
+                setTimeout(() => {
+                   popup.classList.remove('opacity-0');
+                   content.classList.remove('scale-95');
+                   content.classList.add('scale-100');
+                }, 10);
+                sessionStorage.setItem('promoSeen', 'true');
+             }, 2000); // Show 2 seconds after load
+          }
+       });
+
+       function closePromoPopup() {
+          const popup = document.getElementById('promo-popup');
+          const content = document.getElementById('promo-popup-content');
+          popup.classList.add('opacity-0');
+          content.classList.remove('scale-100');
+          content.classList.add('scale-95');
+          setTimeout(() => {
+             popup.classList.remove('flex');
+             popup.classList.add('hidden');
+          }, 300);
+       }
+
+       function goToOutreachProject() {
+          closePromoPopup();
+          const target = document.getElementById('business-outreach') || document.getElementById('available-projects');
+          if (target) {
+             target.scrollIntoView({ behavior: 'smooth' });
+          }
+          const content = document.getElementById("business-outreach-content");
+          const icon = document.getElementById("business-outreach-icon");
+          if (content && content.classList.contains("hidden")) {
+             content.classList.remove("hidden");
+             if (icon) icon.style.transform = "rotate(180deg)";
+          }
+       }
+    </script>
+  </body>
 </html>
